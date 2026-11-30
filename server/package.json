@@ -15,6 +15,7 @@
     "import:data": "node scripts/import-data.js",
     "seed": "node scripts/seed.js",
     "eval": "node scripts/eval-labels.js",
+    "echo": "node scripts/echo-bot.js",
     "prepare": "node scripts/setup-hooks.js",
     "validate:products": "node scripts/validate-products.js"
   },
