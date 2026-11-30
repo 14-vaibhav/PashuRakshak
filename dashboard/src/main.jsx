@@ -1,17 +1,67 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { BrowserRouter } from 'react-router-dom';
-import { MapContainer, TileLayer } from 'react-leaflet';
+import { BrowserRouter, NavLink, Route, Routes } from 'react-router-dom';
 import 'leaflet/dist/leaflet.css';
 import './index.css';
+import { usePoll, postJson } from './api.js';
+import Cases from './pages/Cases.jsx';
+import CaseDetail from './pages/CaseDetail.jsx';
+import Passbook from './pages/Passbook.jsx';
+import VillageMap from './pages/VillageMap.jsx';
+import CleanMilk from './pages/CleanMilk.jsx';
+
+function ResetButton() {
+  const [busy, setBusy] = useState(false);
+  const reset = async () => {
+    if (!window.confirm('Delete all live demo cases and re-seed the sample data?')) return;
+    setBusy(true);
+    try {
+      await postJson('/demo/reset');
+      window.location.assign('/');
+    } catch (e) {
+      window.alert(`Reset failed: ${e.message}`);
+      setBusy(false);
+    }
+  };
+  return (
+    <button onClick={reset} disabled={busy} className="rounded-lg border border-white/30 px-3 py-1.5 text-sm font-semibold text-white hover:bg-white/10 disabled:opacity-50">
+      {busy ? 'Resetting…' : 'Reset demo data'}
+    </button>
+  );
+}
 
 function App() {
+  const { data: meta } = usePoll('/api/meta');
+  const link = ({ isActive }) => `rounded-lg px-3 py-1.5 text-sm font-semibold ${isActive ? 'bg-white/15 text-white' : 'text-emerald-100 hover:text-white'}`;
   return (
-    <div className="p-4">
-      <h1 className="text-2xl font-bold">PashuRakshak</h1>
-      <MapContainer center={[12.97, 77.59]} zoom={9} style={{ height: 300 }}>
-        <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
-      </MapContainer>
+    <div className="min-h-screen bg-slate-50">
+      <header className="bg-emerald-800 shadow">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3">
+          <div className="flex items-center gap-6">
+            <div>
+              <div className="text-lg font-bold text-white">PashuRakshak</div>
+              <div className="text-xs text-emerald-200">Show the medicine, hear if it's right</div>
+            </div>
+            <nav className="flex gap-1">
+              <NavLink to="/" end className={link}>Cases</NavLink>
+              <NavLink to="/map" className={link}>Village map</NavLink>
+            </nav>
+          </div>
+          <div className="flex items-center gap-3">
+            {meta?.useFakeA && <span className="rounded bg-amber-400 px-2 py-0.5 text-xs font-bold text-amber-950">FAKE A</span>}
+            {meta?.demoMode && <ResetButton />}
+          </div>
+        </div>
+      </header>
+      <main className="mx-auto max-w-7xl px-4 py-6">
+        <Routes>
+          <Route path="/" element={<Cases />} />
+          <Route path="/cases/:id" element={<CaseDetail demoMode={meta?.demoMode} />} />
+          <Route path="/animals/:id" element={<Passbook />} />
+          <Route path="/map" element={<VillageMap />} />
+          <Route path="/clean-milk/:treatmentId" element={<CleanMilk />} />
+        </Routes>
+      </main>
     </div>
   );
 }

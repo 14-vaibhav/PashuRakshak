@@ -1,0 +1,139 @@
+// Owned by B. All database models (PRD section 8). Person A's Watchtower reads Case/Farmer and writes Alert.
+// Registered with mongoose.models.X || mongoose.model(...) so a second import never throws.
+import mongoose from 'mongoose';
+import {
+  ANIMALS, LANGS, ROLES, CONV_STATES, SIGN_CATEGORIES, CASE_STATUS, CASE_OUTCOMES, VERDICTS,
+} from '../../shared/constants.js';
+
+const { Schema } = mongoose;
+const ref = (model) => ({ type: Schema.Types.ObjectId, ref: model });
+const opts = { timestamps: true, minimize: false };
+
+export const CHECKIN_KINDS = Object.freeze(['DOSE', 'DAY1', 'DAY3', 'DAY7', 'WAITING_END']);
+// What a check-in answer can be: BETTER/SAME/WORSE (day 1, 3), YES/NO (day 7), GIVEN (dose).
+export const CHECKIN_ANSWER_VALUES = Object.freeze(['BETTER', 'SAME', 'WORSE', 'YES', 'NO', 'GIVEN']);
+
+const farmerSchema = new Schema({
+  phone: { type: String, required: true, unique: true },
+  name: String,
+  language: { type: String, enum: LANGS, default: 'hi' },
+  village: String,
+  role: { type: String, enum: ROLES, default: 'farmer' },
+  linkedParavet: ref('Farmer'),
+  consentToShare: Boolean,
+  consentAt: Date,
+  convState: { type: String, enum: CONV_STATES, default: 'IDLE' },
+  convContext: { type: Schema.Types.Mixed, default: {} },
+  lastInboundAt: Date,
+}, opts);
+
+const animalSchema = new Schema({
+  farmer: { ...ref('Farmer'), required: true },
+  type: { type: String, enum: ANIMALS, required: true },
+  name: String,
+  tag: String,
+  producesMilk: Boolean,
+  producesEggs: Boolean,
+}, opts);
+
+const caseSchema = new Schema({
+  farmer: { ...ref('Farmer'), required: true },
+  animal: { ...ref('Animal'), required: true },
+  village: String,
+  problemText: String,
+  signCategory: { type: String, enum: [...SIGN_CATEGORIES, null] },
+  openedAt: { type: Date, default: () => new Date() },
+  status: { type: String, enum: CASE_STATUS, default: 'OPEN' },
+  outcome: { type: String, enum: [...CASE_OUTCOMES, null] },
+  closedAt: Date,
+  consentRecordedAt: Date,
+  isSample: { type: Boolean, default: false },
+}, opts);
+caseSchema.index({ village: 1, signCategory: 1, openedAt: -1 });
+
+const treatmentSchema = new Schema({
+  case: { ...ref('Case'), required: true },
+  productId: String,
+  saltIds: [String],
+  label: Schema.Types.Mixed,
+  photoPath: String,
+  verdict: { type: String, enum: Object.values(VERDICTS) },
+  reasons: [String],
+  waitingDays: {
+    milk: { type: Number, default: null },
+    meat: { type: Number, default: null },
+    egg: { type: Number, default: null },
+  },
+  givenBy: String,
+  dosesTotal: Number,
+  dosesGiven: { type: Number, default: 0 },
+  givenAt: { type: Date, default: () => new Date() },
+  withdrawalEndsAt: Date,
+  cleanMilkIssuedAt: Date,
+}, opts);
+
+const checkInSchema = new Schema({
+  case: { ...ref('Case'), required: true },
+  treatment: ref('Treatment'), // set for DOSE and WAITING_END
+  kind: { type: String, enum: CHECKIN_KINDS, required: true },
+  dueAt: Date,
+  sentAt: Date,
+  answer: { type: String, enum: [...CHECKIN_ANSWER_VALUES, null] },
+  answerText: String,
+  answeredAt: Date,
+  actionTaken: String,
+  retries: { type: Number, default: 0 },
+}, opts);
+checkInSchema.index({ case: 1, kind: 1 });
+
+const productSchema = new Schema({
+  productId: { type: String, required: true, unique: true },
+  brand: String,
+  manufacturer: String,
+  form: String,
+  strength: String,
+  saltIds: [String],
+  source: String,
+  sourceType: String,
+}, opts);
+
+const saltSchema = new Schema({
+  saltId: { type: String, required: true, unique: true },
+  name: String,
+  aliases: [String],
+  class: String,
+  allowed: Schema.Types.Mixed,
+  banned: { type: Boolean, default: null },
+  bannedSource: String,
+  withdrawal: {
+    milkDays: { type: Number, default: null },
+    meatDays: { type: Number, default: null },
+    eggDays: { type: Number, default: null },
+  },
+  source: String,
+  vetChecked: { type: Boolean, default: false },
+}, opts);
+
+const alertSchema = new Schema({
+  village: String,
+  signCategory: { type: String, enum: SIGN_CATEGORIES },
+  caseCount: Number,
+  caseIds: [ref('Case')],
+  windowStart: Date,
+  windowEnd: Date,
+  sentAt: Date,
+  notifiedPhones: [String],
+  isSample: { type: Boolean, default: false },
+}, opts);
+alertSchema.index({ village: 1, signCategory: 1, windowEnd: -1 });
+
+const model = (name, schema) => mongoose.models[name] || mongoose.model(name, schema);
+
+export const Farmer = model('Farmer', farmerSchema);
+export const Animal = model('Animal', animalSchema);
+export const Case = model('Case', caseSchema);
+export const Treatment = model('Treatment', treatmentSchema);
+export const CheckIn = model('CheckIn', checkInSchema);
+export const Product = model('Product', productSchema);
+export const Salt = model('Salt', saltSchema);
+export const Alert = model('Alert', alertSchema);

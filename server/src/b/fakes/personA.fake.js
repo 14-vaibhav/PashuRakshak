@@ -4,6 +4,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import express from 'express';
 import { config } from '../../shared/config.js';
+import { LIMITS } from '../../shared/constants.js';
 
 let counter = 0;
 const fakeId = () => `wamid.FAKE${Date.now()}${++counter}`;
@@ -59,23 +60,41 @@ export async function downloadMedia(mediaId) {
   return writeFakeFile(`fake-${mediaId}.jpg`, 'fake image');
 }
 
+// Every message the fakes "send", newest last. Tests read and clear it.
+export const outbox = [];
+let logging = true;
+export const setFakeLogging = (on) => { logging = on; };
+const log = (...args) => { if (logging) console.log(...args); };
+
 export async function sendText(to, text) {
-  console.log(`[fake sendText -> ${to}] ${text}`);
+  if (String(text).length > 4096) throw new RangeError('text over 4096 chars');
+  outbox.push({ to, kind: 'text', text });
+  log(`[fake sendText -> ${to}] ${text}`);
   return fakeId();
 }
 
+// Same limits as the real send functions (contract 5.4): programming mistakes throw.
 export async function sendButtons(to, bodyText, buttons) {
-  console.log(`[fake sendButtons -> ${to}] ${bodyText}`, buttons.map((b) => b.id));
+  if (buttons.length < 1 || buttons.length > LIMITS.buttonsMax) throw new RangeError('1-3 buttons');
+  if (buttons.some((b) => b.title.length > LIMITS.buttonTitleMax)) throw new RangeError('button title over 20 chars');
+  if (bodyText.length > LIMITS.bodyTextMax) throw new RangeError('body over 1024 chars');
+  outbox.push({ to, kind: 'buttons', text: bodyText, ids: buttons.map((b) => b.id) });
+  log(`[fake sendButtons -> ${to}] ${bodyText}`, buttons.map((b) => b.id));
   return fakeId();
 }
 
 export async function sendList(to, bodyText, buttonLabel, rows) {
-  console.log(`[fake sendList -> ${to}] ${bodyText} [${buttonLabel}]`, rows.map((r) => r.id));
+  if (rows.length < 1 || rows.length > LIMITS.listRowsMax) throw new RangeError('1-10 rows');
+  if (rows.some((r) => r.title.length > LIMITS.listRowTitleMax)) throw new RangeError('row title over 24 chars');
+  if (bodyText.length > LIMITS.bodyTextMax) throw new RangeError('body over 1024 chars');
+  outbox.push({ to, kind: 'list', text: bodyText, ids: rows.map((r) => r.id) });
+  log(`[fake sendList -> ${to}] ${bodyText} [${buttonLabel}]`, rows.map((r) => r.id));
   return fakeId();
 }
 
 export async function sendAudio(to, filePath) {
-  console.log(`[fake sendAudio -> ${to}] ${filePath}`);
+  outbox.push({ to, kind: 'audio', filePath });
+  log(`[fake sendAudio -> ${to}] ${filePath}`);
   return fakeId();
 }
 
@@ -111,7 +130,9 @@ export async function speak(text, lang) {
   return writeFakeFile(`fake-tts-${lang}-${Date.now()}.ogg`, text);
 }
 
-export async function checkVillageAlert({ village, signCategory }) {
-  console.log(`[fake checkVillageAlert] ${village} ${signCategory}`);
+export const alertCalls = [];
+export async function checkVillageAlert({ village, signCategory, force = false }) {
+  alertCalls.push({ village, signCategory, force });
+  log(`[fake checkVillageAlert] ${village} ${signCategory}${force ? ' (force)' : ''}`);
   return { alert: null, count: 0 };
 }

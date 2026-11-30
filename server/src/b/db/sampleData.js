@@ -1,0 +1,143 @@
+// Owned by B. Sample data for the dashboard and the demo (isSample: true). Used by `npm run seed` and POST /demo/reset.
+// Sample farmers use fake phone numbers starting with SAMPLE_PHONE_PREFIX. No real people.
+import fs from 'node:fs';
+import path from 'node:path';
+import { config } from '../../shared/config.js';
+import { Farmer, Animal, Case, Treatment, CheckIn, Alert } from './models.js';
+
+export const SAMPLE_PHONE_PREFIX = '9100000';
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+const loadVillages = () => JSON.parse(fs.readFileSync(path.join(config.paths.data, 'villages.json'), 'utf8'));
+
+// Fixed, made-up sample cases: [village index, animal, sign, days ago, outcome, verdict].
+// Village 0 (the demo village) gets 2 LOOSE_DUNG cases this week, so one live case raises the alert.
+const SAMPLES = [
+  [0, 'cattle', 'LOOSE_DUNG', 2, null, 'SAFE'],
+  [0, 'buffalo', 'LOOSE_DUNG', 4, null, 'NOT_IN_LIST'],
+  [0, 'goat', 'SKIN', 12, 'RECOVERED', 'SAFE'],
+  [0, 'cattle', 'UDDER', 20, 'RECOVERED', 'SAFE'],
+  [0, 'cattle', 'FEVER', 30, 'REFERRED', 'EXPIRED'],
+  [1, 'cattle', 'FEVER', 1, null, 'SAFE'],
+  [1, 'cattle', 'FEVER', 2, null, 'NOT_IN_LIST'],
+  [1, 'buffalo', 'FEVER', 3, null, 'SAFE'],
+  [1, 'sheep', 'LAMENESS', 9, 'RECOVERED', 'SAFE'],
+  [1, 'goat', 'NOT_EATING', 15, 'NO_RESPONSE', 'NOT_IN_LIST'],
+  [2, 'poultry', 'BREATHING', 3, 'ESCALATED', 'WRONG_ANIMAL'],
+  [2, 'cattle', 'SWELLING', 6, 'ESCALATED', 'SAFE'],
+  [2, 'pig', 'SKIN', 11, 'RECOVERED', 'SAFE'],
+  [2, 'cattle', 'UDDER', 18, 'RECOVERED', 'SAFE'],
+  [2, 'buffalo', 'NOT_EATING', 25, 'REFERRED', 'BANNED'],
+  [3, 'goat', 'LOOSE_DUNG', 5, null, 'SAFE'],
+  [3, 'cattle', 'OTHER', 8, 'RECOVERED', 'NOT_IN_LIST'],
+  [3, 'sheep', 'SKIN', 14, 'RECOVERED', 'SAFE'],
+  [3, 'cattle', 'FEVER', 21, 'REFERRED', 'SAFE'],
+  [3, 'buffalo', 'UDDER', 28, 'RECOVERED', 'SAFE'],
+];
+
+/** Inserts the sample farmers, para-vets, cases, treatments, check-ins and one sample alert. */
+export async function seedSampleData({ now = new Date(), paravetPhone } = {}) {
+  const villages = loadVillages();
+  const n = (i) => String(i).padStart(5, '0');
+  const ago = (days) => new Date(now.getTime() - days * DAY_MS);
+
+  const paravets = [];
+  for (const [vi, v] of villages.entries()) {
+    paravets[vi] = await Farmer.findOneAndUpdate(
+      { phone: `${SAMPLE_PHONE_PREFIX}${n(900 + vi)}` },
+      { $set: { name: `Sample para-vet ${v.name}`, role: 'paravet', village: v.name, language: 'kn' } },
+      { upsert: true, returnDocument: 'after' },
+    );
+  }
+  // Optional: a real phone as the demo village's para-vet, so escalations arrive on a real WhatsApp.
+  if (paravetPhone) {
+    paravets[0] = await Farmer.findOneAndUpdate(
+      { phone: String(paravetPhone) },
+      { $set: { role: 'paravet', village: villages[0].name } },
+      { upsert: true, returnDocument: 'after' },
+    );
+  }
+
+  const cases = [];
+  for (const [i, [vi, type, sign, daysAgo, outcome, verdict]] of SAMPLES.entries()) {
+    const village = villages[vi].name;
+    const farmer = await Farmer.findOneAndUpdate(
+      { phone: `${SAMPLE_PHONE_PREFIX}${n(i + 1)}` },
+      {
+        $set: {
+          name: `Sample farmer ${i + 1}`, village, language: i % 2 ? 'kn' : 'hi', role: 'farmer',
+          consentToShare: true, consentAt: ago(daysAgo), linkedParavet: paravets[vi]._id,
+        },
+      },
+      { upsert: true, returnDocument: 'after' },
+    );
+    const animal = await Animal.create({ farmer: farmer._id, type, name: `${type} ${i + 1}`, tag: `S-${n(i + 1)}` });
+    const openedAt = ago(daysAgo);
+    const closed = Boolean(outcome);
+    const c = await Case.create({
+      farmer: farmer._id, animal: animal._id, village, signCategory: sign, problemText: `Sample: ${sign}`,
+      openedAt, status: closed ? 'CLOSED' : 'OPEN', outcome, closedAt: closed ? ago(Math.max(0, daysAgo - 3)) : undefined,
+      consentRecordedAt: openedAt, isSample: true,
+    });
+    const milk = verdict === 'SAFE' && ['cattle', 'buffalo', 'goat', 'sheep'].includes(type) ? 3 : null;
+    await Treatment.create({
+      case: c._id, productId: null, saltIds: [], verdict,
+      reasons: verdict === 'SAFE' ? [] : [`${verdict}:SAMPLE`],
+      label: { brand: `Sample medicine ${String.fromCharCode(65 + (i % 6))}` },
+      waitingDays: { milk, meat: null, egg: null },
+      givenAt: openedAt,
+      withdrawalEndsAt: milk ? new Date(openedAt.getTime() + milk * DAY_MS) : undefined,
+      cleanMilkIssuedAt: milk && daysAgo >= milk ? new Date(openedAt.getTime() + milk * DAY_MS) : undefined,
+    });
+    const checkIns = [['DAY1', 1, 'BETTER'], ['DAY3', 3, outcome === 'REFERRED' ? 'SAME' : 'BETTER'], ['DAY7', 7, 'YES']]
+      .filter(([, d]) => d <= daysAgo)
+      .map(([kind, d, answer]) => ({
+        case: c._id, kind, dueAt: new Date(openedAt.getTime() + d * DAY_MS), sentAt: new Date(openedAt.getTime() + d * DAY_MS),
+        answer: outcome === 'NO_RESPONSE' ? null : answer, actionTaken: outcome === 'NO_RESPONSE' ? 'NO_RESPONSE' : 'CONTINUE',
+      }));
+    if (checkIns.length) await CheckIn.insertMany(checkIns);
+    cases.push(c);
+  }
+
+  // One sample alert so the map shows a red village (village 1: three FEVER cases this week).
+  const feverIds = cases.filter((c) => c.village === villages[1].name && c.signCategory === 'FEVER' && c.status === 'OPEN').map((c) => c._id);
+  await Alert.create({
+    village: villages[1].name, signCategory: 'FEVER', caseCount: feverIds.length, caseIds: feverIds,
+    windowStart: ago(7), windowEnd: now, sentAt: ago(1), notifiedPhones: [], isSample: true,
+  });
+
+  return { cases: cases.length, villages: villages.length };
+}
+
+/** Removes sample data only. */
+export async function clearSampleData() {
+  const sampleCases = await Case.find({ isSample: true }).distinct('_id');
+  await Promise.all([
+    Treatment.deleteMany({ case: { $in: sampleCases } }),
+    CheckIn.deleteMany({ case: { $in: sampleCases } }),
+    Alert.deleteMany({ isSample: true }),
+  ]);
+  await Case.deleteMany({ isSample: true });
+  const sampleFarmers = await Farmer.find({ phone: { $regex: `^${SAMPLE_PHONE_PREFIX}` } }).distinct('_id');
+  await Animal.deleteMany({ farmer: { $in: sampleFarmers } });
+  await Farmer.deleteMany({ _id: { $in: sampleFarmers } });
+}
+
+/**
+ * POST /demo/reset: deletes every live case, animal, treatment, check-in and alert, resets live
+ * farmers' chat state (they keep language, village and consent), then re-seeds the sample data.
+ */
+export async function resetDemoData() {
+  const liveCases = await Case.find({ isSample: { $ne: true } }).distinct('_id');
+  await Promise.all([
+    Treatment.deleteMany({ case: { $in: liveCases } }),
+    CheckIn.deleteMany({ case: { $in: liveCases } }),
+    Alert.deleteMany({ isSample: { $ne: true } }),
+  ]);
+  await Case.deleteMany({ _id: { $in: liveCases } });
+  const liveFarmers = await Farmer.find({ phone: { $not: { $regex: `^${SAMPLE_PHONE_PREFIX}` } } }).distinct('_id');
+  await Animal.deleteMany({ farmer: { $in: liveFarmers } });
+  await Farmer.updateMany({ _id: { $in: liveFarmers } }, { $set: { convState: 'IDLE', convContext: {} } });
+  await clearSampleData();
+  return seedSampleData();
+}
