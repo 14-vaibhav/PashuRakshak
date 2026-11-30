@@ -227,6 +227,48 @@ test('voice-first: problem, then animal, then photo joins the same case', async 
   assert.equal((await Treatment.findOne({ case: c._id })).verdict, 'SAFE');
 });
 
+test('after "I can\'t read this", saying the medicine name works (expiry unknown is flagged)', async () => {
+  await onboard();
+  await photo('blurry-2');
+  assert.equal((await farmer()).convState, 'AWAITING_PHOTO_RETRY');
+  await text('Fakecillin');
+  assert.equal((await farmer()).convState, 'AWAITING_ANIMAL');
+  assert.equal(await Case.countDocuments(), 0, 'the name did not open a problem case');
+  await tap('ANIMAL_cattle', 'list');
+  const t = await Treatment.findOne();
+  assert.equal(t.verdict, 'SAFE');
+  assert.ok(t.reasons.includes('EXPIRY_UNKNOWN'));
+  assert.ok(sentTexts().includes(hi('EXPIRY_UNKNOWN')));
+});
+
+test('a closed case keeps its outcome: a later danger word does not rewrite RECOVERED', async () => {
+  await onboard();
+  const c = await photoToVerdict();
+  await tap('SIGN_SKIN', 'list'); // chat now remembers this case id
+  const day7 = await CheckIn.findOne({ case: c._id, kind: 'DAY7' });
+  await runJob('checkin-day7', { caseId: String(c._id), checkInId: String(day7._id) });
+  await tap('DAY7_YES');
+  assert.equal((await Case.findById(c._id)).outcome, 'RECOVERED');
+  await Farmer.updateOne({ phone: PHONE }, { $set: { convContext: { caseId: String(c._id) } } });
+  fakes.outbox.length = 0;
+  await text('cow is bleeding');
+  assert.equal(sentTexts()[0], hi('DANGER_CALL_1962'), 'still told to call 1962');
+  assert.equal((await Case.findById(c._id)).outcome, 'RECOVERED', 'history not rewritten');
+  assert.equal(sentTexts(PARAVET).at(-1), hi('PARAVET_URGENT', { village: 'Hosahalli', phone: PHONE }));
+});
+
+test('a free-text "not better" on day 3 is never taken as BETTER', async () => {
+  await onboard();
+  const c = await photoToVerdict();
+  await tap('SIGN_FEVER', 'list');
+  const day3 = await CheckIn.findOne({ case: c._id, kind: 'DAY3' });
+  await runJob('checkin-day3', { caseId: String(c._id), checkInId: String(day3._id) });
+  fakes.outbox.length = 0;
+  await text('not better');
+  assert.equal((await CheckIn.findById(day3._id)).answer ?? null, null, 'not recorded as an answer');
+  assert.deepEqual(sent().at(-1).ids, ['CHECKIN_BETTER', 'CHECKIN_SAME', 'CHECKIN_WORSE'], 'asked again with buttons');
+});
+
 test('an error inside the flow becomes TRY_AGAIN, never a crash', async () => {
   await onboard();
   await useTestSalts([testSalt()]);

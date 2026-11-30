@@ -22,19 +22,32 @@ export function signFromText(text) {
   return 'OTHER';
 }
 
-/** "1/2/3" or a word -> BETTER / SAME / WORSE, else null (ask again). */
+// "not", "nahi", "नहीं", "ಇಲ್ಲ": a negation flips "better" into "not better", so it must never read as BETTER.
+const NEGATION = /\bnot\b|\bno\b|n't|nahi|nahin|नहीं|नही|ಇಲ್ಲ/;
+const WORSE = /worse|kharab|bigad|खराब|बिगड़|ಹದಗೆಟ್ಟಿದೆ|ಕೆಟ್ಟ/;
+const BETTER = /better|theek|thik|accha|achha|अच्छा|ठीक|बेहतर|ಚೆನ್ನಾಗಿ|ಉತ್ತಮ/;
+const SAME = /same|waisa|vaisa|वैसा|वही|ಹಾಗೆಯೇ|ಅದೇ/;
+
+/**
+ * "1/2/3" or a word -> BETTER / SAME / WORSE, else null (the buttons are sent again).
+ * Safety order: a WORSE word always wins; a negated "better" is never BETTER (wrong reassurance is
+ * the worst mistake here); a bare digit counts only when it is the whole reply.
+ */
 export function checkinAnswerFromText(text) {
   const s = String(text ?? '').trim().toLowerCase();
-  if (/^1\b/.test(s) || /better|theek|thik|accha|अच्छा|ठीक|बेहतर|ಚೆನ್ನಾಗಿ|ಉತ್ತಮ/.test(s)) return 'BETTER';
-  if (/^3\b/.test(s) || /worse|kharab|bigad|खराब|बिगड़|ಹದಗೆಟ್ಟಿದೆ|ಕೆಟ್ಟ/.test(s)) return 'WORSE';
-  if (/^2\b/.test(s) || /same|waisa|vaisa|वैसा|वही|ಹಾಗೆಯೇ|ಅದೇ/.test(s)) return 'SAME';
+  if (s === '3' || WORSE.test(s)) return 'WORSE';
+  if (s === '1') return 'BETTER';
+  if (s === '2') return 'SAME';
+  if (NEGATION.test(s)) return null; // "not better", "theek nahi": unclear, ask again with buttons
+  if (BETTER.test(s)) return 'BETTER';
+  if (SAME.test(s)) return 'SAME';
   return null;
 }
 
-/** Day 7: yes / no from text, else null. */
+/** Day 7 "fully recovered?": yes / no from text, else null. Any negation means NO (never closes by mistake). */
 export function yesNoFromText(text) {
   const s = String(text ?? '').trim().toLowerCase();
-  if (/^1\b/.test(s) || /\byes\b|haan|han\b|हाँ|हां|ಹೌದು/.test(s)) return 'YES';
-  if (/^2\b/.test(s) || /\bno\b|nahi|नहीं|ಇಲ್ಲ/.test(s)) return 'NO';
+  if (s === '2' || NEGATION.test(s)) return 'NO';
+  if (s === '1' || /\byes\b|haan|\bhan\b|हाँ|हां|ಹೌದು/.test(s)) return 'YES';
   return null;
 }

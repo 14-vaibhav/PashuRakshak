@@ -82,10 +82,13 @@ export async function getPassbook(animalId) {
   };
 }
 
-/** Closes a case with an outcome (RECOVERED, REFERRED, ESCALATED, DIED, NO_RESPONSE). */
+/**
+ * Closes an OPEN case with an outcome (RECOVERED, REFERRED, ESCALATED, DIED, NO_RESPONSE).
+ * An already-closed case is left alone, so a recorded outcome is never overwritten. Returns null then.
+ */
 export async function closeCase(caseId, outcome) {
-  return Case.findByIdAndUpdate(
-    caseId,
+  return Case.findOneAndUpdate(
+    { _id: caseId, status: 'OPEN' },
     { $set: { status: 'CLOSED', outcome, closedAt: new Date() } },
     { returnDocument: 'after' },
   );

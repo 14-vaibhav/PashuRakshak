@@ -6,7 +6,7 @@ import { downloadMedia, readLabel, matchProduct, checkVillageAlert } from '../..
 import { checkMedicine } from '../../safety/checkMedicine.js';
 import { createCase, addTreatment } from '../../db/helpers.js';
 import { scheduleCaseFollowUps, scheduleWaitingPeriodEnd } from '../../scheduler/jobs.js';
-import { say, askAnimal, askProblem, askOthersSick } from '../messages.js';
+import { say, askAnimal, askProblem } from '../messages.js';
 import { setState, ctxOf } from '../state.js';
 import { signFromText } from '../keywords.js';
 
@@ -39,7 +39,31 @@ export async function onPhoto(farmer, msg) {
     return setState(farmer, 'AWAITING_PHOTO_RETRY', { ...ctx, lastRefusal: match.reason });
   }
 
-  const pending = { label: read.label, match, photoPath };
+  return continueWithMedicine(farmer, ctx, { label: read.label, match, photoPath });
+}
+
+/**
+ * AWAITING_PHOTO_RETRY + text / voice: the farmer says the medicine name instead of a clearer photo
+ * ("I can't read this ... or say the medicine name"). The name goes through A's matchProduct, so the
+ * same match threshold applies; nothing is guessed. Expiry is unknown, so EXPIRY_UNKNOWN is added.
+ */
+export async function onMedicineName(farmer, said) {
+  const ctx = ctxOf(farmer);
+  const name = String(said ?? '').trim();
+  const label = {
+    brand: name, salt: name, strength: null, form: null, expiry: null, forVeterinaryUse: null,
+    targetAnimals: [], unreadableFields: ['strength', 'form', 'expiry'], confidence: null, spokenName: true,
+  };
+  const match = await matchProduct(label);
+  if (!match.ok) {
+    await say(farmer, 'NO_MATCH', {}, { voice: true });
+    return setState(farmer, 'AWAITING_PHOTO_RETRY', { ...ctx, lastRefusal: match.reason });
+  }
+  return continueWithMedicine(farmer, ctx, { label, match: { ...match, expiry: null }, photoPath: null });
+}
+
+/** After a medicine is identified: a waiting voice-first case gets the verdict now; otherwise ask the animal. */
+async function continueWithMedicine(farmer, ctx, pending) {
   const voiceCase = await pendingVoiceCase(ctx);
   if (voiceCase) {
     // Voice-first case already knows the animal and the problem.
@@ -47,9 +71,8 @@ export async function onPhoto(farmer, msg) {
     await giveVerdict(farmer, voiceCase, voiceCase.animal.type, pending);
     return setState(farmer, 'IDLE', { caseId: String(voiceCase._id) });
   }
-
   await askAnimal(farmer);
-  return setState(farmer, 'AWAITING_ANIMAL', { pending });
+  return setState(farmer, 'AWAITING_ANIMAL', { ...(ctx.caseId ? { caseId: ctx.caseId } : {}), pending });
 }
 
 /** IDLE + text or audio: open a voice-first case. Ask the animal now, the photo after. */
@@ -128,5 +151,3 @@ export async function setProblem(farmer, signCategory, problemText) {
   if (c.village) await checkVillageAlert({ village: c.village, signCategory });
   return c;
 }
-
-export { askOthersSick };

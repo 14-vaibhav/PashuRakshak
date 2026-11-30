@@ -10,7 +10,7 @@ import { escalate, latestOpenCase } from './escalate.js';
 import { setState, ctxOf } from './state.js';
 import { signFromText } from './keywords.js';
 import { startOnboarding, onLanguage, onVillage, onConsent } from './flows/onboarding.js';
-import { onPhoto, onVoiceStart, onAnimal, setProblem } from './flows/treatment.js';
+import { onPhoto, onVoiceStart, onAnimal, onMedicineName, setProblem } from './flows/treatment.js';
 import { CHECKIN_BUTTONS, onCheckInButton, onCheckInText } from './flows/checkin.js';
 
 /** handleIncoming(msg): sends replies and updates state. Never throws: errors become TRY_AGAIN. */
@@ -82,8 +82,12 @@ async function route(farmer, msg, { isNew }) {
       if (said) return onCheckInText(farmer, said);
       return say(farmer, 'ASK_PHOTO');
 
-    case 'IDLE':
     case 'AWAITING_PHOTO_RETRY':
+      // "Send a clearer photo, or say the medicine name": a reply in words is the name.
+      if (said) return onMedicineName(farmer, said);
+      return say(farmer, 'ASK_PHOTO');
+
+    case 'IDLE':
     default:
       if (said) return onVoiceStart(farmer, said);
       if (msg.type === 'audio') return say(farmer, 'ASK_PHOTO'); // nothing was heard

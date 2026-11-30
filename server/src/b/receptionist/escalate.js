@@ -49,10 +49,15 @@ export async function caseSummaryText(caseId, lang, { maskFarmerPhone = false } 
 async function tellParavet(farmer, caseId, { urgent }) {
   const paravet = await findParavet(farmer);
   if (!paravet) return null;
+  const lang = paravet.language || 'hi';
+  const village = farmer.village ?? '-';
   if (farmer.consentToShare && caseId) {
-    await sendRaw(paravet.phone, await caseSummaryText(caseId, paravet.language || 'hi'));
+    await sendRaw(paravet.phone, await caseSummaryText(caseId, lang));
+  } else if (urgent && farmer.consentToShare) {
+    // Consent given but no open case to summarise (danger reported before any medicine photo).
+    await sendRaw(paravet.phone, getSentence('PARAVET_URGENT', lang, { village, phone: farmer.phone }));
   } else if (urgent) {
-    await sendRaw(paravet.phone, getSentence('PARAVET_URGENT_NO_CONSENT', paravet.language || 'hi', { village: farmer.village ?? '-' }));
+    await sendRaw(paravet.phone, getSentence('PARAVET_URGENT_NO_CONSENT', lang, { village }));
   }
   return paravet;
 }
@@ -66,7 +71,9 @@ export const latestOpenCase = (farmerId) => Case.findOne({ farmer: farmerId, sta
  */
 export async function escalate(farmer, caseId) {
   await say(farmer, 'DANGER_CALL_1962', {}, { voice: true });
-  const c = caseId ?? (await latestOpenCase(farmer._id))?._id;
+  // Use the given case only while it is still open; a closed case keeps its recorded outcome.
+  const given = caseId ? await Case.findOne({ _id: caseId, status: 'OPEN' }) : null;
+  const c = (given ?? (await latestOpenCase(farmer._id)))?._id;
   await tellParavet(farmer, c, { urgent: true });
   if (c) {
     await closeCase(c, 'ESCALATED');
