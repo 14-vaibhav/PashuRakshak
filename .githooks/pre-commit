@@ -1,0 +1,10 @@
+#!/bin/sh
+# Blocks any commit that stages a file or folder with "claude" in its path.
+bad=$(git diff --cached --name-only --diff-filter=ACMR | grep -i 'claude')
+if [ -n "$bad" ]; then
+  echo "Commit blocked: these files must not go to GitHub:"
+  echo "$bad"
+  echo "Unstage them with: git rm -r --cached <path>"
+  exit 1
+fi
+exit 0

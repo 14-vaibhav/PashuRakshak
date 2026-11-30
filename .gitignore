@@ -1,0 +1,25 @@
+# Dependencies and builds
+node_modules/
+dist/
+coverage/
+*.log
+
+# Secrets and local files
+.env
+.env.*
+!.env.example
+server/uploads/
+data/exam/photos/
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# AI assistant files: never pushed. Only our own work goes to GitHub.
+CLAUDE.md
+CLAUDE.local.md
+.claude/
+.mcp.json
+*claude*
+*Claude*
+*CLAUDE*

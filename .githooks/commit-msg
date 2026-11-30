@@ -1,0 +1,8 @@
+#!/bin/sh
+# Removes AI-assistant attribution lines from every commit message.
+sed -i.bak -E \
+  -e '/[Cc]o-[Aa]uthored-[Bb]y:.*([Cc]laude|[Aa]nthropic)/d' \
+  -e '/[Gg]enerated (with|by).*[Cc]laude/d' \
+  -e '/claude\.(ai|com)/d' \
+  -e '/^[Cc]laude-[Ss]ession:/d' \
+  "$1" && rm -f "$1.bak"
