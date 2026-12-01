@@ -7,6 +7,7 @@ import { usePoll, postJson } from './api.js';
 import Overview from './pages/Overview.jsx';
 import Cases from './pages/Cases.jsx';
 import LiveDemo from './pages/LiveDemo.jsx';
+import Verify from './pages/Verify.jsx';
 import CaseDetail from './pages/CaseDetail.jsx';
 import Passbook from './pages/Passbook.jsx';
 import VillageMap from './pages/VillageMap.jsx';
@@ -49,6 +50,7 @@ function App() {
               <NavLink to="/cases" end className={link}>Cases</NavLink>
               <NavLink to="/map" className={link}>Village map</NavLink>
               <NavLink to="/live" className={link}>Live demo</NavLink>
+              <NavLink to="/verify" className={link}>Verify proof</NavLink>
             </nav>
           </div>
           <div className="flex items-center gap-3">
@@ -66,6 +68,7 @@ function App() {
           <Route path="/animals/:id" element={<Passbook />} />
           <Route path="/map" element={<VillageMap />} />
           <Route path="/clean-milk/:treatmentId" element={<CleanMilk />} />
+          <Route path="/verify" element={<Verify />} />
         </Routes>
       </main>
     </div>

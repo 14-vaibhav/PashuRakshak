@@ -5,6 +5,7 @@ import mongoose from 'mongoose';
 import { Farmer, Animal, Case, Treatment, CheckIn, Alert, Message } from '../db/models.js';
 import { getPassbook, maskPhone, hasPoint } from '../db/helpers.js';
 import { loadVillages } from '../receptionist/messages.js';
+import { lookupProof } from '../receptionist/flows/verify.js';
 import { config } from '../../shared/config.js';
 import { LIMITS } from '../../shared/constants.js';
 
@@ -15,7 +16,7 @@ const isId = (id) => mongoose.isValidObjectId(id);
 const photoUrl = (p) => (p ? `/uploads/${path.basename(p)}` : null);
 const publicFarmer = (f) => (f ? {
   _id: f._id, phone: maskPhone(f.phone), name: f.name, language: f.language, village: f.village,
-  role: f.role, consentToShare: f.consentToShare ?? null,
+  role: f.role, consentToShare: f.consentToShare ?? null, channel: f.channel ?? 'whatsapp',
 } : null);
 
 apiRouter.get('/meta', (req, res) => res.json({ demoMode: config.demoMode, useFakeA: config.useFakeA }));
@@ -26,7 +27,7 @@ apiRouter.get('/cases', async (req, res) => {
   if (req.query.village) q.village = String(req.query.village);
   if (req.query.status) q.status = String(req.query.status);
   const cases = await Case.find(q).sort({ openedAt: -1 }).limit(200)
-    .populate('farmer', 'phone village').populate('animal', 'type name tag').lean();
+    .populate('farmer', 'phone village channel').populate('animal', 'type name tag').lean();
   const latest = await Treatment.aggregate([
     { $match: { case: { $in: cases.map((c) => c._id) } } },
     { $sort: { givenAt: -1 } },
@@ -42,6 +43,8 @@ apiRouter.get('/cases', async (req, res) => {
     openedAt: c.openedAt,
     isSample: c.isSample,
     farmerPhone: maskPhone(c.farmer?.phone),
+    farmerChannel: c.farmer?.channel ?? 'whatsapp',
+    reportedByParavet: Boolean(c.reportedBy),
     // Where the query came from: only when the farmer shared a location (or sample data). Never guessed.
     location: hasPoint(c.location) ? { lat: c.location.lat, lng: c.location.lng, source: c.location.source } : null,
     animal: c.animal,
@@ -55,15 +58,17 @@ apiRouter.get('/cases/:id', async (req, res) => {
   if (!isId(req.params.id)) return res.status(400).json({ error: 'bad id' });
   const c = await Case.findById(req.params.id).lean();
   if (!c) return res.status(404).json({ error: 'case not found' });
-  const [farmer, animal, treatments, checkIns] = await Promise.all([
+  const [farmer, animal, treatments, checkIns, reporter] = await Promise.all([
     Farmer.findById(c.farmer).lean(),
     Animal.findById(c.animal).lean(),
     Treatment.find({ case: c._id }).sort({ givenAt: 1 }).lean(),
     CheckIn.find({ case: c._id }).sort({ dueAt: 1 }).lean(),
+    c.reportedBy ? Farmer.findById(c.reportedBy).lean() : null,
   ]);
   res.json({
     case: c,
     farmer: publicFarmer(farmer),
+    reportedBy: reporter ? { phone: maskPhone(reporter.phone), role: reporter.role, name: reporter.name ?? null } : null,
     animal,
     treatments: treatments.map((t) => ({ ...t, photoPath: undefined, photoUrl: photoUrl(t.photoPath) })),
     checkIns,
@@ -227,6 +232,13 @@ apiRouter.get('/chats/:farmerId', async (req, res) => {
   });
 });
 
+// Public proof check (the Verify page and the QR code use it). Shows only what a dairy needs: no phone,
+// no internal ids. The same lookup answers "VERIFY <code>" on WhatsApp / SMS.
+apiRouter.get('/verify/:code', async (req, res) => {
+  const { treatmentId, ...proof } = await lookupProof(req.params.code);
+  res.status(proof.status === 'NOT_FOUND' ? 404 : 200).json(proof);
+});
+
 apiRouter.get('/alerts', async (req, res) => {
   res.json(await Alert.find().sort({ createdAt: -1 }).limit(100).lean());
 });
@@ -250,6 +262,7 @@ apiRouter.get('/clean-milk/:treatmentId', async (req, res) => {
     waitingDays: t.waitingDays,
     withdrawalEndsAt: t.withdrawalEndsAt ?? null,
     cleanMilkIssuedAt: t.cleanMilkIssuedAt ?? null,
+    proofCode: t.proofCode ?? null,
     status: t.cleanMilkIssuedAt ? 'CLEAN' : t.withdrawalEndsAt ? 'WAITING' : 'UNKNOWN',
   });
 });

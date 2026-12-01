@@ -4,6 +4,12 @@ import { VerdictBadge, StatusBadge, SampleTag, Card, Loading, Field } from '../c
 import CaseStory from '../components/CaseStory.jsx';
 import DemoBar from '../components/DemoBar.jsx';
 
+export const CHANNEL_LABEL = {
+  whatsapp: '📱 WhatsApp (smartphone)',
+  sms: '📟 SMS (basic phone)',
+  ivr: '📞 Voice call (keypad)',
+};
+
 export default function CaseDetail({ demoMode }) {
   const { id } = useParams();
   const { data, error, reload } = usePoll(`/api/cases/${id}`, 3000); // live: polls every 3 s
@@ -36,6 +42,12 @@ export default function CaseDetail({ demoMode }) {
           <Card title="Case">
             <dl className="grid grid-cols-2 gap-4">
               <Field label="Farmer">{farmer?.phone ?? '—'}</Field>
+              <Field label="Reached by">{CHANNEL_LABEL[farmer?.channel ?? 'whatsapp']}</Field>
+              {data.reportedBy && (
+                <div className="col-span-2">
+                  <Field label="Reported by">{titleCase(data.reportedBy.role)} {data.reportedBy.phone} (farmer has no smartphone)</Field>
+                </div>
+              )}
               <Field label="Village">{c.village ?? '—'}</Field>
               <Field label="Problem">{titleCase(c.signCategory)}</Field>
               <Field label="Opened">{fmtDateTime(c.openedAt)}</Field>

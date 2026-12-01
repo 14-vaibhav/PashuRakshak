@@ -5,6 +5,7 @@ import path from 'node:path';
 import { config } from '../../shared/config.js';
 import { Farmer, Animal, Case, Treatment, CheckIn, Alert, Message } from './models.js';
 import { SIGN_CATEGORIES } from '../../shared/constants.js';
+import { makeProofCode } from './helpers.js';
 
 export const SAMPLE_PHONE_PREFIX = '9100000';
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -80,12 +81,15 @@ export async function seedSampleData({ now = new Date(), paravetPhone } = {}) {
   for (const [i, [vi, type, sign, daysAgo, outcome, verdict]] of SAMPLES.entries()) {
     const village = villages[vi].name;
     const location = samplePoint(villages[vi], sign, i);
+    const basicPhone = i % 5 === 4;
     const farmer = await Farmer.findOneAndUpdate(
       { phone: `${SAMPLE_PHONE_PREFIX}${n(i + 1)}` },
       {
         $set: {
           name: `Sample farmer ${i + 1}`, village, language: i % 2 ? 'kn' : 'hi', role: 'farmer',
           consentToShare: true, consentAt: ago(daysAgo), linkedParavet: paravets[vi]._id, location,
+          // Every 5th sample farmer has a basic phone: reported by the para-vet, follow-ups by SMS.
+          channel: basicPhone ? 'sms' : 'whatsapp', ...(basicPhone ? { onboardedBy: paravets[vi]._id } : {}),
         },
       },
       { upsert: true, returnDocument: 'after' },
@@ -99,7 +103,7 @@ export async function seedSampleData({ now = new Date(), paravetPhone } = {}) {
     const c = await Case.create({
       farmer: farmer._id, animal: animal._id, village, location, signCategory: sign, problemText: `Sample: ${sign}`,
       openedAt, status: closed ? 'CLOSED' : 'OPEN', outcome, closedAt,
-      consentRecordedAt: openedAt, isSample: true,
+      consentRecordedAt: openedAt, isSample: true, ...(basicPhone ? { reportedBy: paravets[vi]._id } : {}),
     });
     const milk = verdict === 'SAFE' && ['cattle', 'buffalo', 'goat', 'sheep'].includes(type) ? 3 : null;
     await Treatment.create({
@@ -110,6 +114,7 @@ export async function seedSampleData({ now = new Date(), paravetPhone } = {}) {
       givenAt: openedAt,
       withdrawalEndsAt: milk ? new Date(openedAt.getTime() + milk * DAY_MS) : undefined,
       cleanMilkIssuedAt: milk && daysAgo >= milk ? new Date(openedAt.getTime() + milk * DAY_MS) : undefined,
+      proofCode: milk && daysAgo >= milk ? makeProofCode() : undefined,
     });
     // Check-ins stop at the answer that ended the case, so the history always matches the outcome.
     const plan = {

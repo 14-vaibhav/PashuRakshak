@@ -1,4 +1,5 @@
 // Owned by B. Record-room helpers (PRD section 15). Re-exported from src/b/index.js.
+import crypto from 'node:crypto';
 import { Farmer, Animal, Case, Treatment, CheckIn } from './models.js';
 import { ANIMALS } from '../../shared/constants.js';
 
@@ -18,7 +19,7 @@ export async function findOrCreateFarmer(phone, { language, village } = {}) {
 }
 
 /** Finds the farmer's animal of that type and name (or creates it), then opens a Case. */
-export async function createCase({ farmer, animalType, animalName, problemText, signCategory, isSample = false, openedAt }) {
+export async function createCase({ farmer, animalType, animalName, problemText, signCategory, isSample = false, openedAt, reportedBy }) {
   if (!ANIMALS.includes(animalType)) throw new TypeError(`Unknown animal: ${animalType}`);
   const farmerDoc = farmer?._id ? farmer : await Farmer.findById(farmer);
   if (!farmerDoc) throw new Error('createCase: farmer not found');
@@ -36,6 +37,7 @@ export async function createCase({ farmer, animalType, animalName, problemText, 
     signCategory,
     status: 'OPEN',
     isSample,
+    ...(reportedBy ? { reportedBy } : {}),
     ...(openedAt ? { openedAt } : {}),
     ...(farmerDoc.consentToShare ? { consentRecordedAt: farmerDoc.consentAt ?? new Date() } : {}),
   });
@@ -95,7 +97,31 @@ export async function closeCase(caseId, outcome) {
   );
 }
 
-export const hasPoint = (p) => Number.isFinite(p?.lat) && Number.isFinite(p?.lng);
+// Proof codes: 8 random characters from an alphabet without look-alikes (no 0/O, 1/I/L), e.g. PR-7K3M-Q9TX.
+// 31^8 ≈ 850 billion combinations, so a code cannot be guessed; it is easy to read out over a phone call.
+const CODE_ALPHABET = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
+export function makeProofCode() {
+  let s = '';
+  for (let i = 0; i < 8; i++) s += CODE_ALPHABET[crypto.randomInt(CODE_ALPHABET.length)];
+  return `PR-${s.slice(0, 4)}-${s.slice(4)}`;
+}
+
+/** "pr 7k3m q9tx", "PR7K3MQ9TX", "7K3M-Q9TX" -> "PR-7K3M-Q9TX"; anything else -> null. */
+export function normalizeProofCode(input) {
+  const raw = String(input ?? '').toUpperCase().replace(/[^0-9A-Z]/g, '').replace(/^PR/, '');
+  if (raw.length !== 8 || [...raw].some((ch) => !CODE_ALPHABET.includes(ch))) return null;
+  return `PR-${raw.slice(0, 4)}-${raw.slice(4)}`;
+}
+
+/** "98765 43210", "+91 98765-43210", "919876543210" -> "919876543210" (WhatsApp format); else null. */
+export function normalizePhone(input) {
+  const d = String(input ?? '').replace(/\D/g, '');
+  if (/^[6-9]\d{9}$/.test(d)) return `91${d}`;
+  if (/^91[6-9]\d{9}$/.test(d)) return d;
+  return null;
+}
+
+export const hasPoint =(p) => Number.isFinite(p?.lat) && Number.isFinite(p?.lng);
 
 /**
  * Saves a location the farmer shared on WhatsApp, and adds it to their open cases that have none.

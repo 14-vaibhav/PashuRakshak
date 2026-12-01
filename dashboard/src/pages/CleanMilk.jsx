@@ -10,9 +10,11 @@ export default function CleanMilk() {
   const { treatmentId } = useParams();
   const { data: p, error } = usePoll(`/api/clean-milk/${treatmentId}`, 5000);
   const [qr, setQr] = useState(null);
-  const url = typeof window !== 'undefined' ? window.location.href : '';
+  // The QR opens the public Verify page with the proof code filled in, so a scan runs the real check.
+  const url = p?.proofCode ? `${window.location.origin}/verify?code=${encodeURIComponent(p.proofCode)}` : null;
 
   useEffect(() => {
+    if (!url) return;
     QRCode.toDataURL(url, { margin: 1, width: 168, color: { dark: '#0f172a', light: '#ffffff' } })
       .then(setQr)
       .catch(() => setQr(null));
@@ -43,6 +45,12 @@ export default function CleanMilk() {
 
         <div className="grid gap-6 p-6 sm:grid-cols-[1fr_auto]">
           <dl className="grid grid-cols-2 gap-5">
+            {p.proofCode && (
+              <div className="col-span-2 rounded-xl border border-dashed border-slate-300 bg-slate-50 px-4 py-3">
+                <dt className="text-xs uppercase tracking-wide text-slate-500">Proof code: read out or text VERIFY + code</dt>
+                <dd className="mt-0.5 font-mono text-2xl font-bold tracking-[0.2em] text-slate-900">{p.proofCode}</dd>
+              </div>
+            )}
             <Field label="Animal">{titleCase(p.animal?.type)} {p.animal?.tag && `· ${p.animal.tag}`}</Field>
             <Field label="Village">{p.village ?? '—'}</Field>
             <Field label="Medicine">{p.medicine.brand ?? p.medicine.productId ?? '—'}</Field>
@@ -62,7 +70,7 @@ export default function CleanMilk() {
         </div>
 
         <div className="flex items-center justify-between border-t border-slate-100 px-6 py-3 text-xs text-slate-500">
-          <span>Proof no. {String(p.treatmentId).slice(-8).toUpperCase()} · farmer {p.farmer?.phone}</span>
+          <span>Farmer {p.farmer?.phone}{p.farmer?.channel && p.farmer.channel !== 'whatsapp' ? ' · basic phone' : ''}</span>
           {p.isSample && <SampleTag />}
         </div>
       </div>

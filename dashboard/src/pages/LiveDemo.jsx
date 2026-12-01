@@ -19,6 +19,19 @@ function Bubble({ m }) {
         {m.text && <div className="mt-0.5 italic text-slate-600">“{m.text}”</div>}
       </>
     );
+  } else if (m.kind === 'sms' || m.kind === 'relayed' || m.kind === 'call' || m.kind === 'undelivered') {
+    const tag = {
+      sms: '📟 Sent as SMS (basic phone)',
+      relayed: '🧑‍⚕️ Relayed through the para-vet (no SMS service yet)',
+      call: '📞 Voice call placed',
+      undelivered: '⚠️ Not delivered: no SMS service and no para-vet',
+    }[m.kind];
+    body = (
+      <>
+        <div className="mb-1 text-[11px] font-semibold text-slate-500">{tag}</div>
+        <div className="whitespace-pre-wrap text-slate-800">{m.text}</div>
+      </>
+    );
   } else if (m.kind === 'image') {
     body = <div className="flex items-center gap-2"><span aria-hidden>📷</span> Photo of the medicine</div>;
   } else if (m.kind === 'location') {
@@ -55,17 +68,19 @@ function Phone({ chat }) {
   const end = useRef(null);
   const count = chat?.messages.length ?? 0;
   useEffect(() => { end.current?.scrollIntoView({ behavior: 'smooth', block: 'end' }); }, [count]);
+  const channel = chat?.farmer?.channel ?? 'whatsapp';
+  const basicPhone = channel !== 'whatsapp';
   return (
     <div className="mx-auto w-full max-w-sm rounded-[2.2rem] border-[10px] border-slate-900 bg-slate-900 shadow-xl">
       <div className="overflow-hidden rounded-[1.5rem]">
-        <div className="flex items-center gap-3 bg-[#075e54] px-4 py-3 text-white">
-          <div className="flex h-9 w-9 items-center justify-center rounded-full bg-white/20 text-lg" aria-hidden>🐄</div>
+        <div className={`flex items-center gap-3 px-4 py-3 text-white ${basicPhone ? 'bg-slate-700' : 'bg-[#075e54]'}`}>
+          <div className="flex h-9 w-9 items-center justify-center rounded-full bg-white/20 text-lg" aria-hidden>{basicPhone ? '📟' : '🐄'}</div>
           <div>
-            <div className="text-sm font-semibold">PashuRakshak</div>
-            <div className="text-[11px] text-emerald-100">chat with farmer {chat?.farmer?.phone ?? ''}</div>
+            <div className="text-sm font-semibold">{basicPhone ? (channel === 'ivr' ? 'Voice calls + SMS' : 'SMS on a basic phone') : 'PashuRakshak'}</div>
+            <div className="text-[11px] text-emerald-100">farmer {chat?.farmer?.phone ?? ''}{basicPhone ? ' · no smartphone' : ' · WhatsApp'}</div>
           </div>
         </div>
-        <div className="h-[560px] space-y-2 overflow-y-auto bg-[#efeae2] px-3 py-3">
+        <div className={`h-[560px] space-y-2 overflow-y-auto px-3 py-3 ${basicPhone ? 'bg-slate-100' : 'bg-[#efeae2]'}`}>
           {!chat && <p className="pt-20 text-center text-sm text-slate-500">Waiting for a farmer to message…</p>}
           {chat?.messages.map((m) => <Bubble key={m._id} m={m} />)}
           <div ref={end} />
@@ -89,7 +104,7 @@ export default function LiveDemo({ demoMode }) {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold text-slate-900">Live demo</h1>
-          <p className="text-sm text-slate-500">What the farmer sees on WhatsApp, and the case it creates, side by side. Updates every 2 seconds.</p>
+          <p className="text-sm text-slate-500">What the farmer sees on their phone (WhatsApp, or SMS on a basic phone), and the case it creates, side by side. Updates every 2 seconds.</p>
         </div>
         <select
           value={farmerId ?? ''}

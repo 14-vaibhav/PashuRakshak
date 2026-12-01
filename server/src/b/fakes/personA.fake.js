@@ -92,6 +92,19 @@ export async function sendList(to, bodyText, buttonLabel, rows) {
   return fakeId();
 }
 
+// Optional channels (proposed): basic-phone SMS and a voice call with keypad answers.
+export async function sendSms(to, text) {
+  outbox.push({ to, kind: 'sms', text });
+  log(`[fake sendSms -> ${to}] ${text}`);
+  return fakeId();
+}
+
+export async function placeCall(to, audioPath) {
+  outbox.push({ to, kind: 'call', filePath: audioPath });
+  log(`[fake placeCall -> ${to}] ${audioPath}`);
+  return fakeId();
+}
+
 export async function sendAudio(to, filePath) {
   outbox.push({ to, kind: 'audio', filePath });
   log(`[fake sendAudio -> ${to}] ${filePath}`);

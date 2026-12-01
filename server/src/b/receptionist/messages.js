@@ -4,14 +4,29 @@ import fs from 'node:fs';
 import path from 'node:path';
 import * as A from '../../integration/personA.js';
 import { getSentence } from '../safety/sentences.js';
-import { Message } from '../db/models.js';
+import { Message, Farmer } from '../db/models.js';
 import { ANIMALS, SIGN_CATEGORIES, LIMITS } from '../../shared/constants.js';
 import { config } from '../../shared/config.js';
 
 const { speak } = A;
 
-// Every outgoing message goes through these four wrappers: send first (via Person A), then log it for the
-// dashboard's live chat. A logging failure is printed and never stops a message.
+// ---------------------------------------------------------------------------------------------------
+// Channel layer. Every outgoing message goes through the four wrappers below. They:
+//  1. remember the option ids of a question, so a reply "2" works on ANY phone (no buttons needed);
+//  2. pick the channel: smartphone -> WhatsApp (buttons, lists, voice notes); basic phone -> SMS with
+//     numbered options; voice-call farmer -> a call (spoken question) plus the SMS;
+//  3. fall back, while no SMS / call provider is connected, to relaying the message through the farmer's
+//     para-vet on WhatsApp ("For farmer ••••3210: ..."), who answers for them with "FOR 3210 2";
+//  4. log every message for the dashboard's live chat. A logging failure never stops a message.
+// ---------------------------------------------------------------------------------------------------
+
+// Basic-phone transport: Person A's optional sendSms / placeCall (null until a provider is connected).
+// Tests can swap it with useBasicPhoneTransport().
+let basic = { sendSms: A.sendSms, placeCall: A.placeCall };
+export function useBasicPhoneTransport(t) {
+  basic = t ?? { sendSms: A.sendSms, placeCall: A.placeCall };
+}
+
 async function logOut(to, kind, text, options, waMessageId) {
   try {
     await Message.create({ phone: String(to), direction: 'out', kind, text, options, waMessageId });
@@ -19,22 +34,77 @@ async function logOut(to, kind, text, options, waMessageId) {
     console.error('[message log]', err.message);
   }
 }
+
+const recipient = (to) =>
+  Farmer.findOne({ phone: String(to) }, 'phone channel language linkedParavet').lean();
+
+async function rememberOptions(to, options) {
+  await Farmer.updateOne({ phone: String(to) }, { $set: { lastOptions: options.map((o) => o.id) } }).catch(() => {});
+}
+
+const isBasic = (r) => r && r.channel && r.channel !== 'whatsapp';
+
+/** A question as plain text: "Which animal?\n1 - Cow\n2 - Buffalo\n...\nReply with the number." */
+function numbered(text, options, lang) {
+  // Titles like "1 Better" already carry a number: drop it, so the line reads "1 - Better", not "1 - 1 Better".
+  const title = (o) => String(o.title).replace(/^\d+[\s.)-]*/, '');
+  return [text, ...options.map((o, i) => `${i + 1} - ${title(o)}`), getSentence('REPLY_WITH_NUMBER', lang)].join('\n');
+}
+
+/** Sends text to a basic-phone farmer: SMS if connected, otherwise relayed through their para-vet. */
+async function deliverBasic(r, text) {
+  if (basic.sendSms) {
+    const id = await basic.sendSms(r.phone, text);
+    await logOut(r.phone, 'sms', text, [], id);
+    return id;
+  }
+  const pv = r.linkedParavet ? await Farmer.findById(r.linkedParavet).lean() : null;
+  if (!pv) {
+    console.warn(`[channel] no SMS provider and no para-vet to relay to for ${r.phone}; message not delivered`);
+    await logOut(r.phone, 'undelivered', text, []);
+    return null;
+  }
+  const relay = getSentence('RELAY_FOR_FARMER', pv.language || 'hi', { phone: r.phone.slice(-4), text });
+  const id = await A.sendText(pv.phone, relay);
+  await logOut(pv.phone, 'text', relay, [], id);
+  await logOut(r.phone, 'relayed', text, []);
+  return id;
+}
+
 async function sendText(to, text) {
+  const r = await recipient(to);
+  if (isBasic(r)) return deliverBasic(r, text);
   const id = await A.sendText(to, text);
   await logOut(to, 'text', text, [], id);
   return id;
 }
 async function sendButtons(to, bodyText, buttons) {
+  await rememberOptions(to, buttons);
+  const r = await recipient(to);
+  if (isBasic(r)) return deliverBasic(r, numbered(bodyText, buttons, r.language || 'hi'));
   const id = await A.sendButtons(to, bodyText, buttons);
   await logOut(to, 'buttons', bodyText, buttons.map((b) => ({ id: b.id, title: b.title })), id);
   return id;
 }
 async function sendList(to, bodyText, buttonLabel, rows) {
+  await rememberOptions(to, rows);
+  const r = await recipient(to);
+  if (isBasic(r)) return deliverBasic(r, numbered(bodyText, rows, r.language || 'hi'));
   const id = await A.sendList(to, bodyText, buttonLabel, rows);
-  await logOut(to, 'list', bodyText, rows.map((r) => ({ id: r.id, title: r.title })), id);
+  await logOut(to, 'list', bodyText, rows.map((x) => ({ id: x.id, title: x.title })), id);
   return id;
 }
 async function sendAudio(to, filePath, spokenText) {
+  const r = await recipient(to);
+  if (isBasic(r)) {
+    // Voice-call farmers hear it on a call; SMS-only farmers already got the same words as text.
+    if (r.channel === 'ivr' && basic.placeCall) {
+      const id = await basic.placeCall(r.phone, filePath);
+      await logOut(r.phone, 'call', spokenText, [], id);
+      return id;
+    }
+    return null;
+  }
   const id = await A.sendAudio(to, filePath);
   await logOut(to, 'audio', spokenText, [], id);
   return id;
@@ -109,6 +179,13 @@ export const askProblem = (farmer) =>
     t(farmer, 'BTN_CHOOSE'),
     SIGN_CATEGORIES.map((s) => ({ id: `SIGN_${s}`, title: clip(t(farmer, `SIGN_${s}`), LIMITS.listRowTitleMax) })),
   );
+
+/** Assisted mode: the para-vet confirms the farmer agreed to share (recorded on the farmer, not the para-vet). */
+export const askProxyConsent = (paravet, farmerPhone) =>
+  sendButtons(paravet.phone, t(paravet, 'PROXY_ASK_CONSENT', { phone: String(farmerPhone).slice(-4) }), [
+    { id: 'PROXY_CONSENT_YES', title: clip(t(paravet, 'BTN_YES'), LIMITS.buttonTitleMax) },
+    { id: 'PROXY_CONSENT_NO', title: clip(t(paravet, 'BTN_NO'), LIMITS.buttonTitleMax) },
+  ]);
 
 export const askOthersSick = (farmer) =>
   sendButtons(farmer.phone, t(farmer, 'ASK_OTHERS_SICK'), [

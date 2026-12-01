@@ -212,8 +212,10 @@ test('waiting period end: MILK_SAFE and the clean-milk proof is issued', async (
   const r = await advanceCase(c._id, 'milk');
   assert.equal(r.ran, 'waiting-period-end');
   await runJob('waiting-period-end', rec.ran.at(-1).data);
-  assert.ok(sentTexts().includes(hi('MILK_SAFE', { brand: 'Fakecillin' })));
-  assert.ok((await Treatment.findOne({ case: c._id })).cleanMilkIssuedAt);
+  const t = await Treatment.findOne({ case: c._id });
+  assert.ok(t.cleanMilkIssuedAt);
+  assert.match(t.proofCode, /^PR-[2-9A-Z]{4}-[2-9A-Z]{4}$/, 'a readable proof code is issued');
+  assert.ok(sentTexts().includes(hi('MILK_SAFE', { brand: 'Fakecillin', code: t.proofCode })), 'the farmer gets the code');
 });
 
 test('voice-first: problem, then animal, then photo joins the same case', async () => {

@@ -32,11 +32,12 @@ const TONE = {
 const verdictTone = (v) => ({ SAFE: 'good', BANNED: 'critical', EXPIRED: 'critical', WRONG_ANIMAL: 'warning' }[v] ?? 'neutral');
 
 /** Builds the list of events from the case, its treatments and check-ins. */
-export function buildStory({ case: c, animal, treatments, checkIns }) {
+export function buildStory({ case: c, animal, treatments, checkIns, reportedBy }) {
   const ev = [];
   const add = (at, icon, title, body, tone = 'info', extra = {}) => ev.push({ at: at ? new Date(at) : null, icon, title, body, tone, ...extra });
 
-  add(c.openedAt, '📩', 'Case opened on WhatsApp',
+  add(c.openedAt, reportedBy ? '🧑‍⚕️' : '📩',
+    reportedBy ? `Case reported by para-vet ${reportedBy.phone} for a farmer without a smartphone` : 'Case opened on WhatsApp',
     [titleCase(animal?.type), c.signCategory && `problem: ${titleCase(c.signCategory)}`, c.problemText && !c.problemText.startsWith('Sample') && `"${c.problemText}"`]
       .filter(Boolean).join(' · '));
   if (c.consentRecordedAt) add(c.consentRecordedAt, '🤝', 'Consent to share recorded', 'Case details may go to the para-vet or vet', 'neutral');
@@ -57,7 +58,8 @@ export function buildStory({ case: c, animal, treatments, checkIns }) {
   for (const ci of checkIns) {
     if (ci.kind === 'WAITING_END') continue; // shown with the treatment
     const name = KIND[ci.kind] ?? ci.kind;
-    if (ci.actionTaken === 'SKIPPED_DEMO') { add(ci.dueAt, '⏭️', `${name} check-in skipped`, 'Demo jump', 'neutral'); continue; }
+    // Timed when it was skipped (updatedAt), not when it was due, so it sits in the right place.
+    if (ci.actionTaken === 'SKIPPED_DEMO') { add(ci.updatedAt ?? ci.dueAt, '⏭️', `${name} check-in skipped`, 'Demo jump', 'neutral'); continue; }
     if (ci.actionTaken === 'CANCELLED_CASE_CLOSED') continue;
     if (!ci.sentAt) { add(ci.dueAt, '⏰', `${name} check-in scheduled`, 'Will be sent by WhatsApp', 'future', { future: true }); continue; }
     add(ci.sentAt, '⏰', `${name} check-in sent`, ci.retries ? 'Reminder sent once' : 'Better, same or worse?', 'info');

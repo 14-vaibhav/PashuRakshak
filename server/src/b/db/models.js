@@ -9,7 +9,8 @@ const { Schema } = mongoose;
 const ref = (model) => ({ type: Schema.Types.ObjectId, ref: model });
 const opts = { timestamps: true, minimize: false };
 
-export const CHECKIN_KINDS = Object.freeze(['DOSE', 'DAY1', 'DAY3', 'DAY7', 'WAITING_END']);
+export const CHANNELS = Object.freeze(['whatsapp', 'sms', 'ivr']);
+export const CHECKIN_KINDS =Object.freeze(['DOSE', 'DAY1', 'DAY3', 'DAY7', 'WAITING_END']);
 // What a check-in answer can be: BETTER/SAME/WORSE (day 1, 3), YES/NO (day 7), GIVEN (dose).
 export const CHECKIN_ANSWER_VALUES = Object.freeze(['BETTER', 'SAME', 'WORSE', 'YES', 'NO', 'GIVEN']);
 
@@ -36,6 +37,12 @@ const farmerSchema = new Schema({
   convContext: { type: Schema.Types.Mixed, default: {} },
   lastInboundAt: Date,
   location,
+  // How we reach this person. whatsapp = smartphone; sms = basic phone (text); ivr = voice call + keypad.
+  channel: { type: String, enum: CHANNELS, default: 'whatsapp' },
+  // Set when a para-vet registered this farmer for them (assisted mode): no self-onboarding needed.
+  onboardedBy: ref('Farmer'),
+  // The option ids of the last question sent, so a reply "2" works on any phone (no buttons needed).
+  lastOptions: { type: [String], default: undefined },
 }, opts);
 
 const animalSchema = new Schema({
@@ -59,6 +66,7 @@ const caseSchema = new Schema({
   outcome: { type: String, enum: [...CASE_OUTCOMES, null] },
   closedAt: Date,
   consentRecordedAt: Date,
+  reportedBy: ref('Farmer'), // the para-vet who reported it for a farmer without a smartphone
   isSample: { type: Boolean, default: false },
 }, opts);
 caseSchema.index({ village: 1, signCategory: 1, openedAt: -1 });
@@ -81,6 +89,8 @@ const treatmentSchema = new Schema({
   dosesGiven: { type: Number, default: 0 },
   givenAt: { type: Date, default: () => new Date() },
   withdrawalEndsAt: Date,
+  // Short code on the clean-milk proof (e.g. PR-7K3M-Q9TX). A dairy checks it from any phone.
+  proofCode: { type: String, index: { unique: true, sparse: true } },
   cleanMilkIssuedAt: Date,
 }, opts);
 

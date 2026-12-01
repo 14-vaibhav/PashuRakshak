@@ -56,7 +56,14 @@ export default function Cases() {
                     <Link to={`/cases/${c._id}`} className="font-medium text-emerald-700 hover:underline">{fmtDate(c.openedAt)}</Link>
                     {c.isSample && <span className="ml-2"><SampleTag /></span>}
                   </td>
-                  <td className="px-4 py-3 font-mono text-xs">{c.farmerPhone}</td>
+                  <td className="px-4 py-3 font-mono text-xs">
+                    {c.farmerPhone}
+                    {c.farmerChannel !== 'whatsapp' && (
+                      <span className="ml-1.5 rounded bg-amber-100 px-1.5 py-0.5 font-sans text-[10px] font-semibold text-amber-800" title="No smartphone: reached by SMS or voice call">
+                        {c.farmerChannel === 'ivr' ? '📞 call' : '📟 basic phone'}
+                      </span>
+                    )}
+                  </td>
                   <td className="px-4 py-3">{c.village ?? '—'}</td>
                   <td className="px-4 py-3">{titleCase(c.animal?.type)}</td>
                   <td className="px-4 py-3">{titleCase(c.signCategory)}</td>

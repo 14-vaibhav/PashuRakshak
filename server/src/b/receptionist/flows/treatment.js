@@ -1,6 +1,6 @@
 // Owned by B. The treatment check: photo -> label -> match -> animal -> verdict (PRD section 18).
 // Also the voice-first start: problem first, then animal, then photo.
-import { Case, Treatment } from '../../db/models.js';
+import { Case, Treatment, Farmer } from '../../db/models.js';
 import { ANIMALS, VERDICTS } from '../../../shared/constants.js';
 import { downloadMedia, readLabel, matchProduct, checkVillageAlert } from '../../../integration/personA.js';
 import { checkMedicine } from '../../safety/checkMedicine.js';
@@ -87,9 +87,13 @@ export async function onAnimal(farmer, buttonId) {
   const animalType = buttonId.slice('ANIMAL_'.length);
   if (!ANIMALS.includes(animalType)) return askAnimal(farmer);
   const ctx = ctxOf(farmer);
+  // Assisted mode: a para-vet reporting for a farmer without a smartphone. The case belongs to the farmer
+  // (their passbook, their follow-ups by SMS / call); the para-vet keeps the conversation.
+  const owner = (ctx.actingFor && (await Farmer.findById(ctx.actingFor))) || farmer;
+  const reportedBy = owner === farmer ? undefined : farmer._id;
 
   if (ctx.pending) {
-    const { case: c } = await createCase({ farmer, animalType });
+    const { case: c } = await createCase({ farmer: owner, animalType, reportedBy });
     await scheduleCaseFollowUps(c);
     await giveVerdict(farmer, c, animalType, ctx.pending);
     await askProblem(farmer);
@@ -98,9 +102,9 @@ export async function onAnimal(farmer, buttonId) {
 
   if (ctx.voice) {
     const signCategory = signFromText(ctx.voice.problemText);
-    const { case: c } = await createCase({ farmer, animalType, problemText: ctx.voice.problemText, signCategory });
+    const { case: c } = await createCase({ farmer: owner, animalType, problemText: ctx.voice.problemText, signCategory, reportedBy });
     await scheduleCaseFollowUps(c);
-    if (farmer.village) await checkVillageAlert({ village: farmer.village, signCategory });
+    if (owner.village) await checkVillageAlert({ village: owner.village, signCategory });
     await say(farmer, 'ASK_PHOTO');
     return setState(farmer, 'IDLE', { caseId: String(c._id) });
   }
@@ -131,6 +135,12 @@ export async function giveVerdict(farmer, caseDoc, animalType, { label, match, p
   }
   await say(farmer, key, { brand, milkDays }, { voice: true });
   if (v.reasons.includes('EXPIRY_UNKNOWN')) await say(farmer, 'EXPIRY_UNKNOWN', {}, { voice: true });
+
+  // Reported by a para-vet: the farmer also gets the verdict on their own phone (SMS / call), in their language.
+  if (String(caseDoc.farmer) !== String(farmer._id)) {
+    const owner = await Farmer.findById(caseDoc.farmer);
+    if (owner) await say(owner, key, { brand, milkDays }, { voice: true });
+  }
 
   if (MILK_ANIMALS.includes(animalType)) await scheduleWaitingPeriodEnd(tr);
   return { verdict: v, treatment: tr };

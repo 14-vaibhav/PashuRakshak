@@ -5,6 +5,7 @@ import { config } from '../../shared/config.js';
 import { scheduler } from './agenda.js';
 import { say, sendCheckInQuestion } from '../receptionist/messages.js';
 import { markNoResponse } from '../receptionist/escalate.js';
+import { makeProofCode } from '../db/helpers.js';
 
 const MIN_MS = 60 * 1000;
 const HOUR_MS = 60 * MIN_MS;
@@ -118,12 +119,22 @@ async function waitingPeriodEnd({ checkInId }) {
   if (!checkIn || !farmer) return;
   const tr = await Treatment.findById(checkIn.treatment);
   if (!tr || tr.cleanMilkIssuedAt) return;
-  await say(farmer, 'MILK_SAFE', { brand: tr.label?.brand ?? tr.productId ?? '' }, { voice: true });
+  // Issue the proof first, with its code, so the message can carry it (a dairy checks it from any phone).
   tr.cleanMilkIssuedAt = new Date();
+  tr.proofCode = tr.proofCode ?? (await uniqueProofCode());
   await tr.save();
+  await say(farmer, 'MILK_SAFE', { brand: tr.label?.brand ?? tr.productId ?? '', code: tr.proofCode }, { voice: true });
   checkIn.sentAt = new Date();
   checkIn.actionTaken = 'MILK_SAFE_SENT';
   await checkIn.save();
+}
+
+/** A proof code not used by any other treatment (a clash is astronomically unlikely, but checked). */
+export async function uniqueProofCode() {
+  for (;;) {
+    const code = makeProofCode();
+    if (!(await Treatment.exists({ proofCode: code }))) return code;
+  }
 }
 
 async function doseReminder({ checkInId }) {

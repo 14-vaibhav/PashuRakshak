@@ -20,3 +20,11 @@ export const {
   speak,
   checkVillageAlert,
 } = mod;
+
+// OPTIONAL channels for farmers without a smartphone (proposed contract addition, not in PRD 5.1 yet).
+// A provides them once a telephony provider is chosen; until then they are null and B falls back to
+// relaying the message through the farmer's para-vet on WhatsApp.
+//   sendSms(to, text)          -> message id          (basic phones; needs DLT-registered templates in India)
+//   placeCall(to, audioPath)   -> call id             (voice call; keypad answers come back as text '1'/'2'/'3')
+export const sendSms = typeof mod.sendSms === 'function' ? mod.sendSms : null;
+export const placeCall = typeof mod.placeCall === 'function' ? mod.placeCall : null;
