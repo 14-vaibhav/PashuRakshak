@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { config } from '../../shared/config.js';
-import { Farmer, Animal, Case, Treatment, CheckIn, Alert } from './models.js';
+import { Farmer, Animal, Case, Treatment, CheckIn, Alert, Message } from './models.js';
 import { SIGN_CATEGORIES } from '../../shared/constants.js';
 
 export const SAMPLE_PHONE_PREFIX = '9100000';
@@ -93,9 +93,12 @@ export async function seedSampleData({ now = new Date(), paravetPhone } = {}) {
     const animal = await Animal.create({ farmer: farmer._id, type, name: `${type} ${i + 1}`, tag: `S-${n(i + 1)}` });
     const openedAt = ago(daysAgo);
     const closed = Boolean(outcome);
+    // A case closes on the day its deciding answer came in (day 1 worse, day 3 same, day 7 yes...).
+    const closeDay = { ESCALATED: 1, NO_RESPONSE: 2, REFERRED: 3, RECOVERED: 7 }[outcome] ?? 3;
+    const closedAt = closed ? new Date(Math.min(openedAt.getTime() + closeDay * DAY_MS, now.getTime())) : undefined;
     const c = await Case.create({
       farmer: farmer._id, animal: animal._id, village, location, signCategory: sign, problemText: `Sample: ${sign}`,
-      openedAt, status: closed ? 'CLOSED' : 'OPEN', outcome, closedAt: closed ? ago(Math.max(0, daysAgo - 3)) : undefined,
+      openedAt, status: closed ? 'CLOSED' : 'OPEN', outcome, closedAt,
       consentRecordedAt: openedAt, isSample: true,
     });
     const milk = verdict === 'SAFE' && ['cattle', 'buffalo', 'goat', 'sheep'].includes(type) ? 3 : null;
@@ -154,6 +157,7 @@ export async function clearSampleData() {
  * farmers' chat state (they keep language, village and consent), then re-seeds the sample data.
  */
 export async function resetDemoData() {
+  await Message.deleteMany({}); // the live-chat log starts fresh for each rehearsal
   const liveCases = await Case.find({ isSample: { $ne: true } }).distinct('_id');
   await Promise.all([
     Treatment.deleteMany({ case: { $in: liveCases } }),

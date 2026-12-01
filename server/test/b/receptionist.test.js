@@ -163,6 +163,8 @@ test('day 3 "same": SEE_VET + case summary, outcome REFERRED (the demo moment)',
   await tap('CHECKIN_SAME');
   assert.equal(sentTexts()[0], hi('SEE_VET'));
   assert.match(sentTexts()[1], /PashuRakshak case summary.*FEVER/);
+  assert.match(sentTexts()[1], /Check-ins: DAY3:SAME/, 'the summary includes the answer that caused the referral');
+  assert.match(sentTexts(PARAVET)[0], /DAY3:SAME/, 'so does the para-vet copy');
   assert.match(sentTexts(PARAVET)[0], /case summary/);
   const done = await Case.findById(c._id);
   assert.equal(done.outcome, 'REFERRED');

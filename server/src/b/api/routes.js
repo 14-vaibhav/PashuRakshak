@@ -2,7 +2,7 @@
 import path from 'node:path';
 import express from 'express';
 import mongoose from 'mongoose';
-import { Farmer, Animal, Case, Treatment, CheckIn, Alert } from '../db/models.js';
+import { Farmer, Animal, Case, Treatment, CheckIn, Alert, Message } from '../db/models.js';
 import { getPassbook, maskPhone, hasPoint } from '../db/helpers.js';
 import { loadVillages } from '../receptionist/messages.js';
 import { config } from '../../shared/config.js';
@@ -126,6 +126,104 @@ apiRouter.get('/villages/:name', async (req, res) => {
       _id: a._id, signCategory: a.signCategory, caseCount: a.caseCount, caseIds: a.caseIds.map(String),
       windowStart: a.windowStart, windowEnd: a.windowEnd, isSample: a.isSample,
     })),
+  });
+});
+
+// Impact numbers for the overview page. ?days=30 sets the window for the daily chart.
+apiRouter.get('/stats', async (req, res) => {
+  const days = Math.min(Math.max(Number(req.query.days) || 30, 7), 90);
+  const now = new Date();
+  const tz = 'Asia/Kolkata';
+  const fmt = new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' });
+  // The window starts at midnight India time, whatever timezone the server runs in (CI runs in UTC).
+  const todayStart = new Date(`${fmt.format(now)}T00:00:00+05:30`);
+  const since = new Date(todayStart.getTime() - (days - 1) * DAY_MS);
+  const count = (arr) => Object.fromEntries(arr.map((x) => [x._id ?? 'NONE', x.n]));
+
+  const [verdicts, outcomes, open, total, sample, signs, perDay, sent, answered, proofs, waiting, villages, alerts7d] =
+    await Promise.all([
+      Treatment.aggregate([{ $group: { _id: '$verdict', n: { $sum: 1 } } }]),
+      Case.aggregate([{ $match: { status: 'CLOSED' } }, { $group: { _id: '$outcome', n: { $sum: 1 } } }]),
+      Case.countDocuments({ status: 'OPEN' }),
+      Case.countDocuments(),
+      Case.countDocuments({ isSample: true }),
+      Case.aggregate([{ $group: { _id: '$signCategory', n: { $sum: 1 } } }]),
+      Case.aggregate([
+        { $match: { openedAt: { $gte: since } } },
+        { $group: { _id: { $dateToString: { format: '%Y-%m-%d', date: '$openedAt', timezone: tz } }, n: { $sum: 1 } } },
+      ]),
+      CheckIn.countDocuments({ kind: { $in: ['DAY1', 'DAY3', 'DAY7'] }, sentAt: { $ne: null } }),
+      CheckIn.countDocuments({ kind: { $in: ['DAY1', 'DAY3', 'DAY7'] }, answer: { $ne: null } }),
+      Treatment.countDocuments({ cleanMilkIssuedAt: { $ne: null } }),
+      Treatment.countDocuments({ withdrawalEndsAt: { $gt: now }, cleanMilkIssuedAt: null }),
+      Case.aggregate([{ $group: { _id: '$village', total: { $sum: 1 }, open: { $sum: { $cond: [{ $eq: ['$status', 'OPEN'] }, 1, 0] } } } }]),
+      Alert.countDocuments({ $or: [{ windowEnd: { $gte: new Date(now.getTime() - 7 * DAY_MS) } }, { createdAt: { $gte: new Date(now.getTime() - 7 * DAY_MS) } }] }),
+    ]);
+
+  const v = count(verdicts);
+  const o = count(outcomes);
+  const byDay = count(perDay);
+  const series = [];
+  for (let i = 0; i < days; i++) {
+    const d = fmt.format(new Date(since.getTime() + i * DAY_MS + 12 * 60 * 60 * 1000));
+    series.push({ date: d, cases: byDay[d] ?? 0 });
+  }
+  res.json({
+    days,
+    includesSample: sample > 0,
+    sampleCases: sample,
+    cases: { total, open, closed: total - open },
+    medicinesChecked: Object.values(v).reduce((a, b) => a + b, 0),
+    verdicts: Object.fromEntries(['SAFE', 'BANNED', 'EXPIRED', 'WRONG_ANIMAL', 'NOT_IN_LIST'].map((k) => [k, v[k] ?? 0])),
+    unsafeCaught: (v.BANNED ?? 0) + (v.EXPIRED ?? 0) + (v.WRONG_ANIMAL ?? 0),
+    outcomes: Object.fromEntries(['RECOVERED', 'REFERRED', 'ESCALATED', 'NO_RESPONSE', 'DIED'].map((k) => [k, o[k] ?? 0])),
+    sentToVet: (o.REFERRED ?? 0) + (o.ESCALATED ?? 0),
+    checkIns: { sent, answered, replyRate: sent ? answered / sent : null },
+    milk: { proofsIssued: proofs, waitingNow: waiting },
+    signs: Object.entries(count(signs)).filter(([k]) => k !== 'NONE' && k !== 'null')
+      .map(([sign, n]) => ({ sign, n })).sort((a, b) => b.n - a.n),
+    perDay: series,
+    villages: villages.filter((x) => x._id).map((x) => ({ name: x._id, total: x.total, open: x.open })).sort((a, b) => b.total - a.total),
+    alertsLast7Days: alerts7d,
+  });
+});
+
+// Live chat view: recent real conversations (sample farmers never message, so none appear here).
+apiRouter.get('/chats', async (req, res) => {
+  // Grouped by phone (outgoing messages carry only the phone); only people who wrote to us at least once.
+  const recent = await Message.aggregate([
+    { $sort: { at: -1 } },
+    {
+      $group: {
+        _id: '$phone', lastAt: { $first: '$at' }, n: { $sum: 1 },
+        wroteIn: { $max: { $cond: [{ $eq: ['$direction', 'in'] }, 1, 0] } },
+      },
+    },
+    { $match: { wroteIn: 1 } },
+    { $sort: { lastAt: -1 } },
+    { $limit: 20 },
+  ]);
+  const farmers = await Farmer.find({ phone: { $in: recent.map((r) => r._id) } }).lean();
+  const byPhone = new Map(farmers.map((f) => [f.phone, f]));
+  res.json(recent.filter((r) => byPhone.has(r._id)).map((r) => {
+    const f = byPhone.get(r._id);
+    return { farmerId: f._id, phone: maskPhone(f.phone), village: f.village ?? null, lastAt: r.lastAt, messages: r.n };
+  }));
+});
+
+// One conversation (both directions) plus the farmer's latest case, for the split demo view.
+apiRouter.get('/chats/:farmerId', async (req, res) => {
+  if (!isId(req.params.farmerId)) return res.status(400).json({ error: 'bad id' });
+  const f = await Farmer.findById(req.params.farmerId).lean();
+  if (!f) return res.status(404).json({ error: 'farmer not found' });
+  const [messages, latestCase] = await Promise.all([
+    Message.find({ phone: f.phone }).sort({ at: -1 }).limit(150).lean(),
+    Case.findOne({ farmer: f._id }).sort({ openedAt: -1 }).lean(),
+  ]);
+  res.json({
+    farmer: publicFarmer(f),
+    latestCaseId: latestCase?._id ?? null,
+    messages: messages.reverse().map((m) => ({ _id: m._id, direction: m.direction, kind: m.kind, text: m.text, options: m.options, at: m.at })),
   });
 });
 

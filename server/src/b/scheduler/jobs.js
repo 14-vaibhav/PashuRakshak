@@ -65,7 +65,8 @@ export async function scheduleDoseReminders(treatment, intervalHours) {
 export async function cancelCaseCheckIns(caseId) {
   await scheduler.cancel({ names: CHECKIN_JOBS, data: { caseId: String(caseId) } });
   await CheckIn.updateMany(
-    { case: caseId, kind: { $in: ['DAY1', 'DAY3', 'DAY7'] }, sentAt: null, answer: null },
+    // actionTaken null: a check-in already marked (e.g. SKIPPED_DEMO) keeps its note.
+    { case: caseId, kind: { $in: ['DAY1', 'DAY3', 'DAY7'] }, sentAt: null, answer: null, actionTaken: null },
     { $set: { actionTaken: 'CANCELLED_CASE_CLOSED' } },
   );
 }

@@ -139,6 +139,19 @@ const alertSchema = new Schema({
 }, opts);
 alertSchema.index({ village: 1, signCategory: 1, windowEnd: -1 });
 
+// Every WhatsApp message in and out, for the dashboard's live chat view. Text only, no media bytes.
+const messageSchema = new Schema({
+  phone: { type: String, required: true }, // the farmer (or para-vet) the message was to / from
+  farmer: ref('Farmer'),
+  direction: { type: String, enum: ['in', 'out'], required: true },
+  kind: String, // text, image, audio, button, list, unsupported (in); text, buttons, list, audio (out)
+  text: String,
+  options: [{ _id: false, id: String, title: String }], // buttons / list rows we sent, or the id tapped
+  waMessageId: String,
+  at: { type: Date, default: () => new Date() },
+}, opts);
+messageSchema.index({ phone: 1, at: -1 });
+
 const model = (name, schema) => mongoose.models[name] || mongoose.model(name, schema);
 
 export const Farmer = model('Farmer', farmerSchema);
@@ -149,3 +162,4 @@ export const CheckIn = model('CheckIn', checkInSchema);
 export const Product = model('Product', productSchema);
 export const Salt = model('Salt', saltSchema);
 export const Alert = model('Alert', alertSchema);
+export const Message = model('Message', messageSchema);

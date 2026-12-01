@@ -2,10 +2,43 @@
 // Every voice reply is also sent as text FIRST, so a failed voice note still leaves the answer on screen.
 import fs from 'node:fs';
 import path from 'node:path';
-import { sendText, sendButtons, sendList, sendAudio, speak } from '../../integration/personA.js';
+import * as A from '../../integration/personA.js';
 import { getSentence } from '../safety/sentences.js';
+import { Message } from '../db/models.js';
 import { ANIMALS, SIGN_CATEGORIES, LIMITS } from '../../shared/constants.js';
 import { config } from '../../shared/config.js';
+
+const { speak } = A;
+
+// Every outgoing message goes through these four wrappers: send first (via Person A), then log it for the
+// dashboard's live chat. A logging failure is printed and never stops a message.
+async function logOut(to, kind, text, options, waMessageId) {
+  try {
+    await Message.create({ phone: String(to), direction: 'out', kind, text, options, waMessageId });
+  } catch (err) {
+    console.error('[message log]', err.message);
+  }
+}
+async function sendText(to, text) {
+  const id = await A.sendText(to, text);
+  await logOut(to, 'text', text, [], id);
+  return id;
+}
+async function sendButtons(to, bodyText, buttons) {
+  const id = await A.sendButtons(to, bodyText, buttons);
+  await logOut(to, 'buttons', bodyText, buttons.map((b) => ({ id: b.id, title: b.title })), id);
+  return id;
+}
+async function sendList(to, bodyText, buttonLabel, rows) {
+  const id = await A.sendList(to, bodyText, buttonLabel, rows);
+  await logOut(to, 'list', bodyText, rows.map((r) => ({ id: r.id, title: r.title })), id);
+  return id;
+}
+async function sendAudio(to, filePath, spokenText) {
+  const id = await A.sendAudio(to, filePath);
+  await logOut(to, 'audio', spokenText, [], id);
+  return id;
+}
 
 const t = (farmer, key, vars) => getSentence(key, farmer.language || 'hi', vars);
 const clip = (s, n) => (s.length > n ? s.slice(0, n) : s);
@@ -17,7 +50,7 @@ export async function say(farmer, key, vars = {}, { voice = false } = {}) {
   if (voice) {
     try {
       const file = await speak(text, farmer.language || 'hi');
-      await sendAudio(farmer.phone, file);
+      await sendAudio(farmer.phone, file, text);
     } catch (err) {
       console.error(`[voice] ${key} to ${farmer.phone} failed; text was sent`, err.message);
     }
@@ -114,8 +147,9 @@ export async function sendCheckInQuestion(farmer, kind, vars = {}) {
 // The button message carries the text; this adds the spoken version.
 async function voiceOnly(farmer, key, vars) {
   try {
-    const file = await speak(getSentence(key, farmer.language || 'hi', vars), farmer.language || 'hi');
-    await sendAudio(farmer.phone, file);
+    const spoken = getSentence(key, farmer.language || 'hi', vars);
+    const file = await speak(spoken, farmer.language || 'hi');
+    await sendAudio(farmer.phone, file, spoken);
   } catch (err) {
     console.error(`[voice] ${key} to ${farmer.phone} failed`, err.message);
   }

@@ -55,6 +55,8 @@ async function recordAnswer(farmer, checkIn, answer, answerText) {
   checkIn.answer = answer;
   checkIn.answerText = answerText;
   checkIn.answeredAt = new Date();
+  // Save the answer BEFORE acting on it: the case summary sent to the vet must include this answer.
+  await checkIn.save();
   await scheduler.cancel({ name: 'no-reply-retry', data: { checkInId: String(checkIn._id) } });
   const caseId = checkIn.case;
   let action = 'CONTINUE';

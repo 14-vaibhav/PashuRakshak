@@ -1,6 +1,6 @@
 // Owned by B. The receptionist (PRD section 18): one entry point for every WhatsApp message.
 // Order: load farmer -> onboarding taps -> danger words (always first) -> global buttons -> state switch.
-import { Farmer, Case } from '../db/models.js';
+import { Farmer, Case, Message } from '../db/models.js';
 import { findOrCreateFarmer, saveFarmerLocation } from '../db/helpers.js';
 import { downloadMedia, transcribe, checkVillageAlert } from '../../integration/personA.js';
 import { findDangerWords, DANGER_SIGN_CATEGORIES } from '../safety/dangerWords.js';
@@ -20,7 +20,8 @@ export async function handleIncoming(msg) {
     const before = await Farmer.findOne({ phone: msg.from }).lean();
     farmer = await findOrCreateFarmer(msg.from);
     await Farmer.updateOne({ _id: farmer._id }, { $set: { lastInboundAt: new Date() } });
-    await route(farmer, msg, { isNew: !before?.lastInboundAt });
+    const logged = await logIn(farmer, msg);
+    await route(farmer, msg, { isNew: !before?.lastInboundAt, logged });
   } catch (err) {
     console.error('[handleIncoming]', msg?.from, msg?.type, err);
     if (farmer) {
@@ -33,7 +34,25 @@ export async function handleIncoming(msg) {
   }
 }
 
-async function route(farmer, msg, { isNew }) {
+/** Logs the incoming message for the dashboard's live chat. Never throws. */
+async function logIn(farmer, msg) {
+  try {
+    return await Message.create({
+      phone: String(msg.from),
+      farmer: farmer._id,
+      direction: 'in',
+      kind: msg.location ? 'location' : msg.type,
+      text: msg.location ? `Shared location ${msg.location.lat}, ${msg.location.lng}` : msg.text,
+      options: msg.buttonId ? [{ id: msg.buttonId, title: msg.text ?? msg.buttonId }] : [],
+      waMessageId: msg.id, // server time (the default) keeps in and out messages in one consistent order
+    });
+  } catch (err) {
+    console.error('[message log]', err.message);
+    return null;
+  }
+}
+
+async function route(farmer, msg, { isNew, logged }) {
   const id = msg.buttonId ?? '';
 
   // 1. Onboarding taps work in any state.
@@ -54,6 +73,7 @@ async function route(farmer, msg, { isNew }) {
   if (msg.type === 'audio') {
     const audioPath = await downloadMedia(msg.mediaId);
     said = await transcribe(audioPath, farmer.language || 'hi');
+    if (logged) await Message.updateOne({ _id: logged._id }, { $set: { text: said || '(nothing was heard)' } }).catch(() => {});
   }
 
   // 3. Danger words run BEFORE the state switch, so danger always escalates.
