@@ -3,7 +3,7 @@ import path from 'node:path';
 import express from 'express';
 import mongoose from 'mongoose';
 import { Farmer, Animal, Case, Treatment, CheckIn, Alert } from '../db/models.js';
-import { getPassbook, maskPhone } from '../db/helpers.js';
+import { getPassbook, maskPhone, hasPoint } from '../db/helpers.js';
 import { loadVillages } from '../receptionist/messages.js';
 import { config } from '../../shared/config.js';
 import { LIMITS } from '../../shared/constants.js';
@@ -42,6 +42,8 @@ apiRouter.get('/cases', async (req, res) => {
     openedAt: c.openedAt,
     isSample: c.isSample,
     farmerPhone: maskPhone(c.farmer?.phone),
+    // Where the query came from: only when the farmer shared a location (or sample data). Never guessed.
+    location: hasPoint(c.location) ? { lat: c.location.lat, lng: c.location.lng, source: c.location.source } : null,
     animal: c.animal,
     latestVerdict: byCase.get(String(c._id))?.verdict ?? null,
     medicine: byCase.get(String(c._id))?.brand ?? null,
@@ -100,6 +102,31 @@ apiRouter.get('/villages', async (req, res) => {
       alertIsSample: va.length > 0 && va.every((a) => a.isSample),
     };
   }));
+});
+
+// One village, zoomed in: its centre, recent alerts (with the case ids in each), and case counts.
+// The dashboard pairs this with GET /api/cases?village=<name> to place each case on the map.
+apiRouter.get('/villages/:name', async (req, res) => {
+  const v = loadVillages().find((x) => x.name === req.params.name);
+  if (!v) return res.status(404).json({ error: 'village not found' });
+  const since = new Date(Date.now() - LIMITS.alertWindowDays * DAY_MS);
+  const [alerts, open, closed, withLocation] = await Promise.all([
+    Alert.find({ village: v.name, $or: [{ windowEnd: { $gte: since } }, { createdAt: { $gte: since } }] })
+      .sort({ createdAt: -1 }).lean(),
+    Case.countDocuments({ village: v.name, status: 'OPEN' }),
+    Case.countDocuments({ village: v.name, status: 'CLOSED' }),
+    Case.countDocuments({ village: v.name, 'location.lat': { $exists: true } }),
+  ]);
+  res.json({
+    ...v,
+    openCases: open,
+    closedCases: closed,
+    casesWithLocation: withLocation,
+    alerts: alerts.map((a) => ({
+      _id: a._id, signCategory: a.signCategory, caseCount: a.caseCount, caseIds: a.caseIds.map(String),
+      windowStart: a.windowStart, windowEnd: a.windowEnd, isSample: a.isSample,
+    })),
+  });
 });
 
 apiRouter.get('/alerts', async (req, res) => {

@@ -31,6 +31,7 @@ export async function createCase({ farmer, animalType, animalName, problemText, 
     farmer: farmerDoc._id,
     animal: animal._id,
     village: farmerDoc.village,
+    ...(hasPoint(farmerDoc.location) ? { location: farmerDoc.location } : {}),
     problemText,
     signCategory,
     status: 'OPEN',
@@ -94,4 +95,20 @@ export async function closeCase(caseId, outcome) {
   );
 }
 
-export const maskPhone = (phone) => (phone ? `••••${String(phone).slice(-4)}` : '');
+export const hasPoint = (p) => Number.isFinite(p?.lat) && Number.isFinite(p?.lng);
+
+/**
+ * Saves a location the farmer shared on WhatsApp, and adds it to their open cases that have none.
+ * Returns false (and saves nothing) when the point is not a valid lat/lng.
+ */
+export async function saveFarmerLocation(farmerId, { lat, lng }) {
+  const la = Number(lat);
+  const ln = Number(lng);
+  if (!Number.isFinite(la) || !Number.isFinite(ln) || Math.abs(la) > 90 || Math.abs(ln) > 180) return false;
+  const point = { lat: la, lng: ln, source: 'whatsapp', at: new Date() };
+  await Farmer.updateOne({ _id: farmerId }, { $set: { location: point } });
+  await Case.updateMany({ farmer: farmerId, status: 'OPEN', 'location.lat': { $exists: false } }, { $set: { location: point } });
+  return true;
+}
+
+export const maskPhone =(phone) => (phone ? `••••${String(phone).slice(-4)}` : '');

@@ -22,6 +22,7 @@
   "ASK_PROBLEM": { "reviewed": false, "hi": "What is wrong with the animal? Choose the closest one.", "kn": "What is wrong with the animal? Choose the closest one." },
   "ASK_PHOTO": { "reviewed": false, "hi": "Please send a photo of the medicine label: the strip, bottle or vial.", "kn": "Please send a photo of the medicine label: the strip, bottle or vial." },
   "ASK_OTHERS_SICK": { "reviewed": false, "hi": "Thank you, this is saved. Are other animals sick with the same signs?", "kn": "Thank you, this is saved. Are other animals sick with the same signs?" },
+  "LOCATION_SAVED": { "reviewed": false, "hi": "Thank you, your location is saved. It helps us warn nearby farmers.", "kn": "Thank you, your location is saved. It helps us warn nearby farmers." },
   "OTHERS_SICK_NOTED": { "reviewed": false, "hi": "Thank you. We have told the village health team.", "kn": "Thank you. We have told the village health team." },
 
   "DANGER_CALL_1962": { "reviewed": false, "hi": "This sounds urgent. Call 1962 now for a vet. We have also told your para-vet.", "kn": "This sounds urgent. Call 1962 now for a vet. We have also told your para-vet." },

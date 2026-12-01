@@ -4,9 +4,27 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { config } from '../../shared/config.js';
 import { Farmer, Animal, Case, Treatment, CheckIn, Alert } from './models.js';
+import { SIGN_CATEGORIES } from '../../shared/constants.js';
 
 export const SAMPLE_PHONE_PREFIX = '9100000';
 const DAY_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * A made-up map point for a sample case, about 0.5-1.5 km from the village centre.
+ * Cases with the same sign in the same village sit in one "hamlet", so a cluster looks like a cluster.
+ * Marked source: 'sample'. Real points only ever come from a farmer sharing their WhatsApp location.
+ */
+function samplePoint(village, sign, i) {
+  const s = Math.max(0, SIGN_CATEGORIES.indexOf(sign));
+  const angle = s * 0.9;
+  const r = 0.006 + (s % 3) * 0.004;
+  const jitter = i * 2.4;
+  return {
+    lat: +(village.lat + r * Math.sin(angle) + 0.0012 * Math.sin(jitter)).toFixed(5),
+    lng: +(village.lng + r * Math.cos(angle) + 0.0012 * Math.cos(jitter)).toFixed(5),
+    source: 'sample',
+  };
+}
 
 const loadVillages = () => JSON.parse(fs.readFileSync(path.join(config.paths.data, 'villages.json'), 'utf8'));
 
@@ -61,12 +79,13 @@ export async function seedSampleData({ now = new Date(), paravetPhone } = {}) {
   const cases = [];
   for (const [i, [vi, type, sign, daysAgo, outcome, verdict]] of SAMPLES.entries()) {
     const village = villages[vi].name;
+    const location = samplePoint(villages[vi], sign, i);
     const farmer = await Farmer.findOneAndUpdate(
       { phone: `${SAMPLE_PHONE_PREFIX}${n(i + 1)}` },
       {
         $set: {
           name: `Sample farmer ${i + 1}`, village, language: i % 2 ? 'kn' : 'hi', role: 'farmer',
-          consentToShare: true, consentAt: ago(daysAgo), linkedParavet: paravets[vi]._id,
+          consentToShare: true, consentAt: ago(daysAgo), linkedParavet: paravets[vi]._id, location,
         },
       },
       { upsert: true, returnDocument: 'after' },
@@ -75,7 +94,7 @@ export async function seedSampleData({ now = new Date(), paravetPhone } = {}) {
     const openedAt = ago(daysAgo);
     const closed = Boolean(outcome);
     const c = await Case.create({
-      farmer: farmer._id, animal: animal._id, village, signCategory: sign, problemText: `Sample: ${sign}`,
+      farmer: farmer._id, animal: animal._id, village, location, signCategory: sign, problemText: `Sample: ${sign}`,
       openedAt, status: closed ? 'CLOSED' : 'OPEN', outcome, closedAt: closed ? ago(Math.max(0, daysAgo - 3)) : undefined,
       consentRecordedAt: openedAt, isSample: true,
     });
@@ -89,11 +108,18 @@ export async function seedSampleData({ now = new Date(), paravetPhone } = {}) {
       withdrawalEndsAt: milk ? new Date(openedAt.getTime() + milk * DAY_MS) : undefined,
       cleanMilkIssuedAt: milk && daysAgo >= milk ? new Date(openedAt.getTime() + milk * DAY_MS) : undefined,
     });
-    const checkIns = [['DAY1', 1, 'BETTER'], ['DAY3', 3, outcome === 'REFERRED' ? 'SAME' : 'BETTER'], ['DAY7', 7, 'YES']]
+    // Check-ins stop at the answer that ended the case, so the history always matches the outcome.
+    const plan = {
+      ESCALATED: [['DAY1', 1, 'WORSE']],
+      REFERRED: [['DAY1', 1, 'BETTER'], ['DAY3', 3, 'SAME']],
+    }[outcome] ?? [['DAY1', 1, 'BETTER'], ['DAY3', 3, 'BETTER'], ['DAY7', 7, 'YES']];
+    const checkIns = plan
       .filter(([, d]) => d <= daysAgo)
       .map(([kind, d, answer]) => ({
         case: c._id, kind, dueAt: new Date(openedAt.getTime() + d * DAY_MS), sentAt: new Date(openedAt.getTime() + d * DAY_MS),
-        answer: outcome === 'NO_RESPONSE' ? null : answer, actionTaken: outcome === 'NO_RESPONSE' ? 'NO_RESPONSE' : 'CONTINUE',
+        answer: outcome === 'NO_RESPONSE' ? null : answer,
+        actionTaken: outcome === 'NO_RESPONSE' ? 'NO_RESPONSE'
+          : { WORSE: 'ESCALATED', SAME: kind === 'DAY3' ? 'REFERRED' : 'CONTINUE', YES: 'RECOVERED' }[answer] ?? 'CONTINUE',
       }));
     if (checkIns.length) await CheckIn.insertMany(checkIns);
     cases.push(c);

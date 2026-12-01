@@ -269,6 +269,23 @@ test('a free-text "not better" on day 3 is never taken as BETTER', async () => {
   assert.deepEqual(sent().at(-1).ids, ['CHECKIN_BETTER', 'CHECKIN_SAME', 'CHECKIN_WORSE'], 'asked again with buttons');
 });
 
+test('a shared WhatsApp location is saved and new cases are placed there on the map', async () => {
+  await onboard();
+  const open = await photoToVerdict();
+  assert.equal(open.location, undefined, 'no location before it is shared');
+  await handleIncoming(msg({ type: 'location', location: { lat: 12.7231, lng: 77.2815 } }));
+  assert.equal(sentTexts().at(-1), hi('LOCATION_SAVED'));
+  const f = await farmer();
+  assert.equal(f.location.lat, 12.7231);
+  assert.equal(f.location.source, 'whatsapp');
+  assert.equal((await Case.findById(open._id)).location.lng, 77.2815, 'the open case got the location too');
+  const next = await photoToVerdict('goat');
+  assert.equal(next.location.lat, 12.7231, 'a new case copies the farmer location');
+
+  await handleIncoming(msg({ type: 'location', location: { lat: 999, lng: 77 } }));
+  assert.equal((await farmer()).location.lat, 12.7231, 'an invalid point is ignored');
+});
+
 test('an error inside the flow becomes TRY_AGAIN, never a crash', async () => {
   await onboard();
   await useTestSalts([testSalt()]);

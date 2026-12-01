@@ -13,6 +13,16 @@ export const CHECKIN_KINDS = Object.freeze(['DOSE', 'DAY1', 'DAY3', 'DAY7', 'WAI
 // What a check-in answer can be: BETTER/SAME/WORSE (day 1, 3), YES/NO (day 7), GIVEN (dose).
 export const CHECKIN_ANSWER_VALUES = Object.freeze(['BETTER', 'SAME', 'WORSE', 'YES', 'NO', 'GIVEN']);
 
+// A map point. Optional: set only when the farmer shares their location on WhatsApp (or for sample data).
+// source: 'whatsapp' (shared by the farmer) or 'sample' (made-up seed data near the village).
+const pointSchema = new Schema({
+  lat: { type: Number, required: true, min: -90, max: 90 },
+  lng: { type: Number, required: true, min: -180, max: 180 },
+  source: { type: String, enum: ['whatsapp', 'sample'], default: 'whatsapp' },
+  at: Date,
+}, { _id: false });
+const location = { type: pointSchema, default: undefined };
+
 const farmerSchema = new Schema({
   phone: { type: String, required: true, unique: true },
   name: String,
@@ -25,6 +35,7 @@ const farmerSchema = new Schema({
   convState: { type: String, enum: CONV_STATES, default: 'IDLE' },
   convContext: { type: Schema.Types.Mixed, default: {} },
   lastInboundAt: Date,
+  location,
 }, opts);
 
 const animalSchema = new Schema({
@@ -40,6 +51,7 @@ const caseSchema = new Schema({
   farmer: { ...ref('Farmer'), required: true },
   animal: { ...ref('Animal'), required: true },
   village: String,
+  location, // copied from the farmer when the case opens: where the query came from
   problemText: String,
   signCategory: { type: String, enum: [...SIGN_CATEGORIES, null] },
   openedAt: { type: Date, default: () => new Date() },

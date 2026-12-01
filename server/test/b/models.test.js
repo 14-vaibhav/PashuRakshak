@@ -58,6 +58,23 @@ test('getPassbook returns every case with treatments and check-ins, newest first
   assert.equal(pb.farmer.phone, '919800000004');
 });
 
+test('sample cases sit near their village, marked as sample; check-ins match the outcome', async () => {
+  await seedSampleData();
+  const { Case: C } = await import('../../src/b/db/models.js');
+  const fs = await import('node:fs');
+  const path = await import('node:path');
+  const { config } = await import('../../src/shared/config.js');
+  const villages = JSON.parse(fs.readFileSync(path.join(config.paths.data, 'villages.json'), 'utf8'));
+  for (const c of await C.find({ isSample: true })) {
+    const v = villages.find((x) => x.name === c.village);
+    assert.equal(c.location.source, 'sample');
+    assert.ok(Math.abs(c.location.lat - v.lat) < 0.03 && Math.abs(c.location.lng - v.lng) < 0.03, `${c.village} point is near the village`);
+    const answers = (await CheckIn.find({ case: c._id }).sort({ dueAt: 1 })).map((x) => x.answer);
+    if (c.outcome === 'ESCALATED') assert.ok(!answers.includes('BETTER'), 'escalated case has no "better" answer');
+    if (c.outcome === 'REFERRED') assert.equal(answers.at(-1), 'SAME');
+  }
+});
+
 test('seed creates ~20 sample cases; reset keeps live farmers but clears their cases', async () => {
   const r = await seedSampleData();
   assert.equal(r.cases, 20);

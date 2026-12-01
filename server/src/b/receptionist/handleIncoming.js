@@ -1,7 +1,7 @@
 // Owned by B. The receptionist (PRD section 18): one entry point for every WhatsApp message.
 // Order: load farmer -> onboarding taps -> danger words (always first) -> global buttons -> state switch.
 import { Farmer, Case } from '../db/models.js';
-import { findOrCreateFarmer } from '../db/helpers.js';
+import { findOrCreateFarmer, saveFarmerLocation } from '../db/helpers.js';
 import { downloadMedia, transcribe, checkVillageAlert } from '../../integration/personA.js';
 import { findDangerWords, DANGER_SIGN_CATEGORIES } from '../safety/dangerWords.js';
 import { SIGN_CATEGORIES } from '../../shared/constants.js';
@@ -41,6 +41,13 @@ async function route(farmer, msg, { isNew }) {
   if (id.startsWith('VILLAGE_')) return onVillage(farmer, id);
   if (id.startsWith('CONSENT_')) return onConsent(farmer, id);
   if (isNew) return startOnboarding(farmer);
+
+  // 1b. A shared WhatsApp location: saved on the farmer and their open cases (village map). State unchanged.
+  // Needs Person A's parseIncoming to pass { location: { lat, lng } } (proposed contract addition).
+  if (msg.location) {
+    const ok = await saveFarmerLocation(farmer._id, msg.location);
+    return say(farmer, ok ? 'LOCATION_SAVED' : 'ASK_PHOTO');
+  }
 
   // 2. What the farmer said: text body, or the voice note transcribed.
   let said = msg.type === 'text' ? msg.text ?? '' : '';
