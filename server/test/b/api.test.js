@@ -10,7 +10,18 @@ const { Message } = await import('../../src/b/db/models.js');
 
 let server;
 let base;
-const get = async (p) => { const r = await fetch(base + p); return { status: r.status, body: await r.json() }; };
+let cookie = '';
+const get = async (p) => { const r = await fetch(base + p, { headers: { cookie } }); return { status: r.status, body: await r.json() }; };
+const { createUser } = await import('../../src/b/api/auth.js');
+
+/** Creates an admin and signs in: every dashboard route needs a session. */
+async function signInAsAdmin() {
+  await createUser({ username: 'admin', password: 'admin-pass-123', role: 'admin' });
+  const r = await fetch(`${base}/api/auth/login`, {
+    method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ username: 'admin', password: 'admin-pass-123' }),
+  });
+  cookie = r.headers.get('set-cookie').split(';')[0];
+}
 const PHONE = '919811100001';
 let n = 0;
 const send = (fields) => handleIncoming({ from: PHONE, id: `wamid.API${++n}`, timestamp: 1764000000, ...fields });
@@ -29,6 +40,7 @@ beforeEach(async () => {
   recordingScheduler();
   fakes.outbox.length = 0;
   await useTestSalts([testSalt()]);
+  await signInAsAdmin();
 });
 
 async function liveCase() {

@@ -1,16 +1,39 @@
 // Relative URLs only: the Vite proxy forwards /api, /demo and /uploads to the server on :3000.
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-export async function getJson(url) {
-  const res = await fetch(url);
-  if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || `${res.status} ${res.statusText}`);
-  return res.json();
+// The session cookie is httpOnly and same-origin, so the browser sends it by itself.
+// A 401 means the session ended (expired, signed out elsewhere): tell the app so it shows the sign-in page.
+export const UNAUTHORIZED_EVENT = 'pr:unauthorized';
+function noteStatus(res, url) {
+  if (res.status === 401 && !url.startsWith('/api/auth/')) window.dispatchEvent(new Event(UNAUTHORIZED_EVENT));
 }
 
-export async function postJson(url) {
-  const res = await fetch(url, { method: 'POST' });
+export async function getJson(url) {
+  const res = await fetch(url, { credentials: 'same-origin' });
+  noteStatus(res, url);
   const body = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(body.error || `${res.status} ${res.statusText}`);
+  if (!res.ok) {
+    const err = new Error(body.error || `${res.status} ${res.statusText}`);
+    err.status = res.status;
+    throw err;
+  }
+  return body;
+}
+
+export async function postJson(url, data) {
+  const res = await fetch(url, {
+    method: 'POST',
+    credentials: 'same-origin',
+    headers: data ? { 'content-type': 'application/json' } : {},
+    body: data ? JSON.stringify(data) : undefined,
+  });
+  noteStatus(res, url);
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    const err = new Error(body.error || `${res.status} ${res.statusText}`);
+    err.status = res.status;
+    throw err;
+  }
   return body;
 }
 
