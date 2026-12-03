@@ -5,7 +5,6 @@ import os from 'node:os';
 import path from 'node:path';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
-import { fileURLToPath } from 'node:url';
 import { validateProducts, validateFiles } from '../../scripts/validate-products.js';
 
 // Test fixture only: not real data.
@@ -103,7 +102,8 @@ test('validateFiles reports missing and invalid files', async () => {
 
 test('the script exits 1 and prints the problems for bad data', async () => {
   const dir = await fixtureDir({ 'products.json': [good(1)], 'salts.json': salts });
-  const script = fileURLToPath(new URL('../../scripts/validate-products.js', import.meta.url));
+  // A file:// URL, not a plain path: Windows cannot import C:\... paths.
+  const script = new URL('../../scripts/validate-products.js', import.meta.url).href;
   // The script always reads config.paths.data, so run a tiny wrapper that points it at the fixture.
   const wrapper = `import { validateFiles } from ${JSON.stringify(script)};
     const { problems } = await validateFiles(${JSON.stringify(dir)});

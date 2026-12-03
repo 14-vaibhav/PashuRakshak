@@ -5,7 +5,6 @@ import os from 'node:os';
 import path from 'node:path';
 import { execFile, spawnSync } from 'node:child_process';
 import { promisify } from 'node:util';
-import { fileURLToPath } from 'node:url';
 import axios from 'axios';
 
 process.env.SPEECH_API_KEY = 'test-speech-key';
@@ -183,7 +182,7 @@ test('index.js exports the real transcribe and speak', () => {
 });
 
 test('a missing SPEECH_API_KEY gives a clear error', async () => {
-  const mod = fileURLToPath(new URL('../../src/a/speech/speak.js', import.meta.url));
+  const mod = new URL('../../src/a/speech/speak.js', import.meta.url).href; // file:// URL works on Windows too
   const code = `const { speak } = await import(${JSON.stringify(mod)});
     try { await speak('नमस्ते', 'hi'); } catch (e) { console.log(e.message); }`;
   const { stdout } = await run(process.execPath, ['--input-type=module', '-e', code], {

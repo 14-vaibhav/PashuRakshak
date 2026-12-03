@@ -74,7 +74,8 @@ test('missing ffmpeg binary gives a clear error', async () => {
   );
 });
 
-test('a stuck ffmpeg is killed after the timeout', async () => {
+// Uses a shell script as a fake ffmpeg, which Windows cannot run.
+test('a stuck ffmpeg is killed after the timeout', { skip: process.platform === 'win32' ? 'needs a POSIX shell' : false }, async () => {
   // A fake "ffmpeg" that never finishes on its own.
   const fake = at('stuck-ffmpeg.sh');
   await fs.writeFile(fake, '#!/bin/sh\nsleep 10\n', { mode: 0o755 });

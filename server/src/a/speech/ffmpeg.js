@@ -44,7 +44,7 @@ export function convert(input, output, args = [], { bin = 'ffmpeg', timeoutMs = 
 
     child.on('error', (err) => {
       if (err.code === 'ENOENT') {
-        finish(reject, new Error(`ffmpeg not found on PATH (tried "${bin}"): install it with "brew install ffmpeg"`));
+        finish(reject, new Error(`ffmpeg not found on PATH (tried "${bin}"): install it: macOS "brew install ffmpeg", Windows "winget install Gyan.FFmpeg"`));
       } else {
         finish(reject, new Error(`ffmpeg could not start: ${err.message}`));
       }
