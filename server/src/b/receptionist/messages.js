@@ -1,0 +1,233 @@
+// Owned by B. How B talks to farmers. Every line comes from getSentence (vet-reviewed sentences.json).
+// Every voice reply is also sent as text FIRST, so a failed voice note still leaves the answer on screen.
+import fs from 'node:fs';
+import path from 'node:path';
+import * as A from '../../integration/personA.js';
+import { getSentence } from '../safety/sentences.js';
+import { Message, Farmer } from '../db/models.js';
+import { ANIMALS, SIGN_CATEGORIES, LIMITS } from '../../shared/constants.js';
+import { config } from '../../shared/config.js';
+
+const { speak } = A;
+
+// ---------------------------------------------------------------------------------------------------
+// Channel layer. Every outgoing message goes through the four wrappers below. They:
+//  1. remember the option ids of a question, so a reply "2" works on ANY phone (no buttons needed);
+//  2. pick the channel: smartphone -> WhatsApp (buttons, lists, voice notes); basic phone -> SMS with
+//     numbered options; voice-call farmer -> a call (spoken question) plus the SMS;
+//  3. fall back, while no SMS / call provider is connected, to relaying the message through the farmer's
+//     para-vet on WhatsApp ("For farmer ••••3210: ..."), who answers for them with "FOR 3210 2";
+//  4. log every message for the dashboard's live chat. A logging failure never stops a message.
+// ---------------------------------------------------------------------------------------------------
+
+// Basic-phone transport: Person A's optional sendSms / placeCall (null until a provider is connected).
+// Tests can swap it with useBasicPhoneTransport().
+let basic = { sendSms: A.sendSms, placeCall: A.placeCall };
+export function useBasicPhoneTransport(t) {
+  basic = t ?? { sendSms: A.sendSms, placeCall: A.placeCall };
+}
+
+async function logOut(to, kind, text, options, waMessageId) {
+  try {
+    await Message.create({ phone: String(to), direction: 'out', kind, text, options, waMessageId });
+  } catch (err) {
+    console.error('[message log]', err.message);
+  }
+}
+
+const recipient = (to) =>
+  Farmer.findOne({ phone: String(to) }, 'phone channel language linkedParavet').lean();
+
+async function rememberOptions(to, options) {
+  await Farmer.updateOne({ phone: String(to) }, { $set: { lastOptions: options.map((o) => o.id) } }).catch(() => {});
+}
+
+const isBasic = (r) => r && r.channel && r.channel !== 'whatsapp';
+
+/** A question as plain text: "Which animal?\n1 - Cow\n2 - Buffalo\n...\nReply with the number." */
+function numbered(text, options, lang) {
+  // Titles like "1 Better" already carry a number: drop it, so the line reads "1 - Better", not "1 - 1 Better".
+  const title = (o) => String(o.title).replace(/^\d+[\s.)-]*/, '');
+  return [text, ...options.map((o, i) => `${i + 1} - ${title(o)}`), getSentence('REPLY_WITH_NUMBER', lang)].join('\n');
+}
+
+/** Sends text to a basic-phone farmer: SMS if connected, otherwise relayed through their para-vet. */
+async function deliverBasic(r, text) {
+  if (basic.sendSms) {
+    const id = await basic.sendSms(r.phone, text);
+    await logOut(r.phone, 'sms', text, [], id);
+    return id;
+  }
+  const pv = r.linkedParavet ? await Farmer.findById(r.linkedParavet).lean() : null;
+  if (!pv) {
+    console.warn(`[channel] no SMS provider and no para-vet to relay to for ${r.phone}; message not delivered`);
+    await logOut(r.phone, 'undelivered', text, []);
+    return null;
+  }
+  const relay = getSentence('RELAY_FOR_FARMER', pv.language || 'hi', { phone: r.phone.slice(-4), text });
+  const id = await A.sendText(pv.phone, relay);
+  await logOut(pv.phone, 'text', relay, [], id);
+  await logOut(r.phone, 'relayed', text, []);
+  return id;
+}
+
+async function sendText(to, text) {
+  const r = await recipient(to);
+  if (isBasic(r)) return deliverBasic(r, text);
+  const id = await A.sendText(to, text);
+  await logOut(to, 'text', text, [], id);
+  return id;
+}
+async function sendButtons(to, bodyText, buttons) {
+  await rememberOptions(to, buttons);
+  const r = await recipient(to);
+  if (isBasic(r)) return deliverBasic(r, numbered(bodyText, buttons, r.language || 'hi'));
+  const id = await A.sendButtons(to, bodyText, buttons);
+  await logOut(to, 'buttons', bodyText, buttons.map((b) => ({ id: b.id, title: b.title })), id);
+  return id;
+}
+async function sendList(to, bodyText, buttonLabel, rows) {
+  await rememberOptions(to, rows);
+  const r = await recipient(to);
+  if (isBasic(r)) return deliverBasic(r, numbered(bodyText, rows, r.language || 'hi'));
+  const id = await A.sendList(to, bodyText, buttonLabel, rows);
+  await logOut(to, 'list', bodyText, rows.map((x) => ({ id: x.id, title: x.title })), id);
+  return id;
+}
+async function sendAudio(to, filePath, spokenText) {
+  const r = await recipient(to);
+  if (isBasic(r)) {
+    // Voice-call farmers hear it on a call; SMS-only farmers already got the same words as text.
+    if (r.channel === 'ivr' && basic.placeCall) {
+      const id = await basic.placeCall(r.phone, filePath);
+      await logOut(r.phone, 'call', spokenText, [], id);
+      return id;
+    }
+    return null;
+  }
+  const id = await A.sendAudio(to, filePath);
+  await logOut(to, 'audio', spokenText, [], id);
+  return id;
+}
+
+const t = (farmer, key, vars) => getSentence(key, farmer.language || 'hi', vars);
+const clip = (s, n) => (s.length > n ? s.slice(0, n) : s);
+
+/** Text, then (optionally) the same text as a voice note. Voice failures are logged, never thrown. */
+export async function say(farmer, key, vars = {}, { voice = false } = {}) {
+  const text = t(farmer, key, vars);
+  await sendText(farmer.phone, text);
+  if (voice) {
+    try {
+      const file = await speak(text, farmer.language || 'hi');
+      await sendAudio(farmer.phone, file, text);
+    } catch (err) {
+      console.error(`[voice] ${key} to ${farmer.phone} failed; text was sent`, err.message);
+    }
+  }
+  return text;
+}
+
+/** Sends already-built text (e.g. a case summary) to any phone. */
+export const sendRaw = (phone, text) => sendText(phone, text);
+
+export const askLanguage = (farmer) =>
+  sendButtons(farmer.phone, getSentence('ASK_LANGUAGE', 'hi'), [
+    { id: 'LANG_hi', title: 'हिन्दी' },
+    { id: 'LANG_kn', title: 'ಕನ್ನಡ' },
+  ]);
+
+let villages = null;
+export function loadVillages() {
+  if (!villages) {
+    const file = path.join(config.paths.data, 'villages.json');
+    villages = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : [];
+  }
+  return villages;
+}
+
+export const askVillage = (farmer) =>
+  sendList(
+    farmer.phone,
+    t(farmer, 'ASK_VILLAGE'),
+    t(farmer, 'BTN_CHOOSE'),
+    loadVillages().slice(0, LIMITS.listRowsMax).map((v) => ({
+      id: `VILLAGE_${v.name}`,
+      title: clip(v.name, LIMITS.listRowTitleMax),
+      description: v.district,
+    })),
+  );
+
+export const askConsent = (farmer) =>
+  sendButtons(farmer.phone, t(farmer, 'ASK_CONSENT'), [
+    { id: 'CONSENT_YES', title: clip(t(farmer, 'BTN_YES'), LIMITS.buttonTitleMax) },
+    { id: 'CONSENT_NO', title: clip(t(farmer, 'BTN_NO'), LIMITS.buttonTitleMax) },
+  ]);
+
+export const askAnimal = (farmer) =>
+  sendList(
+    farmer.phone,
+    t(farmer, 'ASK_ANIMAL'),
+    t(farmer, 'BTN_CHOOSE'),
+    ANIMALS.map((a) => ({ id: `ANIMAL_${a}`, title: clip(t(farmer, `ANIMAL_${a}`), LIMITS.listRowTitleMax) })),
+  );
+
+export const askProblem = (farmer) =>
+  sendList(
+    farmer.phone,
+    t(farmer, 'ASK_PROBLEM'),
+    t(farmer, 'BTN_CHOOSE'),
+    SIGN_CATEGORIES.map((s) => ({ id: `SIGN_${s}`, title: clip(t(farmer, `SIGN_${s}`), LIMITS.listRowTitleMax) })),
+  );
+
+/** Assisted mode: the para-vet confirms the farmer agreed to share (recorded on the farmer, not the para-vet). */
+export const askProxyConsent = (paravet, farmerPhone) =>
+  sendButtons(paravet.phone, t(paravet, 'PROXY_ASK_CONSENT', { phone: String(farmerPhone).slice(-4) }), [
+    { id: 'PROXY_CONSENT_YES', title: clip(t(paravet, 'BTN_YES'), LIMITS.buttonTitleMax) },
+    { id: 'PROXY_CONSENT_NO', title: clip(t(paravet, 'BTN_NO'), LIMITS.buttonTitleMax) },
+  ]);
+
+export const askOthersSick = (farmer) =>
+  sendButtons(farmer.phone, t(farmer, 'ASK_OTHERS_SICK'), [
+    { id: 'OTHERS_SICK', title: clip(t(farmer, 'BTN_OTHERS_SICK'), LIMITS.buttonTitleMax) },
+  ]);
+
+const betterSameWorse = (farmer) => [
+  { id: 'CHECKIN_BETTER', title: clip(t(farmer, 'BTN_BETTER'), LIMITS.buttonTitleMax) },
+  { id: 'CHECKIN_SAME', title: clip(t(farmer, 'BTN_SAME'), LIMITS.buttonTitleMax) },
+  { id: 'CHECKIN_WORSE', title: clip(t(farmer, 'BTN_WORSE'), LIMITS.buttonTitleMax) },
+];
+
+/** Sends the question for a CheckIn kind, as text + voice + buttons. */
+export async function sendCheckInQuestion(farmer, kind, vars = {}) {
+  const lang = farmer.language || 'hi';
+  if (kind === 'DAY1' || kind === 'DAY3') {
+    const key = kind === 'DAY1' ? 'CHECKIN_DAY1' : 'CHECKIN_DAY3';
+    await voiceOnly(farmer, key, vars);
+    return sendButtons(farmer.phone, getSentence(key, lang, vars), betterSameWorse(farmer));
+  }
+  if (kind === 'DAY7') {
+    await voiceOnly(farmer, 'CHECKIN_DAY7', vars);
+    return sendButtons(farmer.phone, getSentence('CHECKIN_DAY7', lang, vars), [
+      { id: 'DAY7_YES', title: clip(t(farmer, 'BTN_YES'), LIMITS.buttonTitleMax) },
+      { id: 'DAY7_NO', title: clip(t(farmer, 'BTN_NO'), LIMITS.buttonTitleMax) },
+    ]);
+  }
+  if (kind === 'DOSE') {
+    return sendButtons(farmer.phone, getSentence('DOSE_REMINDER', lang, vars), [
+      { id: 'DOSE_GIVEN', title: clip(t(farmer, 'BTN_DOSE_GIVEN'), LIMITS.buttonTitleMax) },
+    ]);
+  }
+  throw new Error(`No question for check-in kind ${kind}`);
+}
+
+// The button message carries the text; this adds the spoken version.
+async function voiceOnly(farmer, key, vars) {
+  try {
+    const spoken = getSentence(key, farmer.language || 'hi', vars);
+    const file = await speak(spoken, farmer.language || 'hi');
+    await sendAudio(farmer.phone, file, spoken);
+  } catch (err) {
+    console.error(`[voice] ${key} to ${farmer.phone} failed`, err.message);
+  }
+}

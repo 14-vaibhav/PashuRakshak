@@ -1,0 +1,299 @@
+// B6 + B7: the whole chat, end to end, with B's fakes for A and an in-memory MongoDB.
+import test, { before, after, beforeEach } from 'node:test';
+import assert from 'node:assert/strict';
+import { startDb, stopDb, clearDb, recordingScheduler, useTestSalts, testSalt, fakes } from './_setup.js';
+
+const { handleIncoming } = await import('../../src/b/index.js');
+const { Farmer, Case, Treatment, CheckIn } = await import('../../src/b/db/models.js');
+const { runJob, advanceCase } = await import('../../src/b/scheduler/jobs.js');
+const { getSentence } = await import('../../src/b/safety/sentences.js');
+
+const PHONE = '919876543210';
+const PARAVET = '919800000099';
+let rec;
+let n = 0;
+
+const msg = (fields) => ({ from: PHONE, id: `wamid.T${++n}`, timestamp: 1764000000, ...fields });
+const tap = (buttonId, type = 'button') => handleIncoming(msg({ type, buttonId, text: buttonId }));
+const text = (t) => handleIncoming(msg({ type: 'text', text: t }));
+const photo = (mediaId = 'MEDIA1') => handleIncoming(msg({ type: 'image', mediaId }));
+const sent = (to = PHONE) => fakes.outbox.filter((m) => m.to === to);
+const sentTexts = (to = PHONE) => sent(to).map((m) => m.text).filter(Boolean);
+const farmer = () => Farmer.findOne({ phone: PHONE });
+const hi = (key, vars) => getSentence(key, 'hi', vars);
+
+async function onboard({ consent = true } = {}) {
+  await text('namaste');
+  await tap('LANG_hi');
+  await tap('VILLAGE_Hosahalli', 'list');
+  await tap(consent ? 'CONSENT_YES' : 'CONSENT_NO');
+  fakes.outbox.length = 0;
+}
+
+/** Photo -> cattle. Returns the open case. */
+async function photoToVerdict(animal = 'cattle') {
+  await photo();
+  await tap(`ANIMAL_${animal}`, 'list');
+  return Case.findOne({ status: 'OPEN' }).sort({ openedAt: -1 });
+}
+
+before(startDb);
+after(stopDb);
+beforeEach(async () => {
+  await clearDb();
+  rec = recordingScheduler();
+  fakes.outbox.length = 0;
+  fakes.alertCalls.length = 0;
+  await useTestSalts([testSalt()]);
+  await Farmer.create({ phone: PARAVET, role: 'paravet', village: 'Hosahalli', language: 'hi' });
+});
+
+test('first contact: language, village, consent, then ask for a photo', async () => {
+  await text('hello');
+  assert.deepEqual(sent().at(-1).ids, ['LANG_hi', 'LANG_kn']);
+  await tap('LANG_kn');
+  assert.ok(sent().at(-1).ids.includes('VILLAGE_Hosahalli'));
+  await tap('VILLAGE_Hosahalli', 'list');
+  assert.deepEqual(sent().at(-1).ids, ['CONSENT_YES', 'CONSENT_NO']);
+  await tap('CONSENT_YES');
+  assert.equal(sent().at(-1).text, getSentence('ASK_PHOTO', 'kn'));
+  const f = await farmer();
+  assert.equal(f.language, 'kn');
+  assert.equal(f.village, 'Hosahalli');
+  assert.equal(f.consentToShare, true);
+  assert.equal(f.convState, 'IDLE');
+});
+
+test('photo -> animal -> SAFE verdict as text + voice -> case, treatment, check-ins -> ask problem', async () => {
+  await onboard();
+  await photo();
+  assert.equal((await farmer()).convState, 'AWAITING_ANIMAL');
+  assert.equal(sent().at(-1).ids.length, 6);
+
+  await tap('ANIMAL_cattle', 'list');
+  const verdict = hi('VERDICT_SAFE', { brand: 'Fakecillin', milkDays: 3 });
+  assert.ok(sentTexts().includes(verdict), 'verdict text sent');
+  assert.ok(sent().some((m) => m.kind === 'audio'), 'verdict voice note sent');
+  assert.equal(sent().at(-1).ids.length, 10, 'ask problem list (10 rows)');
+
+  const c = await Case.findOne();
+  assert.equal(c.village, 'Hosahalli');
+  assert.ok(c.consentRecordedAt, 'consent recorded on the case');
+  const t = await Treatment.findOne({ case: c._id });
+  assert.equal(t.verdict, 'SAFE');
+  assert.deepEqual([...t.saltIds], ['SALT-0001']);
+  assert.ok(t.withdrawalEndsAt);
+  const kinds = (await CheckIn.find({ case: c._id })).map((x) => x.kind).sort();
+  assert.deepEqual(kinds, ['DAY1', 'DAY3', 'DAY7', 'WAITING_END']);
+  assert.deepEqual(rec.scheduled.map((s) => s.name).sort(), ['checkin-day1', 'checkin-day3', 'checkin-day7', 'waiting-period-end']);
+  assert.equal((await farmer()).convState, 'AWAITING_PROBLEM');
+
+  await tap('SIGN_LOOSE_DUNG', 'list');
+  assert.equal((await Case.findById(c._id)).signCategory, 'LOOSE_DUNG');
+  assert.deepEqual(fakes.alertCalls.at(-1), { village: 'Hosahalli', signCategory: 'LOOSE_DUNG', force: false });
+  assert.deepEqual(sent().at(-1).ids, ['OTHERS_SICK']);
+  assert.equal((await farmer()).convState, 'IDLE');
+
+  await tap('OTHERS_SICK');
+  assert.equal(fakes.alertCalls.at(-1).force, true);
+});
+
+test('verdicts come only from the rulebook: banned, wrong animal, not vet-checked', async () => {
+  await onboard();
+  await useTestSalts([testSalt({ banned: true, bannedSource: 'test' })]);
+  await photoToVerdict();
+  assert.ok(sentTexts().includes(hi('VERDICT_BANNED', { brand: 'Fakecillin' })));
+
+  await useTestSalts([testSalt({ allowed: { cattle: false, buffalo: true, goat: true, sheep: true, pig: true, poultry: true } })]);
+  await photoToVerdict();
+  assert.ok(sentTexts().includes(hi('VERDICT_WRONG_ANIMAL', { brand: 'Fakecillin' })));
+
+  await useTestSalts([testSalt({ vetChecked: false })]);
+  await photoToVerdict();
+  assert.ok(sentTexts().includes(hi('VERDICT_NOT_IN_LIST', { brand: 'Fakecillin' })));
+  assert.equal(await CheckIn.countDocuments({ kind: 'WAITING_END' }), 0, 'no MILK_SAFE for a non-SAFE verdict');
+});
+
+test('an unreadable photo is refused, never guessed', async () => {
+  await onboard();
+  await photo('blurry-1');
+  assert.ok(sentTexts().includes(hi('LABEL_UNREADABLE')));
+  assert.equal((await farmer()).convState, 'AWAITING_PHOTO_RETRY');
+  assert.equal(await Case.countDocuments(), 0);
+});
+
+test('a danger word escalates first, whatever the state: 1962 + summary to para-vet + ESCALATED', async () => {
+  await onboard();
+  const c = await photoToVerdict();
+  fakes.outbox.length = 0;
+  await text('meri gaay khadi nahi ho rahi');
+  assert.equal(sentTexts()[0], hi('DANGER_CALL_1962'));
+  assert.match(sentTexts(PARAVET)[0], /PashuRakshak case summary/);
+  const closed = await Case.findById(c._id);
+  assert.equal(closed.outcome, 'ESCALATED');
+  assert.equal(closed.status, 'CLOSED');
+  assert.equal((await farmer()).convState, 'IDLE');
+});
+
+test('without consent the para-vet gets an alert but no case details', async () => {
+  await onboard({ consent: false });
+  await photoToVerdict();
+  await text('bleeding from the nose');
+  assert.doesNotMatch(sentTexts(PARAVET)[0], /case summary/);
+  assert.equal(sentTexts(PARAVET)[0], hi('PARAVET_URGENT_NO_CONSENT', { village: 'Hosahalli' }));
+});
+
+test('day 3 "same": SEE_VET + case summary, outcome REFERRED (the demo moment)', async () => {
+  await onboard();
+  const c = await photoToVerdict();
+  await tap('SIGN_FEVER', 'list');
+
+  const r = await advanceCase(c._id, 3);
+  assert.equal(r.ok, true);
+  assert.equal(rec.ran.at(-1).name, 'checkin-day3');
+  assert.equal((await CheckIn.findOne({ case: c._id, kind: 'DAY1' })).actionTaken, 'SKIPPED_DEMO');
+
+  fakes.outbox.length = 0;
+  await runJob('checkin-day3', rec.ran.at(-1).data); // what Agenda would run now
+  assert.deepEqual(sent().at(-1).ids, ['CHECKIN_BETTER', 'CHECKIN_SAME', 'CHECKIN_WORSE']);
+  assert.equal((await farmer()).convState, 'AWAITING_CHECKIN');
+  assert.equal(rec.scheduled.at(-1).name, 'no-reply-retry');
+
+  fakes.outbox.length = 0;
+  await tap('CHECKIN_SAME');
+  assert.equal(sentTexts()[0], hi('SEE_VET'));
+  assert.match(sentTexts()[1], /PashuRakshak case summary.*FEVER/);
+  assert.match(sentTexts()[1], /Check-ins: DAY3:SAME/, 'the summary includes the answer that caused the referral');
+  assert.match(sentTexts(PARAVET)[0], /DAY3:SAME/, 'so does the para-vet copy');
+  assert.match(sentTexts(PARAVET)[0], /case summary/);
+  const done = await Case.findById(c._id);
+  assert.equal(done.outcome, 'REFERRED');
+  assert.equal((await CheckIn.findOne({ case: c._id, kind: 'DAY3' })).answer, 'SAME');
+  assert.equal((await farmer()).convState, 'IDLE');
+});
+
+test('day 1 "better" continues; day 7 "yes" closes as RECOVERED', async () => {
+  await onboard();
+  const c = await photoToVerdict();
+  await tap('SIGN_SKIN', 'list');
+  const day1 = await CheckIn.findOne({ case: c._id, kind: 'DAY1' });
+  await runJob('checkin-day1', { caseId: String(c._id), checkInId: String(day1._id) });
+  await text('1');
+  assert.equal((await CheckIn.findById(day1._id)).answer, 'BETTER');
+  assert.equal((await Case.findById(c._id)).status, 'OPEN');
+
+  const day7 = await CheckIn.findOne({ case: c._id, kind: 'DAY7' });
+  await runJob('checkin-day7', { caseId: String(c._id), checkInId: String(day7._id) });
+  await tap('DAY7_YES');
+  const done = await Case.findById(c._id);
+  assert.equal(done.outcome, 'RECOVERED');
+  assert.ok(sentTexts().includes(hi('CASE_RECOVERED')));
+});
+
+test('no reply: one retry, then NO_RESPONSE and the para-vet is told; nothing more to the farmer', async () => {
+  await onboard();
+  const c = await photoToVerdict();
+  await tap('SIGN_FEVER', 'list');
+  const day3 = await CheckIn.findOne({ case: c._id, kind: 'DAY3' });
+  const data = { caseId: String(c._id), checkInId: String(day3._id) };
+  await runJob('checkin-day3', data);
+  await runJob('no-reply-retry', data);
+  assert.ok(sentTexts().includes(hi('NO_REPLY_RETRY')));
+  fakes.outbox.length = 0;
+  await runJob('no-reply-retry', data);
+  assert.equal(sent().length, 0, 'nothing more sent to the farmer');
+  assert.match(sentTexts(PARAVET)[0], /No reply/);
+  assert.equal((await Case.findById(c._id)).outcome, 'NO_RESPONSE');
+});
+
+test('waiting period end: MILK_SAFE and the clean-milk proof is issued', async () => {
+  await onboard();
+  const c = await photoToVerdict();
+  const r = await advanceCase(c._id, 'milk');
+  assert.equal(r.ran, 'waiting-period-end');
+  await runJob('waiting-period-end', rec.ran.at(-1).data);
+  const t = await Treatment.findOne({ case: c._id });
+  assert.ok(t.cleanMilkIssuedAt);
+  assert.match(t.proofCode, /^PR-[2-9A-Z]{4}-[2-9A-Z]{4}$/, 'a readable proof code is issued');
+  assert.ok(sentTexts().includes(hi('MILK_SAFE', { brand: 'Fakecillin', code: t.proofCode })), 'the farmer gets the code');
+});
+
+test('voice-first: problem, then animal, then photo joins the same case', async () => {
+  await onboard();
+  await handleIncoming(msg({ type: 'audio', mediaId: 'VOICE1' })); // fake transcribe: "गाय खाना नहीं खा रही"
+  assert.equal((await farmer()).convState, 'AWAITING_ANIMAL');
+  await tap('ANIMAL_cattle', 'list');
+  const c = await Case.findOne();
+  assert.equal(c.signCategory, 'NOT_EATING');
+  assert.equal(sentTexts().at(-1), hi('ASK_PHOTO'));
+  await photo();
+  assert.equal(await Case.countDocuments(), 1, 'photo joined the voice case');
+  assert.equal((await Treatment.findOne({ case: c._id })).verdict, 'SAFE');
+});
+
+test('after "I can\'t read this", saying the medicine name works (expiry unknown is flagged)', async () => {
+  await onboard();
+  await photo('blurry-2');
+  assert.equal((await farmer()).convState, 'AWAITING_PHOTO_RETRY');
+  await text('Fakecillin');
+  assert.equal((await farmer()).convState, 'AWAITING_ANIMAL');
+  assert.equal(await Case.countDocuments(), 0, 'the name did not open a problem case');
+  await tap('ANIMAL_cattle', 'list');
+  const t = await Treatment.findOne();
+  assert.equal(t.verdict, 'SAFE');
+  assert.ok(t.reasons.includes('EXPIRY_UNKNOWN'));
+  assert.ok(sentTexts().includes(hi('EXPIRY_UNKNOWN')));
+});
+
+test('a closed case keeps its outcome: a later danger word does not rewrite RECOVERED', async () => {
+  await onboard();
+  const c = await photoToVerdict();
+  await tap('SIGN_SKIN', 'list'); // chat now remembers this case id
+  const day7 = await CheckIn.findOne({ case: c._id, kind: 'DAY7' });
+  await runJob('checkin-day7', { caseId: String(c._id), checkInId: String(day7._id) });
+  await tap('DAY7_YES');
+  assert.equal((await Case.findById(c._id)).outcome, 'RECOVERED');
+  await Farmer.updateOne({ phone: PHONE }, { $set: { convContext: { caseId: String(c._id) } } });
+  fakes.outbox.length = 0;
+  await text('cow is bleeding');
+  assert.equal(sentTexts()[0], hi('DANGER_CALL_1962'), 'still told to call 1962');
+  assert.equal((await Case.findById(c._id)).outcome, 'RECOVERED', 'history not rewritten');
+  assert.equal(sentTexts(PARAVET).at(-1), hi('PARAVET_URGENT', { village: 'Hosahalli', phone: PHONE }));
+});
+
+test('a free-text "not better" on day 3 is never taken as BETTER', async () => {
+  await onboard();
+  const c = await photoToVerdict();
+  await tap('SIGN_FEVER', 'list');
+  const day3 = await CheckIn.findOne({ case: c._id, kind: 'DAY3' });
+  await runJob('checkin-day3', { caseId: String(c._id), checkInId: String(day3._id) });
+  fakes.outbox.length = 0;
+  await text('not better');
+  assert.equal((await CheckIn.findById(day3._id)).answer ?? null, null, 'not recorded as an answer');
+  assert.deepEqual(sent().at(-1).ids, ['CHECKIN_BETTER', 'CHECKIN_SAME', 'CHECKIN_WORSE'], 'asked again with buttons');
+});
+
+test('a shared WhatsApp location is saved and new cases are placed there on the map', async () => {
+  await onboard();
+  const open = await photoToVerdict();
+  assert.equal(open.location, undefined, 'no location before it is shared');
+  await handleIncoming(msg({ type: 'location', location: { lat: 12.7231, lng: 77.2815 } }));
+  assert.equal(sentTexts().at(-1), hi('LOCATION_SAVED'));
+  const f = await farmer();
+  assert.equal(f.location.lat, 12.7231);
+  assert.equal(f.location.source, 'whatsapp');
+  assert.equal((await Case.findById(open._id)).location.lng, 77.2815, 'the open case got the location too');
+  const next = await photoToVerdict('goat');
+  assert.equal(next.location.lat, 12.7231, 'a new case copies the farmer location');
+
+  await handleIncoming(msg({ type: 'location', location: { lat: 999, lng: 77 } }));
+  assert.equal((await farmer()).location.lat, 12.7231, 'an invalid point is ignored');
+});
+
+test('an error inside the flow becomes TRY_AGAIN, never a crash', async () => {
+  await onboard();
+  await useTestSalts([testSalt()]);
+  await Farmer.updateOne({ phone: PHONE }, { $set: { convState: 'AWAITING_PROBLEM', convContext: { caseId: 'not-an-id' } } });
+  await tap('SIGN_FEVER', 'list');
+  assert.equal(sentTexts().at(-1), hi('TRY_AGAIN'));
+});

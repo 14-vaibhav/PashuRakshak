@@ -1,0 +1,4145 @@
+[
+  {
+    "saltId": "SALT-0001",
+    "name": "Amoxicillin",
+    "aliases": [],
+    "class": "antibiotic",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0002",
+    "name": "Ampicillin",
+    "aliases": [],
+    "class": "antibiotic",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0003",
+    "name": "Cloxacillin",
+    "aliases": [],
+    "class": "antibiotic",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0004",
+    "name": "Benzylpenicillin",
+    "aliases": [],
+    "class": "antibiotic",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0005",
+    "name": "Procaine benzylpenicillin",
+    "aliases": [],
+    "class": "antibiotic",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0006",
+    "name": "Benzathine benzylpenicillin",
+    "aliases": [],
+    "class": "antibiotic",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0007",
+    "name": "Ceftriaxone",
+    "aliases": [],
+    "class": "antibiotic",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0008",
+    "name": "Ceftiofur",
+    "aliases": [],
+    "class": "antibiotic",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0009",
+    "name": "Cefoperazone",
+    "aliases": [],
+    "class": "antibiotic",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0010",
+    "name": "Cefquinome",
+    "aliases": [],
+    "class": "antibiotic",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0011",
+    "name": "Cefalexin",
+    "aliases": [],
+    "class": "antibiotic",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0012",
+    "name": "Cefazolin",
+    "aliases": [],
+    "class": "antibiotic",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0013",
+    "name": "Cephapirin",
+    "aliases": [],
+    "class": "antibiotic",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0014",
+    "name": "Ciprofloxacin",
+    "aliases": [],
+    "class": "antibiotic",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0015",
+    "name": "Enrofloxacin",
+    "aliases": [
+      "Enro"
+    ],
+    "class": "antibiotic",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0016",
+    "name": "Norfloxacin",
+    "aliases": [],
+    "class": "antibiotic",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0017",
+    "name": "Ofloxacin",
+    "aliases": [],
+    "class": "antibiotic",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0018",
+    "name": "Levofloxacin",
+    "aliases": [],
+    "class": "antibiotic",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0019",
+    "name": "Marbofloxacin",
+    "aliases": [],
+    "class": "antibiotic",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0020",
+    "name": "Danofloxacin",
+    "aliases": [],
+    "class": "antibiotic",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0021",
+    "name": "Oxytetracycline",
+    "aliases": [
+      "OTC"
+    ],
+    "class": "antibiotic",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0022",
+    "name": "Tetracycline",
+    "aliases": [],
+    "class": "antibiotic",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0023",
+    "name": "Chlortetracycline",
+    "aliases": [
+      "CTC"
+    ],
+    "class": "antibiotic",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0024",
+    "name": "Doxycycline",
+    "aliases": [],
+    "class": "antibiotic",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0025",
+    "name": "Gentamicin",
+    "aliases": [],
+    "class": "antibiotic",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0026",
+    "name": "Streptomycin",
+    "aliases": [],
+    "class": "antibiotic",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0027",
+    "name": "Dihydrostreptomycin",
+    "aliases": [],
+    "class": "antibiotic",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0028",
+    "name": "Neomycin",
+    "aliases": [],
+    "class": "antibiotic",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0029",
+    "name": "Amikacin",
+    "aliases": [],
+    "class": "antibiotic",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0030",
+    "name": "Kanamycin",
+    "aliases": [],
+    "class": "antibiotic",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0031",
+    "name": "Tylosin",
+    "aliases": [],
+    "class": "antibiotic",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0032",
+    "name": "Erythromycin",
+    "aliases": [],
+    "class": "antibiotic",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0033",
+    "name": "Tilmicosin",
+    "aliases": [],
+    "class": "antibiotic",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0034",
+    "name": "Tulathromycin",
+    "aliases": [],
+    "class": "antibiotic",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0035",
+    "name": "Spiramycin",
+    "aliases": [],
+    "class": "antibiotic",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0036",
+    "name": "Lincomycin",
+    "aliases": [],
+    "class": "antibiotic",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0037",
+    "name": "Clindamycin",
+    "aliases": [],
+    "class": "antibiotic",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0038",
+    "name": "Sulfadimidine",
+    "aliases": [
+      "Sulphadimidine"
+    ],
+    "class": "antibiotic",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0039",
+    "name": "Sulfamethoxazole",
+    "aliases": [
+      "Sulphamethoxazole"
+    ],
+    "class": "antibiotic",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0040",
+    "name": "Trimethoprim",
+    "aliases": [],
+    "class": "antibiotic",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0041",
+    "name": "Sulfadiazine",
+    "aliases": [
+      "Sulphadiazine"
+    ],
+    "class": "antibiotic",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0042",
+    "name": "Sulfaquinoxaline",
+    "aliases": [],
+    "class": "antibiotic",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0043",
+    "name": "Florfenicol",
+    "aliases": [],
+    "class": "antibiotic",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0044",
+    "name": "Chloramphenicol",
+    "aliases": [],
+    "class": "antibiotic",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0045",
+    "name": "Nitrofurazone",
+    "aliases": [],
+    "class": "antibiotic",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0046",
+    "name": "Furazolidone",
+    "aliases": [],
+    "class": "antibiotic",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0047",
+    "name": "Colistin",
+    "aliases": [],
+    "class": "antibiotic",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0048",
+    "name": "Bacitracin",
+    "aliases": [],
+    "class": "antibiotic",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0049",
+    "name": "Tiamulin",
+    "aliases": [],
+    "class": "antibiotic",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0050",
+    "name": "Metronidazole",
+    "aliases": [],
+    "class": "antibiotic",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0051",
+    "name": "Tinidazole",
+    "aliases": [],
+    "class": "antibiotic",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0052",
+    "name": "Rifaximin",
+    "aliases": [],
+    "class": "antibiotic",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0053",
+    "name": "Cefuroxime",
+    "aliases": [],
+    "class": "antibiotic",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0054",
+    "name": "Penethamate",
+    "aliases": [],
+    "class": "antibiotic",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0055",
+    "name": "Albendazole",
+    "aliases": [],
+    "class": "anthelmintic",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0056",
+    "name": "Fenbendazole",
+    "aliases": [],
+    "class": "anthelmintic",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0057",
+    "name": "Oxfendazole",
+    "aliases": [],
+    "class": "anthelmintic",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0058",
+    "name": "Mebendazole",
+    "aliases": [],
+    "class": "anthelmintic",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0059",
+    "name": "Ivermectin",
+    "aliases": [],
+    "class": "anthelmintic",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0060",
+    "name": "Doramectin",
+    "aliases": [],
+    "class": "anthelmintic",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0061",
+    "name": "Eprinomectin",
+    "aliases": [],
+    "class": "anthelmintic",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0062",
+    "name": "Moxidectin",
+    "aliases": [],
+    "class": "anthelmintic",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0063",
+    "name": "Levamisole",
+    "aliases": [],
+    "class": "anthelmintic",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0064",
+    "name": "Closantel",
+    "aliases": [],
+    "class": "anthelmintic",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0065",
+    "name": "Rafoxanide",
+    "aliases": [],
+    "class": "anthelmintic",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0066",
+    "name": "Oxyclozanide",
+    "aliases": [],
+    "class": "anthelmintic",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0067",
+    "name": "Triclabendazole",
+    "aliases": [],
+    "class": "anthelmintic",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0068",
+    "name": "Praziquantel",
+    "aliases": [],
+    "class": "anthelmintic",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0069",
+    "name": "Piperazine",
+    "aliases": [],
+    "class": "anthelmintic",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0070",
+    "name": "Nitroxynil",
+    "aliases": [],
+    "class": "anthelmintic",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0071",
+    "name": "Morantel",
+    "aliases": [],
+    "class": "anthelmintic",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0072",
+    "name": "Pyrantel",
+    "aliases": [],
+    "class": "anthelmintic",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0073",
+    "name": "Thiophanate",
+    "aliases": [],
+    "class": "anthelmintic",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0074",
+    "name": "Diminazene aceturate",
+    "aliases": [
+      "Diminazene"
+    ],
+    "class": "antiprotozoal",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0075",
+    "name": "Isometamidium chloride",
+    "aliases": [
+      "Isometamidium"
+    ],
+    "class": "antiprotozoal",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0076",
+    "name": "Buparvaquone",
+    "aliases": [],
+    "class": "antiprotozoal",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0077",
+    "name": "Imidocarb dipropionate",
+    "aliases": [
+      "Imidocarb"
+    ],
+    "class": "antiprotozoal",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0078",
+    "name": "Quinapyramine",
+    "aliases": [],
+    "class": "antiprotozoal",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0079",
+    "name": "Toltrazuril",
+    "aliases": [],
+    "class": "antiprotozoal",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0080",
+    "name": "Amprolium",
+    "aliases": [],
+    "class": "antiprotozoal",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0081",
+    "name": "Diclazuril",
+    "aliases": [],
+    "class": "antiprotozoal",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0082",
+    "name": "Sulfaclozine",
+    "aliases": [],
+    "class": "antiprotozoal",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0083",
+    "name": "Maduramicin",
+    "aliases": [],
+    "class": "antiprotozoal",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0084",
+    "name": "Salinomycin",
+    "aliases": [],
+    "class": "antiprotozoal",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0085",
+    "name": "Monensin",
+    "aliases": [],
+    "class": "antiprotozoal",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0086",
+    "name": "Lasalocid",
+    "aliases": [],
+    "class": "antiprotozoal",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0087",
+    "name": "Decoquinate",
+    "aliases": [],
+    "class": "antiprotozoal",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0088",
+    "name": "Oxytetracycline long acting",
+    "aliases": [
+      "OTC LA"
+    ],
+    "class": "antiprotozoal",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0089",
+    "name": "Cypermethrin",
+    "aliases": [],
+    "class": "ectoparasiticide",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0090",
+    "name": "Deltamethrin",
+    "aliases": [],
+    "class": "ectoparasiticide",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0091",
+    "name": "Flumethrin",
+    "aliases": [],
+    "class": "ectoparasiticide",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0092",
+    "name": "Amitraz",
+    "aliases": [],
+    "class": "ectoparasiticide",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0093",
+    "name": "Fipronil",
+    "aliases": [],
+    "class": "ectoparasiticide",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0094",
+    "name": "Permethrin",
+    "aliases": [],
+    "class": "ectoparasiticide",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0095",
+    "name": "Cyfluthrin",
+    "aliases": [],
+    "class": "ectoparasiticide",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0096",
+    "name": "Coumaphos",
+    "aliases": [],
+    "class": "ectoparasiticide",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0097",
+    "name": "Malathion",
+    "aliases": [],
+    "class": "ectoparasiticide",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0098",
+    "name": "Fluazuron",
+    "aliases": [],
+    "class": "ectoparasiticide",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0099",
+    "name": "Meloxicam",
+    "aliases": [],
+    "class": "nsaid_analgesic",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0100",
+    "name": "Ketoprofen",
+    "aliases": [],
+    "class": "nsaid_analgesic",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0101",
+    "name": "Flunixin meglumine",
+    "aliases": [
+      "Flunixin"
+    ],
+    "class": "nsaid_analgesic",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0102",
+    "name": "Diclofenac",
+    "aliases": [],
+    "class": "nsaid_analgesic",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0103",
+    "name": "Paracetamol",
+    "aliases": [],
+    "class": "nsaid_analgesic",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0104",
+    "name": "Tolfenamic acid",
+    "aliases": [],
+    "class": "nsaid_analgesic",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0105",
+    "name": "Nimesulide",
+    "aliases": [],
+    "class": "nsaid_analgesic",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0106",
+    "name": "Phenylbutazone",
+    "aliases": [],
+    "class": "nsaid_analgesic",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0107",
+    "name": "Metamizole",
+    "aliases": [
+      "Analgin"
+    ],
+    "class": "nsaid_analgesic",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0108",
+    "name": "Carprofen",
+    "aliases": [],
+    "class": "nsaid_analgesic",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0109",
+    "name": "Aspirin",
+    "aliases": [],
+    "class": "nsaid_analgesic",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0110",
+    "name": "Aceclofenac",
+    "aliases": [],
+    "class": "nsaid_analgesic",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0111",
+    "name": "Dexamethasone",
+    "aliases": [],
+    "class": "steroid",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0112",
+    "name": "Prednisolone",
+    "aliases": [],
+    "class": "steroid",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0113",
+    "name": "Betamethasone",
+    "aliases": [],
+    "class": "steroid",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0114",
+    "name": "Triamcinolone",
+    "aliases": [],
+    "class": "steroid",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0115",
+    "name": "Isoflupredone",
+    "aliases": [],
+    "class": "steroid",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0116",
+    "name": "Chlorpheniramine maleate",
+    "aliases": [
+      "Chlorpheniramine"
+    ],
+    "class": "antihistamine",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0117",
+    "name": "Pheniramine maleate",
+    "aliases": [
+      "Pheniramine"
+    ],
+    "class": "antihistamine",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0118",
+    "name": "Promethazine",
+    "aliases": [],
+    "class": "antihistamine",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0119",
+    "name": "Oxytocin",
+    "aliases": [],
+    "class": "hormone",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0120",
+    "name": "Cloprostenol",
+    "aliases": [],
+    "class": "hormone",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0121",
+    "name": "Dinoprost",
+    "aliases": [],
+    "class": "hormone",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0122",
+    "name": "Progesterone",
+    "aliases": [],
+    "class": "hormone",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0123",
+    "name": "Estradiol benzoate",
+    "aliases": [],
+    "class": "hormone",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0124",
+    "name": "Buserelin",
+    "aliases": [],
+    "class": "hormone",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0125",
+    "name": "Gonadorelin",
+    "aliases": [],
+    "class": "hormone",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0126",
+    "name": "Chorionic gonadotropin",
+    "aliases": [
+      "hCG"
+    ],
+    "class": "hormone",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0127",
+    "name": "Equine chorionic gonadotropin",
+    "aliases": [
+      "PMSG",
+      "eCG"
+    ],
+    "class": "hormone",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0128",
+    "name": "Ergometrine",
+    "aliases": [],
+    "class": "hormone",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0129",
+    "name": "Vitamin A",
+    "aliases": [],
+    "class": "vitamin_mineral",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0130",
+    "name": "Vitamin D3",
+    "aliases": [],
+    "class": "vitamin_mineral",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0131",
+    "name": "Vitamin E",
+    "aliases": [],
+    "class": "vitamin_mineral",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0132",
+    "name": "Vitamin B complex",
+    "aliases": [],
+    "class": "vitamin_mineral",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0133",
+    "name": "Cyanocobalamin",
+    "aliases": [
+      "Vitamin B12"
+    ],
+    "class": "vitamin_mineral",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0134",
+    "name": "Phytomenadione",
+    "aliases": [
+      "Vitamin K1"
+    ],
+    "class": "vitamin_mineral",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0135",
+    "name": "Calcium borogluconate",
+    "aliases": [],
+    "class": "vitamin_mineral",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0136",
+    "name": "Calcium gluconate",
+    "aliases": [],
+    "class": "vitamin_mineral",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0137",
+    "name": "Magnesium sulphate",
+    "aliases": [],
+    "class": "vitamin_mineral",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0138",
+    "name": "Dextrose",
+    "aliases": [],
+    "class": "vitamin_mineral",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0139",
+    "name": "Butaphosphan",
+    "aliases": [],
+    "class": "vitamin_mineral",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0140",
+    "name": "Toldimfos sodium",
+    "aliases": [
+      "Tonophosphan"
+    ],
+    "class": "vitamin_mineral",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0141",
+    "name": "Iron dextran",
+    "aliases": [],
+    "class": "vitamin_mineral",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0142",
+    "name": "Sodium selenite",
+    "aliases": [],
+    "class": "vitamin_mineral",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0143",
+    "name": "Sodium bicarbonate",
+    "aliases": [],
+    "class": "vitamin_mineral",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0144",
+    "name": "Liver extract",
+    "aliases": [],
+    "class": "vitamin_mineral",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0145",
+    "name": "Methionine",
+    "aliases": [],
+    "class": "vitamin_mineral",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0146",
+    "name": "Biotin",
+    "aliases": [],
+    "class": "vitamin_mineral",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0147",
+    "name": "Xylazine",
+    "aliases": [],
+    "class": "anaesthetic_sedative",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0148",
+    "name": "Ketamine",
+    "aliases": [],
+    "class": "anaesthetic_sedative",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0149",
+    "name": "Lignocaine",
+    "aliases": [
+      "Lidocaine"
+    ],
+    "class": "anaesthetic_sedative",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0150",
+    "name": "Diazepam",
+    "aliases": [],
+    "class": "anaesthetic_sedative",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0151",
+    "name": "Atropine sulphate",
+    "aliases": [
+      "Atropine"
+    ],
+    "class": "anaesthetic_sedative",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0152",
+    "name": "Acepromazine",
+    "aliases": [],
+    "class": "anaesthetic_sedative",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0153",
+    "name": "Detomidine",
+    "aliases": [],
+    "class": "anaesthetic_sedative",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0154",
+    "name": "Furosemide",
+    "aliases": [
+      "Frusemide"
+    ],
+    "class": "other",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0155",
+    "name": "Chlorhexidine",
+    "aliases": [],
+    "class": "other",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0156",
+    "name": "Povidone iodine",
+    "aliases": [],
+    "class": "other",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0157",
+    "name": "Potassium permanganate",
+    "aliases": [],
+    "class": "other",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0158",
+    "name": "Sodium thiosulphate",
+    "aliases": [],
+    "class": "other",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0159",
+    "name": "Methylene blue",
+    "aliases": [],
+    "class": "other",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0160",
+    "name": "Activated charcoal",
+    "aliases": [],
+    "class": "other",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0161",
+    "name": "Liquid paraffin",
+    "aliases": [],
+    "class": "other",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0162",
+    "name": "Magnesium hydroxide",
+    "aliases": [],
+    "class": "other",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0163",
+    "name": "Ammonium chloride",
+    "aliases": [],
+    "class": "other",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0164",
+    "name": "Turpentine oil",
+    "aliases": [],
+    "class": "other",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0165",
+    "name": "Simethicone",
+    "aliases": [],
+    "class": "other",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0166",
+    "name": "Dimethicone",
+    "aliases": [],
+    "class": "other",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0167",
+    "name": "Ranitidine",
+    "aliases": [],
+    "class": "other",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0168",
+    "name": "Metoclopramide",
+    "aliases": [],
+    "class": "other",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0169",
+    "name": "Hyoscine butylbromide",
+    "aliases": [],
+    "class": "other",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0170",
+    "name": "Etamsylate",
+    "aliases": [],
+    "class": "other",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0171",
+    "name": "Tranexamic acid",
+    "aliases": [],
+    "class": "other",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0172",
+    "name": "Adrenaline",
+    "aliases": [
+      "Epinephrine"
+    ],
+    "class": "other",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0173",
+    "name": "Ondansetron",
+    "aliases": [],
+    "class": "other",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0174",
+    "name": "Kaolin",
+    "aliases": [],
+    "class": "other",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0175",
+    "name": "Electrolytes (oral rehydration)",
+    "aliases": [
+      "ORS"
+    ],
+    "class": "other",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0176",
+    "name": "Hydrogen peroxide",
+    "aliases": [],
+    "class": "other",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0177",
+    "name": "Zinc oxide",
+    "aliases": [],
+    "class": "other",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  },
+  {
+    "saltId": "SALT-0178",
+    "name": "Benzyl benzoate",
+    "aliases": [],
+    "class": "other",
+    "allowed": {
+      "cattle": null,
+      "buffalo": null,
+      "goat": null,
+      "sheep": null,
+      "pig": null,
+      "poultry": null
+    },
+    "banned": null,
+    "bannedSource": null,
+    "withdrawal": {
+      "milkDays": null,
+      "meatDays": null,
+      "eggDays": null
+    },
+    "source": null,
+    "vetChecked": false
+  }
+]
