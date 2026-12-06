@@ -161,6 +161,18 @@ test('admins manage users: create (password shown once), list (never passwords),
   assert.equal((await req('/api/users', { cookie: vet.cookie })).status, 403, 'only admins manage users');
 });
 
+test('anyone signed in changes their own password (needs the current one)', async () => {
+  const { cookie } = await login('drrao', 'vet-pass-123');
+  const change = (body, c = cookie) => req('/api/auth/password', { method: 'POST', cookie: c, body });
+  assert.equal((await change({ currentPassword: 'x', newPassword: 'new-pass-456' }, '')).status, 401, 'signed out: no');
+  assert.match((await change({ currentPassword: 'wrong-one', newPassword: 'new-pass-456' })).body.error, /current password/);
+  assert.match((await change({ currentPassword: 'vet-pass-123', newPassword: 'short' })).body.error, /at least 8/);
+  assert.equal((await change({ currentPassword: 'vet-pass-123', newPassword: 'new-pass-456' })).status, 200);
+  assert.equal((await login('drrao', 'vet-pass-123')).status, 401, 'the old password stops working');
+  assert.equal((await login('drrao', 'new-pass-456')).status, 200, 'the new one works');
+  resetLoginLimits();
+});
+
 test('cases rising: the rule, checked by hand', async () => {
   await clearDb();
   const now = new Date('2026-12-02T12:00:00Z');
