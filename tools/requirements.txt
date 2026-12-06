@@ -1,0 +1,6 @@
+# Offline Python tools for Person A (never run by the server).
+# Install: python3 -m venv tools/.venv && tools/.venv/bin/pip install -r tools/requirements.txt
+pillow==13.0.0
+pdfplumber==0.11.11
+openpyxl==3.1.5
+matplotlib==3.11.2

@@ -175,8 +175,18 @@ async function main() {
   for (const p of problems) console.error(`answers.csv ${p}`);
 
   const { readLabel, matchProduct } = await import('../src/a/index.js');
-  const summary = summarize(await runEval({ rows, photosDir: path.join(examDir, 'photos'), readLabel, matchProduct }));
+  const results = await runEval({ rows, photosDir: path.join(examDir, 'photos'), readLabel, matchProduct });
+  const summary = summarize(results);
   console.log(formatReport(summary));
+
+  // npm run eval -- --json <file>: also save the results for tools/exam_chart.py
+  const jsonAt = process.argv.indexOf('--json');
+  if (jsonAt !== -1 && process.argv[jsonAt + 1]) {
+    const file = path.resolve(process.argv[jsonAt + 1]);
+    await fs.mkdir(path.dirname(file), { recursive: true });
+    await fs.writeFile(file, JSON.stringify({ generatedAt: new Date().toISOString(), summary, results }, null, 2));
+    console.log(`Results saved to ${file}`);
+  }
   const code = exitCodeFor(summary);
   if (code && summary.wrong === 0) console.error('Nothing was evaluated: add photos and rows to data/exam/answers.csv');
   process.exit(code);

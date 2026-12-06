@@ -8,7 +8,7 @@ import { ID_PATTERNS } from '../src/shared/constants.js';
 
 export const FORMS = Object.freeze(['tablet', 'bolus', 'injection', 'powder', 'liquid', 'ointment', 'spray', 'other']);
 export const SOURCE_TYPES = Object.freeze(['CDSCO', 'CATALOGUE']);
-export const MIN_ROWS = 1000;
+export const MIN_ROWS = 350; // PRD said 1000; agreed target for the hackathon is 350 (company-catalogue rows only)
 
 const filled = (v) => typeof v === 'string' && v.trim() !== '';
 
