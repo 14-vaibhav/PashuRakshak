@@ -15,6 +15,7 @@ const VillageMap = lazy(() => import('./pages/VillageMap.jsx'));
 const CleanMilk = lazy(() => import('./pages/CleanMilk.jsx'));
 import Login from './pages/Login.jsx';
 import Users from './pages/Users.jsx';
+import MyAccount from './pages/MyAccount.jsx';
 import { RisingBanner } from './components/RisingAlerts.jsx';
 
 // Who can open which page. The server enforces the same rules on every request; this only shapes the menu.
@@ -122,7 +123,7 @@ function App() {
             {user ? (
               <div className="flex items-center gap-2">
                 <div className="text-right leading-tight">
-                  <div className="text-sm font-semibold text-white">{user.name || user.username}</div>
+                  <Link to="/account" className="text-sm font-semibold text-white hover:underline" title="My account and password">{user.name || user.username}</Link>
                   <div className="text-[11px] text-emerald-200">{titleCase(user.role)}{user.village ? ` · ${user.village}` : ''}</div>
                 </div>
                 <button onClick={signOut} className="rounded-lg border border-white/30 px-3 py-1.5 text-sm font-semibold text-white hover:bg-white/10">Sign out</button>
@@ -146,6 +147,7 @@ function App() {
           <Route path="/map" element={guard('map', <VillageMap canOpenCases={can(user, 'cases')} />)} />
           <Route path="/live" element={guard('live', <LiveDemo demoMode={demoControls} />)} />
           <Route path="/users" element={guard('users', <Users me={user} />)} />
+          <Route path="/account" element={user === undefined ? null : user ? <MyAccount me={user} /> : <Login onSignedIn={setUser} />} />
           {/* Public: a dairy checks a proof without an account. */}
           <Route path="/verify" element={<Verify />} />
           <Route path="/clean-milk/:treatmentId" element={<CleanMilk />} />

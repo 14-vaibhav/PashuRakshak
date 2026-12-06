@@ -189,6 +189,23 @@ authRouter.get('/auth/me', (req, res) => {
   res.json({ user: publicUser(req.user) });
 });
 
+// Any signed-in user changes their own password (needs the current one; wrong tries count as failed sign-ins).
+authRouter.post('/auth/password', loginLimit, async (req, res) => {
+  if (!req.user) return res.status(401).json({ error: 'Please sign in' });
+  const { currentPassword, newPassword } = req.body ?? {};
+  const user = await DashboardUser.findById(req.user._id);
+  req.body = { ...req.body, username: user?.username }; // the failed-attempt counter is per username
+  if (!user || !(await passwordMatches(user, currentPassword))) {
+    noteLoginFailure(req);
+    return res.status(400).json({ error: 'Your current password is not right' });
+  }
+  if (String(newPassword ?? '').length < MIN_PASSWORD) return res.status(400).json({ error: `New password must be at least ${MIN_PASSWORD} characters` });
+  if (newPassword === currentPassword) return res.status(400).json({ error: 'Choose a password different from the current one' });
+  Object.assign(user, await hashPassword(newPassword));
+  await user.save();
+  res.json({ ok: true });
+});
+
 // User management (admins only).
 authRouter.get('/users', requireRole('admin'), async (req, res) => {
   const users = await DashboardUser.find().sort({ role: 1, username: 1 }).lean();
