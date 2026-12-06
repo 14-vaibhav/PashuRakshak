@@ -357,5 +357,85 @@
     "reviewed": false,
     "hi": "No PashuRakshak proof found for {code}. Please check the code. Do not accept the milk on this proof.",
     "kn": "No PashuRakshak proof found for {code}. Please check the code. Do not accept the milk on this proof."
+  },
+  "ASK_DOSES": {
+    "reviewed": false,
+    "hi": "How many doses did the person who treated the animal say to give? If you do not know, choose Don't know.",
+    "kn": "How many doses did the person who treated the animal say to give? If you do not know, choose Don't know."
+  },
+  "ASK_DOSE_GAP": {
+    "reviewed": false,
+    "hi": "How often did they say to give it?",
+    "kn": "How often did they say to give it?"
+  },
+  "DOSES_1": {
+    "reviewed": false,
+    "hi": "1 dose",
+    "kn": "1 dose"
+  },
+  "DOSES_2": {
+    "reviewed": false,
+    "hi": "2 doses",
+    "kn": "2 doses"
+  },
+  "DOSES_3": {
+    "reviewed": false,
+    "hi": "3 doses",
+    "kn": "3 doses"
+  },
+  "DOSES_4": {
+    "reviewed": false,
+    "hi": "4 doses",
+    "kn": "4 doses"
+  },
+  "DOSES_5": {
+    "reviewed": false,
+    "hi": "5 doses",
+    "kn": "5 doses"
+  },
+  "DONT_KNOW": {
+    "reviewed": false,
+    "hi": "Don't know",
+    "kn": "Don't know"
+  },
+  "DOSEGAP_8": {
+    "reviewed": false,
+    "hi": "Every 8 hours",
+    "kn": "Every 8 hours"
+  },
+  "DOSEGAP_12": {
+    "reviewed": false,
+    "hi": "Every 12 hours",
+    "kn": "Every 12 hours"
+  },
+  "DOSEGAP_24": {
+    "reviewed": false,
+    "hi": "Once a day",
+    "kn": "Once a day"
+  },
+  "DOSEGAP_48": {
+    "reviewed": false,
+    "hi": "Every 2 days",
+    "kn": "Every 2 days"
+  },
+  "DOSE_PLAN_SAVED": {
+    "reviewed": false,
+    "hi": "Okay. We will remind you for the next {count} doses.",
+    "kn": "Okay. We will remind you for the next {count} doses."
+  },
+  "ASK_WHICH_ANIMAL": {
+    "reviewed": false,
+    "hi": "Which of your animals is it?",
+    "kn": "Which of your animals is it?"
+  },
+  "PICK_NEW_ANIMAL": {
+    "reviewed": false,
+    "hi": "A different one",
+    "kn": "A different one"
+  },
+  "VERDICT_SAFE_EGG": {
+    "reviewed": false,
+    "hi": "{brand} is on the vet-checked list for this animal. Do not sell its eggs for {eggDays} days after the last dose.",
+    "kn": "{brand} is on the vet-checked list for this animal. Do not sell its eggs for {eggDays} days after the last dose."
   }
 }

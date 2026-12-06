@@ -1013,8 +1013,8 @@
       "pig": null,
       "poultry": null
     },
-    "banned": null,
-    "bannedSource": null,
+    "banned": true,
+    "bannedSource": "Govt of India, MoHFW notification S.O. 1158(E), 12 Mar 2025 (Drugs and Cosmetics Act s.26A): prohibits import, manufacture, sale and distribution of Chloramphenicol and its formulations, and Nitrofurans and its formulations, for use in any food producing animal rearing system. https://cdsco.gov.in/opencms/resources/UploadCDSCOWeb/2018/UploadGazette_NotificationsFiles/2025.03.12_S.O.%201158.pdf",
     "withdrawal": {
       "milkDays": null,
       "meatDays": null,
@@ -1036,8 +1036,8 @@
       "pig": null,
       "poultry": null
     },
-    "banned": null,
-    "bannedSource": null,
+    "banned": true,
+    "bannedSource": "Govt of India, MoHFW notification S.O. 1158(E), 12 Mar 2025 (Drugs and Cosmetics Act s.26A): prohibits import, manufacture, sale and distribution of Chloramphenicol and its formulations, and Nitrofurans and its formulations, for use in any food producing animal rearing system. https://cdsco.gov.in/opencms/resources/UploadCDSCOWeb/2018/UploadGazette_NotificationsFiles/2025.03.12_S.O.%201158.pdf (Nitrofurazone is a nitrofuran: vet to confirm it falls under the class ban.)",
     "withdrawal": {
       "milkDays": null,
       "meatDays": null,
@@ -1059,8 +1059,8 @@
       "pig": null,
       "poultry": null
     },
-    "banned": null,
-    "bannedSource": null,
+    "banned": true,
+    "bannedSource": "Govt of India, MoHFW notification S.O. 1158(E), 12 Mar 2025 (Drugs and Cosmetics Act s.26A): prohibits import, manufacture, sale and distribution of Chloramphenicol and its formulations, and Nitrofurans and its formulations, for use in any food producing animal rearing system. https://cdsco.gov.in/opencms/resources/UploadCDSCOWeb/2018/UploadGazette_NotificationsFiles/2025.03.12_S.O.%201158.pdf (Furazolidone is a nitrofuran: vet to confirm it falls under the class ban.)",
     "withdrawal": {
       "milkDays": null,
       "meatDays": null,
@@ -1082,8 +1082,8 @@
       "pig": null,
       "poultry": null
     },
-    "banned": null,
-    "bannedSource": null,
+    "banned": true,
+    "bannedSource": "Govt of India, MoHFW notification S.O. 2607(E), 19 Jul 2019 (Drugs and Cosmetics Act s.26A): prohibits manufacture, sale and distribution of Colistin and its formulations for food producing animals, poultry, aqua farming and animal feed supplements. https://cdsco.gov.in/opencms/resources/UploadCDSCOWeb/2018/UploadGazette_NotificationsFiles/SO2607.pdf",
     "withdrawal": {
       "milkDays": null,
       "meatDays": null,
