@@ -9,6 +9,15 @@ const repoRoot = path.resolve(serverRoot, '..');
 
 const num = (v, d) => (v === undefined || v === '' ? d : Number(v));
 const bool = (v, d) => (v === undefined || v === '' ? d : v === 'true');
+const parseJson = (v, d) => {
+  if (!v) return d;
+  try {
+    return JSON.parse(v);
+  } catch {
+    console.warn('Ignoring a setting that is not valid JSON (see server/.env.example)');
+    return d;
+  }
+};
 
 export const config = Object.freeze({
   port: num(process.env.PORT, 3000),
@@ -30,6 +39,17 @@ export const config = Object.freeze({
 
   speech: Object.freeze({
     apiKey: process.env.SPEECH_API_KEY || '',
+  }),
+
+  // SMS for farmers without a smartphone (contract addition, agreed). Off unless SMS_PROVIDER is set.
+  // India needs DLT-registered templates: SMS_TEMPLATES maps a sentence key to its provider template id,
+  // e.g. {"VERDICT_SAFE":"65f0...","CHECKIN_DAY3":"65f1..."}. A key without a template is not sent by SMS
+  // (B relays it through the para-vet instead). SMS_DRY_RUN=true logs the request without sending.
+  sms: Object.freeze({
+    provider: process.env.SMS_PROVIDER || '', // '' (off) or 'msg91'
+    apiKey: process.env.SMS_API_KEY || '',
+    templates: Object.freeze(parseJson(process.env.SMS_TEMPLATES, {})),
+    dryRun: bool(process.env.SMS_DRY_RUN, true),
   }),
 
   useFakeA: bool(process.env.USE_FAKE_A, false),

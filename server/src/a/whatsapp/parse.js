@@ -38,6 +38,15 @@ export function parseIncoming(body) {
     case 'button':
       return { ...base, type: 'button', buttonId: m.button?.payload, text: m.button?.text };
 
+    // A shared location (contract addition, agreed): stays type 'unsupported', plus { lat, lng } when the
+    // numbers are valid. B saves it so the village map can show where a case came from.
+    case 'location': {
+      const lat = Number(m.location?.latitude);
+      const lng = Number(m.location?.longitude);
+      const ok = Number.isFinite(lat) && Number.isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180;
+      return ok ? { ...base, type: 'unsupported', location: { lat, lng } } : { ...base, type: 'unsupported' };
+    }
+
     default:
       return { ...base, type: 'unsupported' };
   }

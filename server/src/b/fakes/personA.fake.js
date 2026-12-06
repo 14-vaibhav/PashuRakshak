@@ -44,6 +44,13 @@ export function parseIncoming(body) {
     }
     case 'button':
       return { ...base, type: 'button', buttonId: m.button?.payload, text: m.button?.text };
+    case 'location': {
+      // Contract addition (agreed): stays 'unsupported', plus { lat, lng } when valid. Must match A's parser.
+      const lat = Number(m.location?.latitude);
+      const lng = Number(m.location?.longitude);
+      const ok = Number.isFinite(lat) && Number.isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180;
+      return ok ? { ...base, type: 'unsupported', location: { lat, lng } } : { ...base, type: 'unsupported' };
+    }
     default:
       return { ...base, type: 'unsupported' };
   }
@@ -93,8 +100,8 @@ export async function sendList(to, bodyText, buttonLabel, rows) {
 }
 
 // Optional channels (proposed): basic-phone SMS and a voice call with keypad answers.
-export async function sendSms(to, text) {
-  outbox.push({ to, kind: 'sms', text });
+export async function sendSms(to, text, meta = {}) {
+  outbox.push({ to, kind: 'sms', text, key: meta.key, vars: meta.vars });
   log(`[fake sendSms -> ${to}] ${text}`);
   return fakeId();
 }
