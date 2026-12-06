@@ -60,6 +60,13 @@ test('stickers, locations and unknown interactive types are unsupported', () => 
   }
 });
 
+test('a shared location stays unsupported but carries { lat, lng } (contract addition); bad numbers are dropped', () => {
+  assert.deepEqual(parseIncoming(wrap(samples.location)).location, { lat: 12.7, lng: 77.2 });
+  const bad = { ...samples.location, location: { latitude: 'abc', longitude: 999 } };
+  assert.equal(parseIncoming(wrap(bad)).type, 'unsupported');
+  assert.equal('location' in parseIncoming(wrap(bad)), false);
+});
+
 test('timestamp is a Number, from and id are strings', () => {
   const r = parseIncoming(wrap({ ...samples.text, from: 919876543210 }));
   assert.equal(typeof r.timestamp, 'number');

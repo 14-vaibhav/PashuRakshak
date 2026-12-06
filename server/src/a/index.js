@@ -20,3 +20,7 @@ export { speak } from './speech/speak.js';
 
 // A8 Watchtower
 export { checkVillageAlert } from './watchtower/checkVillageAlert.js';
+
+// Optional channel (contract addition, agreed): SMS for basic phones. Throws when SMS cannot be used,
+// and B then relays through the para-vet. placeCall (voice calls) is not provided yet: no provider chosen.
+export { sendSms } from './sms/sendSms.js';

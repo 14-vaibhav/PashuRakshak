@@ -23,9 +23,14 @@ export async function findParavet(farmer) {
 }
 
 /** CASE_SUMMARY in the reader's language. Codes (animal, verdict) stay as codes: no generated wording. */
-export async function caseSummaryText(caseId, lang, { maskFarmerPhone = false } = {}) {
+export async function caseSummaryText(caseId, lang, opts) {
+  return (await caseSummary(caseId, lang, opts)).text;
+}
+
+/** The summary's text and its variables (the variables fill the SMS template for basic phones). */
+export async function caseSummary(caseId, lang, { maskFarmerPhone = false } = {}) {
   const c = await Case.findById(caseId).lean();
-  if (!c) return '';
+  if (!c) return { text: '', vars: {} };
   const [farmer, animal, treatments, checkIns] = await Promise.all([
     Farmer.findById(c.farmer).lean(),
     Animal.findById(c.animal).lean(),
@@ -33,7 +38,7 @@ export async function caseSummaryText(caseId, lang, { maskFarmerPhone = false } 
     CheckIn.find({ case: c._id, answer: { $ne: null } }).sort({ dueAt: 1 }).lean(),
   ]);
   const last = treatments.at(-1);
-  return getSentence('CASE_SUMMARY', lang, {
+  const vars = {
     phone: maskFarmerPhone ? maskPhone(farmer?.phone) : farmer?.phone ?? '-',
     village: c.village ?? '-',
     animal: [animal?.type, animal?.name].filter(Boolean).join(' ') || '-',
@@ -42,7 +47,8 @@ export async function caseSummaryText(caseId, lang, { maskFarmerPhone = false } 
     verdict: last?.verdict ?? '-',
     openedOn: fmtDate(c.openedAt),
     checkins: checkIns.map((ci) => `${ci.kind}:${ci.answer}`).join(', ') || '-',
-  });
+  };
+  return { text: getSentence('CASE_SUMMARY', lang, vars), vars };
 }
 
 /** Sends the summary to the para-vet if the farmer consented; otherwise a no-details heads-up. */
@@ -85,7 +91,8 @@ export async function escalate(farmer, caseId) {
 /** SAME on day 3 or NO on day 7: SEE_VET + summary to the farmer (to show) and to the vet with consent. */
 export async function refer(farmer, caseId) {
   await say(farmer, 'SEE_VET', {}, { voice: true });
-  await sendRaw(farmer.phone, await caseSummaryText(caseId, farmer.language || 'hi'));
+  const summary = await caseSummary(caseId, farmer.language || 'hi');
+  await sendRaw(farmer.phone, summary.text, { key: 'CASE_SUMMARY', vars: summary.vars });
   await tellParavet(farmer, caseId, { urgent: false });
   await closeCase(caseId, 'REFERRED');
   await cancelCaseCheckIns(caseId);

@@ -128,6 +128,29 @@ test('no SMS provider yet: follow-ups are relayed through the para-vet, who answ
   assert.equal(sent(PARAVET).at(-1).text, hi('PROXY_NOT_FOUND', { digits: '9999' }), 'unknown farmer: refused, never guessed');
 });
 
+test('each SMS says which sentence it is (for its DLT template); a failed SMS falls back to the para-vet relay', async () => {
+  const pv = from(PARAVET);
+  await pv.text('FARMER 98765 43210');
+  await pv.text('1');
+  await pv.photo();
+  await pv.text('1');
+  const verdictSms = sent(BASIC, 'sms').find((m) => m.key?.startsWith('VERDICT_'));
+  assert.ok(verdictSms, 'the verdict SMS carries its sentence key');
+  assert.equal(verdictSms.vars.brand, 'Fakecillin');
+
+  const c = await Case.findOne({ farmer: (await Farmer.findOne({ phone: BASIC }))._id });
+  const day3 = await CheckIn.findOne({ case: c._id, kind: 'DAY3' });
+  await runJob('checkin-day3', { caseId: String(c._id), checkInId: String(day3._id) });
+  assert.equal(sent(BASIC, 'sms').at(-1).key, 'CHECKIN_DAY3:Q', 'a numbered question uses the ":Q" template');
+
+  // The provider refuses (e.g. no DLT template yet): the farmer still gets it, through the para-vet.
+  const { SmsNotSentError } = await import('../../src/a/sms/sendSms.js');
+  useBasicPhoneTransport({ sendSms: async () => { throw new SmsNotSentError('No DLT template'); }, placeCall: null });
+  fakes.outbox.length = 0;
+  await runJob('no-reply-retry', { caseId: String(c._id), checkInId: String(day3._id) });
+  assert.match(sent(PARAVET, 'text').at(-1).text, /For farmer \*\*\*\*3210/, 'relayed instead');
+});
+
 test('voice-call farmer: the verdict is a phone call (spoken), plus the text', async () => {
   const pv = from(PARAVET);
   await pv.text('FARMER 98765 43210 CALL');

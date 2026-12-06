@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { usePoll, titleCase } from '../api.js';
 import { Card, Loading } from '../components/ui.jsx';
 import { StatTile, BarList, DailyColumns, STATUS, SERIES } from '../components/charts.jsx';
+import { RisingCard } from '../components/RisingAlerts.jsx';
 
 // Verdicts and outcomes are states, so they use the status colours, each paired with an icon and a word.
 const VERDICT_ROWS = [
@@ -47,6 +48,8 @@ export default function Overview() {
         <StatTile icon="🥛" label="Clean-milk proofs" value={s.milk.proofsIssued} detail={`${s.milk.waitingNow} animals waiting now`} />
         <StatTile icon="💬" label="Check-in replies" value={pct(s.checkIns.replyRate)} detail={`${s.checkIns.answered} of ${s.checkIns.sent} answered`} />
       </div>
+
+      <RisingCard />
 
       <div className="grid gap-4 lg:grid-cols-3">
         <Card title={`Cases opened per day · last ${s.days} days`} className="lg:col-span-2">
