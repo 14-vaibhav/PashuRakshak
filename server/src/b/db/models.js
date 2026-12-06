@@ -162,6 +162,29 @@ const messageSchema = new Schema({
 }, opts);
 messageSchema.index({ phone: 1, at: -1 });
 
+// People who sign in to the dashboard (not farmers: farmers only ever use WhatsApp / SMS).
+//   admin       everything, demo controls, user management
+//   vet         a vet / para-vet: cases, passbooks, map and alerts for THEIR village only
+//   department  overview numbers, map and alerts; no farmer details, no chats
+//   dairy       the Verify page and clean-milk proofs only
+export const DASHBOARD_ROLES = Object.freeze(['admin', 'vet', 'department', 'dairy']);
+const dashboardUserSchema = new Schema({
+  username: { type: String, required: true, unique: true, lowercase: true, trim: true },
+  name: String,
+  role: { type: String, enum: DASHBOARD_ROLES, required: true },
+  village: String, // required for role vet
+  passwordHash: { type: String, required: true }, // scrypt, never the password itself
+  passwordSalt: { type: String, required: true },
+  active: { type: Boolean, default: true },
+  lastLoginAt: Date,
+}, opts);
+
+// Small key/value store (e.g. the secret that signs dashboard sessions, created on first use).
+const settingSchema = new Schema({
+  key: { type: String, required: true, unique: true },
+  value: Schema.Types.Mixed,
+}, opts);
+
 const model = (name, schema) => mongoose.models[name] || mongoose.model(name, schema);
 
 export const Farmer = model('Farmer', farmerSchema);
@@ -173,3 +196,5 @@ export const Product = model('Product', productSchema);
 export const Salt = model('Salt', saltSchema);
 export const Alert = model('Alert', alertSchema);
 export const Message = model('Message', messageSchema);
+export const DashboardUser = model('DashboardUser', dashboardUserSchema);
+export const Setting = model('Setting', settingSchema);

@@ -7,9 +7,16 @@ import { getPassbook, maskPhone, hasPoint } from '../db/helpers.js';
 import { loadVillages } from '../receptionist/messages.js';
 import { lookupProof } from '../receptionist/flows/verify.js';
 import { config } from '../../shared/config.js';
+import { loadUser, requireRole, villageScope, rateLimit, authRouter } from './auth.js';
+import { computeTrends } from './trends.js';
 import { LIMITS } from '../../shared/constants.js';
 
 export const apiRouter = express.Router();
+
+// Who can see what (dashboard roles): see auth.js. Public: meta, verify, clean-milk proof, sign-in.
+apiRouter.use(loadUser);
+apiRouter.use(authRouter); // /auth/login, /auth/logout, /auth/me, /users (admins)
+const STAFF = ['admin', 'vet', 'department']; // the dashboard; dairies only use Verify
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const isId = (id) => mongoose.isValidObjectId(id);
@@ -22,9 +29,10 @@ const publicFarmer = (f) => (f ? {
 apiRouter.get('/meta', (req, res) => res.json({ demoMode: config.demoMode, useFakeA: config.useFakeA }));
 
 // Case list with farmer phone (last 4 digits only), animal, latest verdict, status.
-apiRouter.get('/cases', async (req, res) => {
+apiRouter.get('/cases', requireRole(...STAFF), async (req, res) => {
   const q = {};
   if (req.query.village) q.village = String(req.query.village);
+  if (villageScope(req)) q.village = villageScope(req); // a vet sees only their village
   if (req.query.status) q.status = String(req.query.status);
   const cases = await Case.find(q).sort({ openedAt: -1 }).limit(200)
     .populate('farmer', 'phone village channel').populate('animal', 'type name tag').lean();
@@ -42,7 +50,8 @@ apiRouter.get('/cases', async (req, res) => {
     outcome: c.outcome ?? null,
     openedAt: c.openedAt,
     isSample: c.isSample,
-    farmerPhone: maskPhone(c.farmer?.phone),
+    // The department sees numbers and places, never who the farmer is.
+    farmerPhone: req.user.role === 'department' ? null : maskPhone(c.farmer?.phone),
     farmerChannel: c.farmer?.channel ?? 'whatsapp',
     reportedByParavet: Boolean(c.reportedBy),
     // Where the query came from: only when the farmer shared a location (or sample data). Never guessed.
@@ -54,10 +63,11 @@ apiRouter.get('/cases', async (req, res) => {
 });
 
 // The case timeline: case, farmer, animal, treatments (with photo URL), check-ins.
-apiRouter.get('/cases/:id', async (req, res) => {
+apiRouter.get('/cases/:id', requireRole('admin', 'vet'), async (req, res) => {
   if (!isId(req.params.id)) return res.status(400).json({ error: 'bad id' });
   const c = await Case.findById(req.params.id).lean();
-  if (!c) return res.status(404).json({ error: 'case not found' });
+  // Another village's case looks exactly like a missing one to a vet.
+  if (!c || (villageScope(req) && c.village !== villageScope(req))) return res.status(404).json({ error: 'case not found' });
   const [farmer, animal, treatments, checkIns, reporter] = await Promise.all([
     Farmer.findById(c.farmer).lean(),
     Animal.findById(c.animal).lean(),
@@ -75,10 +85,10 @@ apiRouter.get('/cases/:id', async (req, res) => {
   });
 });
 
-apiRouter.get('/animals/:id/passbook', async (req, res) => {
+apiRouter.get('/animals/:id/passbook', requireRole('admin', 'vet'), async (req, res) => {
   if (!isId(req.params.id)) return res.status(400).json({ error: 'bad id' });
   const pb = await getPassbook(req.params.id);
-  if (!pb) return res.status(404).json({ error: 'animal not found' });
+  if (!pb || (villageScope(req) && pb.farmer?.village !== villageScope(req))) return res.status(404).json({ error: 'animal not found' });
   res.json({
     ...pb,
     farmer: publicFarmer(pb.farmer),
@@ -90,7 +100,7 @@ apiRouter.get('/animals/:id/passbook', async (req, res) => {
 });
 
 // villages.json + open-case count + alert flag (an Alert in the last 7 days).
-apiRouter.get('/villages', async (req, res) => {
+apiRouter.get('/villages', requireRole(...STAFF), async (req, res) => {
   const since = new Date(Date.now() - LIMITS.alertWindowDays * DAY_MS);
   const [open, alerts] = await Promise.all([
     Case.aggregate([{ $match: { status: 'OPEN' } }, { $group: { _id: '$village', n: { $sum: 1 } } }]),
@@ -111,7 +121,7 @@ apiRouter.get('/villages', async (req, res) => {
 
 // One village, zoomed in: its centre, recent alerts (with the case ids in each), and case counts.
 // The dashboard pairs this with GET /api/cases?village=<name> to place each case on the map.
-apiRouter.get('/villages/:name', async (req, res) => {
+apiRouter.get('/villages/:name', requireRole(...STAFF), async (req, res) => {
   const v = loadVillages().find((x) => x.name === req.params.name);
   if (!v) return res.status(404).json({ error: 'village not found' });
   const since = new Date(Date.now() - LIMITS.alertWindowDays * DAY_MS);
@@ -135,7 +145,7 @@ apiRouter.get('/villages/:name', async (req, res) => {
 });
 
 // Impact numbers for the overview page. ?days=30 sets the window for the daily chart.
-apiRouter.get('/stats', async (req, res) => {
+apiRouter.get('/stats', requireRole('admin', 'department'), async (req, res) => {
   const days = Math.min(Math.max(Number(req.query.days) || 30, 7), 90);
   const now = new Date();
   const tz = 'Asia/Kolkata';
@@ -194,7 +204,8 @@ apiRouter.get('/stats', async (req, res) => {
 });
 
 // Live chat view: recent real conversations (sample farmers never message, so none appear here).
-apiRouter.get('/chats', async (req, res) => {
+// Chats hold what farmers wrote: admins only.
+apiRouter.get('/chats', requireRole('admin'), async (req, res) => {
   // Grouped by phone (outgoing messages carry only the phone); only people who wrote to us at least once.
   const recent = await Message.aggregate([
     { $sort: { at: -1 } },
@@ -217,7 +228,7 @@ apiRouter.get('/chats', async (req, res) => {
 });
 
 // One conversation (both directions) plus the farmer's latest case, for the split demo view.
-apiRouter.get('/chats/:farmerId', async (req, res) => {
+apiRouter.get('/chats/:farmerId', requireRole('admin'), async (req, res) => {
   if (!isId(req.params.farmerId)) return res.status(400).json({ error: 'bad id' });
   const f = await Farmer.findById(req.params.farmerId).lean();
   if (!f) return res.status(404).json({ error: 'farmer not found' });
@@ -234,12 +245,19 @@ apiRouter.get('/chats/:farmerId', async (req, res) => {
 
 // Public proof check (the Verify page and the QR code use it). Shows only what a dairy needs: no phone,
 // no internal ids. The same lookup answers "VERIFY <code>" on WhatsApp / SMS.
-apiRouter.get('/verify/:code', async (req, res) => {
+// Public, but rate-limited per address so codes cannot be tried in bulk.
+const verifyLimit = rateLimit({ windowMs: 60 * 1000, max: 30, key: (req) => req.ip });
+apiRouter.get('/verify/:code', verifyLimit, async (req, res) => {
   const { treatmentId, ...proof } = await lookupProof(req.params.code);
   res.status(proof.status === 'NOT_FOUND' ? 404 : 200).json(proof);
 });
 
-apiRouter.get('/alerts', async (req, res) => {
+// "Cases rising" early warning (see trends.js). A vet sees their own village only.
+apiRouter.get('/trends', requireRole(...STAFF), async (req, res) => {
+  res.json(await computeTrends({ village: villageScope(req) }));
+});
+
+apiRouter.get('/alerts', requireRole(...STAFF), async (req, res) => {
   res.json(await Alert.find().sort({ createdAt: -1 }).limit(100).lean());
 });
 

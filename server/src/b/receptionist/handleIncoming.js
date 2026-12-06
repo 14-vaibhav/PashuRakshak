@@ -5,12 +5,13 @@ import { findOrCreateFarmer, saveFarmerLocation } from '../db/helpers.js';
 import { downloadMedia, transcribe, checkVillageAlert } from '../../integration/personA.js';
 import { findDangerWords, DANGER_SIGN_CATEGORIES } from '../safety/dangerWords.js';
 import { SIGN_CATEGORIES } from '../../shared/constants.js';
-import { say, askAnimal, askProblem, askOthersSick } from './messages.js';
+import { say, askAnimal, askProblem } from './messages.js';
 import { escalate, latestOpenCase } from './escalate.js';
 import { setState, ctxOf } from './state.js';
 import { signFromText } from './keywords.js';
 import { startOnboarding, onLanguage, onVillage, onConsent } from './flows/onboarding.js';
-import { onPhoto, onVoiceStart, onAnimal, onMedicineName, setProblem } from './flows/treatment.js';
+import { onPhoto, onVoiceStart, onAnimal, onAnimalPick, onMedicineName, setProblem } from './flows/treatment.js';
+import { askDoses, onDoses, onDoseGap } from './flows/followup.js';
 import { CHECKIN_BUTTONS, onCheckInButton, onCheckInText } from './flows/checkin.js';
 import { isParavet, parseAssistedCommand, onRegisterFarmer, onProxyConsent, onDone, findRelayedFarmer } from './flows/assisted.js';
 import { parseVerify, replyVerify } from './flows/verify.js';
@@ -132,6 +133,8 @@ async function route(farmer, msg, { isNew, logged }) {
 
   // 4. Buttons that work in any state.
   if (id === 'OTHERS_SICK') return onOthersSick(farmer);
+  if (id.startsWith('DOSES_')) return onDoses(farmer, id);
+  if (id.startsWith('DOSEGAP_')) return onDoseGap(farmer, id);
   if (CHECKIN_BUTTONS[id]) return onCheckInButton(farmer, msg);
   if (msg.type === 'unsupported') return say(farmer, 'ASK_PHOTO');
 
@@ -142,6 +145,7 @@ async function route(farmer, msg, { isNew, logged }) {
   switch (farmer.convState) {
     case 'AWAITING_ANIMAL':
       if (id.startsWith('ANIMAL_')) return onAnimal(farmer, id);
+      if (id.startsWith('ANIMALPICK_')) return onAnimalPick(farmer, id);
       return askAnimal(farmer);
 
     case 'AWAITING_PROBLEM': {
@@ -176,7 +180,8 @@ async function onProblem(farmer, sign, text) {
     await escalate(farmer, c._id);
     return setState(farmer, 'IDLE', {});
   }
-  await askOthersSick(farmer);
+  // Next: how many doses the treater said (for dose reminders), then "are others sick?".
+  await askDoses(farmer);
   return setState(farmer, 'IDLE', { caseId: String(c._id) });
 }
 

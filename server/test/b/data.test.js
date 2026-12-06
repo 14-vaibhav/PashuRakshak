@@ -19,7 +19,13 @@ test('data/salts.json passes the import check', () => {
 
 test('an unchecked salt row carries no safety values (never filled from memory)', () => {
   for (const s of readData('salts.json').filter((r) => r.vetChecked !== true)) {
-    assert.equal(s.banned, null, `${s.saltId} banned`);
+    // The only value allowed before the vet's check: a ban copied from an official government notice,
+    // cited with its notification number and its link on an official .gov.in site.
+    if (s.banned !== null) {
+      assert.equal(s.banned, true, `${s.saltId} banned`);
+      assert.match(s.bannedSource ?? '', /S\.O\. \d+\(E\)/, `${s.saltId} cites the notification number`);
+      assert.match(s.bannedSource ?? '', /https:\/\/[a-z.]*\.gov\.in\//, `${s.saltId} links the official notice`);
+    }
     assert.deepEqual(Object.values(s.withdrawal), [null, null, null], `${s.saltId} withdrawal`);
     assert.ok(Object.values(s.allowed).every((v) => v === null), `${s.saltId} allowed`);
   }

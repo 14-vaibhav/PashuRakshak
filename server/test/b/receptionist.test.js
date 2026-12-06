@@ -34,6 +34,8 @@ async function onboard({ consent = true } = {}) {
 async function photoToVerdict(animal = 'cattle') {
   await photo();
   await tap(`ANIMAL_${animal}`, 'list');
+  // A farmer who already has an animal of this type is asked which one: here, a different one.
+  if (sent().at(-1)?.ids?.includes('ANIMALPICK_NEW')) await tap('ANIMALPICK_NEW', 'list');
   return Case.findOne({ status: 'OPEN' }).sort({ openedAt: -1 });
 }
 
@@ -91,6 +93,8 @@ test('photo -> animal -> SAFE verdict as text + voice -> case, treatment, check-
   await tap('SIGN_LOOSE_DUNG', 'list');
   assert.equal((await Case.findById(c._id)).signCategory, 'LOOSE_DUNG');
   assert.deepEqual(fakes.alertCalls.at(-1), { village: 'Hosahalli', signCategory: 'LOOSE_DUNG', force: false });
+  assert.deepEqual(sent().at(-1).ids, ['DOSES_1', 'DOSES_2', 'DOSES_3', 'DOSES_4', 'DOSES_5', 'DOSES_UNKNOWN'], 'then: how many doses?');
+  await tap('DOSES_UNKNOWN', 'list');
   assert.deepEqual(sent().at(-1).ids, ['OTHERS_SICK']);
   assert.equal((await farmer()).convState, 'IDLE');
 
@@ -288,6 +292,53 @@ test('a shared WhatsApp location is saved and new cases are placed there on the 
 
   await handleIncoming(msg({ type: 'location', location: { lat: 999, lng: 77 } }));
   assert.equal((await farmer()).location.lat, 12.7231, 'an invalid point is ignored');
+});
+
+test('dose reminders: only the count and interval the treater said; "Don\'t know" means none', async () => {
+  await onboard();
+  const c = await photoToVerdict();
+  await tap('SIGN_FEVER', 'list');
+  await tap('DOSES_3', 'list');
+  assert.deepEqual(sent().at(-1).ids, ['DOSEGAP_8', 'DOSEGAP_12', 'DOSEGAP_24', 'DOSEGAP_48', 'DOSEGAP_UNKNOWN']);
+  rec.scheduled.length = 0;
+  await text('3'); // number reply = option 3 = once a day
+  const t = await Treatment.findOne({ case: c._id });
+  assert.equal(t.dosesTotal, 3);
+  assert.equal(t.dosesGiven, 1, 'the dose the photo was for');
+  const doseJobs = rec.scheduled.filter((s) => s.name === 'dose-reminder');
+  assert.equal(doseJobs.length, 2, 'reminders for dose 2 and dose 3');
+  assert.equal(doseJobs[1].when - doseJobs[0].when, 24 * 3600 * 1000, 'one day apart, as stated');
+  assert.ok(sentTexts().includes(hi('DOSE_PLAN_SAVED', { count: 2 })));
+  assert.deepEqual(sent().at(-1).ids, ['OTHERS_SICK'], 'then the usual next question');
+
+  // Don't know: nothing scheduled, never a guess.
+  const c2 = await photoToVerdict('goat');
+  await tap('SIGN_SKIN', 'list');
+  rec.scheduled.length = 0;
+  await tap('DOSES_UNKNOWN', 'list');
+  assert.equal(rec.scheduled.filter((s) => s.name === 'dose-reminder').length, 0);
+  assert.equal((await Treatment.findOne({ case: c2._id })).dosesTotal, undefined);
+});
+
+test('two cows, two passbooks: a farmer with a cow already is asked which one', async () => {
+  await onboard();
+  const first = await photoToVerdict('cattle');
+  await photo();
+  await tap('ANIMAL_cattle', 'list');
+  const pick = sent().at(-1);
+  assert.equal(pick.ids.length, 2, 'the existing cow + "a different one"');
+  assert.equal(pick.ids[1], 'ANIMALPICK_NEW');
+  await tap(pick.ids[0], 'list'); // the same cow as before
+  const same = await Case.findOne({ status: 'OPEN' }).sort({ openedAt: -1 });
+  assert.equal(String(same.animal), String(first.animal), 'same animal, same passbook');
+
+  await photo();
+  await tap('ANIMAL_cattle', 'list');
+  await tap('ANIMALPICK_NEW', 'list');
+  const other = await Case.findOne({ status: 'OPEN' }).sort({ openedAt: -1 });
+  assert.notEqual(String(other.animal), String(first.animal), 'a new animal gets its own passbook');
+  const { Animal } = await import('../../src/b/db/models.js');
+  assert.equal((await Animal.findById(other.animal)).name, `${hi('ANIMAL_cattle')} 2`);
 });
 
 test('an error inside the flow becomes TRY_AGAIN, never a crash', async () => {

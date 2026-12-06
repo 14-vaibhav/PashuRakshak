@@ -1,16 +1,19 @@
 // Owned by B. The treatment check: photo -> label -> match -> animal -> verdict (PRD section 18).
 // Also the voice-first start: problem first, then animal, then photo.
-import { Case, Treatment, Farmer } from '../../db/models.js';
-import { ANIMALS, VERDICTS } from '../../../shared/constants.js';
+import mongoose from 'mongoose';
+import { Case, Treatment, Farmer, Animal } from '../../db/models.js';
+import { ANIMALS, VERDICTS, LIMITS } from '../../../shared/constants.js';
 import { downloadMedia, readLabel, matchProduct, checkVillageAlert } from '../../../integration/personA.js';
 import { checkMedicine } from '../../safety/checkMedicine.js';
 import { createCase, addTreatment } from '../../db/helpers.js';
 import { scheduleCaseFollowUps, scheduleWaitingPeriodEnd } from '../../scheduler/jobs.js';
-import { say, askAnimal, askProblem } from '../messages.js';
+import { say, askAnimal, askProblem, sendListQuestion } from '../messages.js';
+import { getSentence } from '../../safety/sentences.js';
 import { setState, ctxOf } from '../state.js';
 import { signFromText } from '../keywords.js';
 
 const MILK_ANIMALS = ['cattle', 'buffalo', 'goat', 'sheep'];
+const t = (farmer, key, vars) => getSentence(key, farmer.language || 'hi', vars);
 
 /** An open case from a voice-first start that is still waiting for its medicine photo. */
 async function pendingVoiceCase(ctx) {
@@ -82,18 +85,55 @@ export async function onVoiceStart(farmer, text) {
   return setState(farmer, 'AWAITING_ANIMAL', { voice: { problemText: text } });
 }
 
-/** AWAITING_ANIMAL + ANIMAL_x. */
+// Assisted mode: a para-vet reporting for a farmer without a smartphone. The case belongs to the farmer
+// (their passbook, their follow-ups by SMS / call); the para-vet keeps the conversation.
+const ownerOf = async (farmer, ctx) => (ctx.actingFor && (await Farmer.findById(ctx.actingFor))) || farmer;
+
+/**
+ * AWAITING_ANIMAL + ANIMAL_x. If the farmer already has an animal of that type, ask which one
+ * (so two cows do not share one passbook); otherwise go straight on.
+ */
 export async function onAnimal(farmer, buttonId) {
   const animalType = buttonId.slice('ANIMAL_'.length);
   if (!ANIMALS.includes(animalType)) return askAnimal(farmer);
   const ctx = ctxOf(farmer);
-  // Assisted mode: a para-vet reporting for a farmer without a smartphone. The case belongs to the farmer
-  // (their passbook, their follow-ups by SMS / call); the para-vet keeps the conversation.
-  const owner = (ctx.actingFor && (await Farmer.findById(ctx.actingFor))) || farmer;
+  const owner = await ownerOf(farmer, ctx);
+  const existing = await Animal.find({ farmer: owner._id, type: animalType }).sort({ createdAt: 1 }).limit(LIMITS.listRowsMax - 1).lean();
+  if (existing.length) {
+    await sendListQuestion(farmer, 'ASK_WHICH_ANIMAL', [
+      ...existing.map((a, i) => ({ id: `ANIMALPICK_${a._id}`, title: a.name || `${t(farmer, `ANIMAL_${animalType}`)} ${i + 1}` })),
+      { id: 'ANIMALPICK_NEW', key: 'PICK_NEW_ANIMAL' },
+    ]);
+    return setState(farmer, 'AWAITING_ANIMAL', { ...ctx, animalType });
+  }
+  return proceedWithAnimal(farmer, animalType, undefined);
+}
+
+/** AWAITING_ANIMAL + ANIMALPICK_<id> / ANIMALPICK_NEW: the animal is known; carry on. */
+export async function onAnimalPick(farmer, buttonId) {
+  const ctx = ctxOf(farmer);
+  if (!ANIMALS.includes(ctx.animalType)) return askAnimal(farmer);
+  const owner = await ownerOf(farmer, ctx);
+  const pick = buttonId.slice('ANIMALPICK_'.length);
+  let name;
+  if (pick === 'NEW') {
+    const count = await Animal.countDocuments({ farmer: owner._id, type: ctx.animalType });
+    name = `${t(farmer, `ANIMAL_${ctx.animalType}`)} ${count + 1}`; // e.g. "Cow 2", shown in the passbook
+  } else {
+    const a = mongoose.isValidObjectId(pick) ? await Animal.findOne({ _id: pick, farmer: owner._id }).lean() : null;
+    if (!a) return askAnimal(farmer);
+    name = a.name ?? null;
+  }
+  return proceedWithAnimal(farmer, ctx.animalType, name);
+}
+
+async function proceedWithAnimal(farmer, animalType, animalName) {
+  const ctx = ctxOf(farmer);
+  const owner = await ownerOf(farmer, ctx);
   const reportedBy = owner === farmer ? undefined : farmer._id;
 
   if (ctx.pending) {
-    const { case: c } = await createCase({ farmer: owner, animalType, reportedBy });
+    const { case: c } = await createCase({ farmer: owner, animalType, animalName, reportedBy });
     await scheduleCaseFollowUps(c);
     await giveVerdict(farmer, c, animalType, ctx.pending);
     await askProblem(farmer);
@@ -102,7 +142,7 @@ export async function onAnimal(farmer, buttonId) {
 
   if (ctx.voice) {
     const signCategory = signFromText(ctx.voice.problemText);
-    const { case: c } = await createCase({ farmer: owner, animalType, problemText: ctx.voice.problemText, signCategory, reportedBy });
+    const { case: c } = await createCase({ farmer: owner, animalType, animalName, problemText: ctx.voice.problemText, signCategory, reportedBy });
     await scheduleCaseFollowUps(c);
     if (owner.village) await checkVillageAlert({ village: owner.village, signCategory });
     await say(farmer, 'ASK_PHOTO');
@@ -128,18 +168,21 @@ export async function giveVerdict(farmer, caseDoc, animalType, { label, match, p
 
   const brand = label?.brand || label?.salt || '';
   const milkDays = v.waitingDays?.milk;
+  const eggDays = v.waitingDays?.egg;
   let key = `VERDICT_${v.verdict}`;
   if (v.verdict === VERDICTS.SAFE) {
-    if (!MILK_ANIMALS.includes(animalType)) key = 'VERDICT_SAFE_PLAIN';
+    // Poultry: tell the egg waiting days when the vet-checked list knows them.
+    if (animalType === 'poultry' && typeof eggDays === 'number') key = 'VERDICT_SAFE_EGG';
+    else if (!MILK_ANIMALS.includes(animalType)) key = 'VERDICT_SAFE_PLAIN';
     else if (typeof milkDays !== 'number') key = 'VERDICT_SAFE_NO_MILK_DAYS';
   }
-  await say(farmer, key, { brand, milkDays }, { voice: true });
+  await say(farmer, key, { brand, milkDays, eggDays }, { voice: true });
   if (v.reasons.includes('EXPIRY_UNKNOWN')) await say(farmer, 'EXPIRY_UNKNOWN', {}, { voice: true });
 
   // Reported by a para-vet: the farmer also gets the verdict on their own phone (SMS / call), in their language.
   if (String(caseDoc.farmer) !== String(farmer._id)) {
     const owner = await Farmer.findById(caseDoc.farmer);
-    if (owner) await say(owner, key, { brand, milkDays }, { voice: true });
+    if (owner) await say(owner, key, { brand, milkDays, eggDays }, { voice: true });
   }
 
   if (MILK_ANIMALS.includes(animalType)) await scheduleWaitingPeriodEnd(tr);
