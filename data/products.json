@@ -1,0 +1,1599 @@
+[
+  {
+    "productId": "PRD-00001",
+    "brand": "ANALGON",
+    "manufacturer": "Vetoquinol India Animal Health",
+    "form": "bolus",
+    "strength": "1.5 g",
+    "saltIds": [
+      "SALT-0055"
+    ],
+    "source": "Company product page, https://www.vetoquinol.in/products/analgon",
+    "sourceType": "CATALOGUE"
+  },
+  {
+    "productId": "PRD-00002",
+    "brand": "ANALGON",
+    "manufacturer": "Vetoquinol India Animal Health",
+    "form": "bolus",
+    "strength": "3 g",
+    "saltIds": [
+      "SALT-0055"
+    ],
+    "source": "Company product page, https://www.vetoquinol.in/products/analgon",
+    "sourceType": "CATALOGUE"
+  },
+  {
+    "productId": "PRD-00003",
+    "brand": "TILOX",
+    "manufacturer": "Vetoquinol India Animal Health",
+    "form": "other",
+    "strength": "75 mg + 200 mg",
+    "saltIds": [
+      "SALT-0002",
+      "SALT-0003"
+    ],
+    "source": "Company product page, https://www.vetoquinol.in/products/tilox",
+    "sourceType": "CATALOGUE"
+  },
+  {
+    "productId": "PRD-00004",
+    "brand": "VETOTRIM",
+    "manufacturer": "Vetoquinol India Animal Health",
+    "form": "bolus",
+    "strength": "1000 mg + 200 mg",
+    "saltIds": [
+      "SALT-0041",
+      "SALT-0040"
+    ],
+    "source": "Company product page, https://www.vetoquinol.in/products/vetotrim",
+    "sourceType": "CATALOGUE"
+  },
+  {
+    "productId": "PRD-00005",
+    "brand": "VETOCYCLIN DS",
+    "manufacturer": "Vetoquinol India Animal Health",
+    "form": "other",
+    "strength": "100 mg",
+    "saltIds": [
+      "SALT-0021"
+    ],
+    "source": "Company product page, https://www.vetoquinol.in/products/vetocyclin-ds",
+    "sourceType": "CATALOGUE"
+  },
+  {
+    "productId": "PRD-00006",
+    "brand": "TOLFINE 8%",
+    "manufacturer": "Vetoquinol India Animal Health",
+    "form": "injection",
+    "strength": "80 mg",
+    "saltIds": [
+      "SALT-0104"
+    ],
+    "source": "Company product page, https://www.vetoquinol.in/products/tolfine-8",
+    "sourceType": "CATALOGUE"
+  },
+  {
+    "productId": "PRD-00007",
+    "brand": "PREDNISELONE",
+    "manufacturer": "Vetoquinol India Animal Health",
+    "form": "injection",
+    "strength": "10 mg",
+    "saltIds": [
+      "SALT-0112"
+    ],
+    "source": "Company product page, https://www.vetoquinol.in/products/predniselone",
+    "sourceType": "CATALOGUE"
+  },
+  {
+    "productId": "PRD-00008",
+    "brand": "BLOATOSIL",
+    "manufacturer": "Vetoquinol India Animal Health",
+    "form": "other",
+    "strength": "10%",
+    "saltIds": [
+      "SALT-0165"
+    ],
+    "source": "Company product page, https://www.vetoquinol.in/products/bloatosil",
+    "sourceType": "CATALOGUE"
+  },
+  {
+    "productId": "PRD-00009",
+    "brand": "TRIQUIN",
+    "manufacturer": "Vetoquinol India Animal Health",
+    "form": "injection",
+    "strength": "1.5 g + 1.0 g",
+    "saltIds": [
+      "SALT-0078"
+    ],
+    "source": "Company product page, https://www.vetoquinol.in/products/triquin",
+    "sourceType": "CATALOGUE"
+  },
+  {
+    "productId": "PRD-00010",
+    "brand": "TRIQUIN-S",
+    "manufacturer": "Vetoquinol India Animal Health",
+    "form": "injection",
+    "strength": "2.0 g",
+    "saltIds": [
+      "SALT-0078"
+    ],
+    "source": "Company product page, https://www.vetoquinol.in/products/triquin-s",
+    "sourceType": "CATALOGUE"
+  },
+  {
+    "productId": "PRD-00011",
+    "brand": "ENDACT L.A",
+    "manufacturer": "Vetoquinol India Animal Health",
+    "form": "injection",
+    "strength": "31.5 mg",
+    "saltIds": [
+      "SALT-0059"
+    ],
+    "source": "Company product page, https://www.vetoquinol.in/products/endact-la",
+    "sourceType": "CATALOGUE"
+  },
+  {
+    "productId": "PRD-00012",
+    "brand": "RIDEMA",
+    "manufacturer": "Vetoquinol India Animal Health",
+    "form": "injection",
+    "strength": "50 mg",
+    "saltIds": [
+      "SALT-0154"
+    ],
+    "source": "Company product page, https://www.vetoquinol.in/products/ridema",
+    "sourceType": "CATALOGUE"
+  },
+  {
+    "productId": "PRD-00013",
+    "brand": "AMPROLIUM",
+    "manufacturer": "Vetoquinol India Animal Health",
+    "form": "powder",
+    "strength": "6 g",
+    "saltIds": [
+      "SALT-0080"
+    ],
+    "source": "Company product page, https://www.vetoquinol.in/products/amprolium",
+    "sourceType": "CATALOGUE"
+  },
+  {
+    "productId": "PRD-00014",
+    "brand": "MERIFLOX ORAL",
+    "manufacturer": "Vetoquinol India Animal Health",
+    "form": "liquid",
+    "strength": "100 mg",
+    "saltIds": [
+      "SALT-0018"
+    ],
+    "source": "Company product page, https://www.vetoquinol.in/products/meriflox-oral",
+    "sourceType": "CATALOGUE"
+  },
+  {
+    "productId": "PRD-00015",
+    "brand": "MERIQUIN ORAL",
+    "manufacturer": "Vetoquinol India Animal Health",
+    "form": "liquid",
+    "strength": "100 mg",
+    "saltIds": [
+      "SALT-0015"
+    ],
+    "source": "Company product page, https://www.vetoquinol.in/products/meriquin-oral",
+    "sourceType": "CATALOGUE"
+  },
+  {
+    "productId": "PRD-00016",
+    "brand": "MERIQUIN INJ",
+    "manufacturer": "Vetoquinol India Animal Health",
+    "form": "injection",
+    "strength": "100 mg",
+    "saltIds": [
+      "SALT-0015"
+    ],
+    "source": "Company product page, https://www.vetoquinol.in/products/meriquin-inj",
+    "sourceType": "CATALOGUE"
+  },
+  {
+    "productId": "PRD-00017",
+    "brand": "TOLFINE BOLUS",
+    "manufacturer": "Vetoquinol India Animal Health",
+    "form": "bolus",
+    "strength": "500 mg",
+    "saltIds": [
+      "SALT-0104"
+    ],
+    "source": "Company product page, https://www.vetoquinol.in/products/tolfine-bolus",
+    "sourceType": "CATALOGUE"
+  },
+  {
+    "productId": "PRD-00018",
+    "brand": "Lutalyse",
+    "manufacturer": "Zoetis India",
+    "form": "injection",
+    "strength": "5 mg",
+    "saltIds": [
+      "SALT-0121"
+    ],
+    "source": "Company product page, https://www.zoetis.in/products/dairy/hormone-products/lutalyse.aspx",
+    "sourceType": "CATALOGUE"
+  },
+  {
+    "productId": "PRD-00019",
+    "brand": "Avatec 15%",
+    "manufacturer": "Zoetis India",
+    "form": "other",
+    "strength": "15%",
+    "saltIds": [
+      "SALT-0086"
+    ],
+    "source": "Company product page, https://www.zoetis.in/products/poultry-products/anticoccidials/avatec-15.aspx",
+    "sourceType": "CATALOGUE"
+  },
+  {
+    "productId": "PRD-00020",
+    "brand": "Xnel",
+    "manufacturer": "Zoetis India",
+    "form": "injection",
+    "strength": "4 gm",
+    "saltIds": [
+      "SALT-0008"
+    ],
+    "source": "Company product page, https://www.zoetis.in/products/poultry-products/anti-infectives/xnel.aspx",
+    "sourceType": "CATALOGUE"
+  },
+  {
+    "productId": "PRD-00021",
+    "brand": "Dectomax",
+    "manufacturer": "Zoetis India",
+    "form": "other",
+    "strength": "10 mg",
+    "saltIds": [
+      "SALT-0060"
+    ],
+    "source": "Company product page, https://www.zoetis.in/products/dairy/parasiticides/dectomax.aspx",
+    "sourceType": "CATALOGUE"
+  },
+  {
+    "productId": "PRD-00022",
+    "brand": "Excede",
+    "manufacturer": "Zoetis India",
+    "form": "injection",
+    "strength": "200 mg",
+    "saltIds": [
+      "SALT-0008"
+    ],
+    "source": "Company product page, https://www.zoetis.in/products/dairy/anti-infective-products/excede.aspx",
+    "sourceType": "CATALOGUE"
+  },
+  {
+    "productId": "PRD-00023",
+    "brand": "SPECTRAMAST LC",
+    "manufacturer": "Zoetis India",
+    "form": "liquid",
+    "strength": "12.5 mg",
+    "saltIds": [
+      "SALT-0008"
+    ],
+    "source": "Company product page, https://www.zoetis.in/products/dairy/anti-infective-products/spectramast-lc.aspx",
+    "sourceType": "CATALOGUE"
+  },
+  {
+    "productId": "PRD-00024",
+    "brand": "Duxprim",
+    "manufacturer": "Neospark Drugs and Chemicals",
+    "form": "powder",
+    "strength": "2.0% + 10.0%",
+    "saltIds": [
+      "SALT-0040",
+      "SALT-0039"
+    ],
+    "source": "Company product page, https://neospark.com/products/duxprim/prd0001",
+    "sourceType": "CATALOGUE"
+  },
+  {
+    "productId": "PRD-00025",
+    "brand": "Megadox-N",
+    "manufacturer": "Neospark Drugs and Chemicals",
+    "form": "powder",
+    "strength": "100 mg",
+    "saltIds": [
+      "SALT-0024",
+      "SALT-0028"
+    ],
+    "source": "Company product page, https://neospark.com/products/megadox-n/PRD-2",
+    "sourceType": "CATALOGUE"
+  },
+  {
+    "productId": "PRD-00026",
+    "brand": "Ceflax",
+    "manufacturer": "Neospark Drugs and Chemicals",
+    "form": "powder",
+    "strength": "7.5%",
+    "saltIds": [
+      "SALT-0011"
+    ],
+    "source": "Company product page, https://neospark.com/products/ceflax/PRD-11",
+    "sourceType": "CATALOGUE"
+  },
+  {
+    "productId": "PRD-00027",
+    "brand": "Nematex-L",
+    "manufacturer": "Neospark Drugs and Chemicals",
+    "form": "bolus",
+    "strength": "30%",
+    "saltIds": [
+      "SALT-0063"
+    ],
+    "source": "Company product page, https://neospark.com/products/nematex-l/PRD-40",
+    "sourceType": "CATALOGUE"
+  },
+  {
+    "productId": "PRD-00028",
+    "brand": "QuinRocin Oral Solution 10%",
+    "manufacturer": "Neospark Drugs and Chemicals",
+    "form": "liquid",
+    "strength": "100 mg",
+    "saltIds": [
+      "SALT-0015"
+    ],
+    "source": "Company product page, https://neospark.com/products/quinrocinoralsolution10/PRD-60",
+    "sourceType": "CATALOGUE"
+  },
+  {
+    "productId": "PRD-00029",
+    "brand": "Piperazine Hydrate Liquid 61%",
+    "manufacturer": "Neospark Drugs and Chemicals",
+    "form": "liquid",
+    "strength": "61%",
+    "saltIds": [
+      "SALT-0069"
+    ],
+    "source": "Company product page, https://neospark.com/products/piperazinehydrateliquid61/PRD-61",
+    "sourceType": "CATALOGUE"
+  },
+  {
+    "productId": "PRD-00030",
+    "brand": "FenzoNex",
+    "manufacturer": "Neospark Drugs and Chemicals",
+    "form": "powder",
+    "strength": "250 mg",
+    "saltIds": [
+      "SALT-0056"
+    ],
+    "source": "Company product page, https://neospark.com/products/fenzonexpowder-25/PRD-174",
+    "sourceType": "CATALOGUE"
+  },
+  {
+    "productId": "PRD-00031",
+    "brand": "Avertin",
+    "manufacturer": "Neospark Drugs and Chemicals",
+    "form": "powder",
+    "strength": "1.0 %",
+    "saltIds": [
+      "SALT-0059"
+    ],
+    "source": "Company product page, https://neospark.com/products/avertin/PRD-175",
+    "sourceType": "CATALOGUE"
+  },
+  {
+    "productId": "PRD-00032",
+    "brand": "UltrOx Topical Liquid",
+    "manufacturer": "Neospark Drugs and Chemicals",
+    "form": "liquid",
+    "strength": "50 mg",
+    "saltIds": [
+      "SALT-0021"
+    ],
+    "source": "Company product page, https://neospark.com/products/ultrox-topical-liquid/PRD-177",
+    "sourceType": "CATALOGUE"
+  },
+  {
+    "productId": "PRD-00033",
+    "brand": "BloatFree Suspension",
+    "manufacturer": "Neospark Drugs and Chemicals",
+    "form": "liquid",
+    "strength": "1%",
+    "saltIds": [
+      "SALT-0165"
+    ],
+    "source": "Company product page, https://neospark.com/products/bloatfree-suspension/PRD-178",
+    "sourceType": "CATALOGUE"
+  },
+  {
+    "productId": "PRD-00034",
+    "brand": "DistoZole-L",
+    "manufacturer": "Neospark Drugs and Chemicals",
+    "form": "liquid",
+    "strength": "3.0% + 1.5%",
+    "saltIds": [
+      "SALT-0066",
+      "SALT-0063"
+    ],
+    "source": "Company product page, https://neospark.com/products/distozole-l/PRD-181",
+    "sourceType": "CATALOGUE"
+  },
+  {
+    "productId": "PRD-00035",
+    "brand": "HelmaRid-RL",
+    "manufacturer": "Neospark Drugs and Chemicals",
+    "form": "liquid",
+    "strength": "1.5%",
+    "saltIds": [
+      "SALT-0065",
+      "SALT-0063"
+    ],
+    "source": "Company product page, https://neospark.com/products/helmarid-rl/PRD-183",
+    "sourceType": "CATALOGUE"
+  },
+  {
+    "productId": "PRD-00036",
+    "brand": "VermaRid Forte",
+    "manufacturer": "Neospark Drugs and Chemicals",
+    "form": "liquid",
+    "strength": "3%",
+    "saltIds": [
+      "SALT-0065",
+      "SALT-0063"
+    ],
+    "source": "Company product page, https://neospark.com/products/vermarid-forte/PRD-184",
+    "sourceType": "CATALOGUE"
+  },
+  {
+    "productId": "PRD-00037",
+    "brand": "Enexol",
+    "manufacturer": "Neospark Drugs and Chemicals",
+    "form": "liquid",
+    "strength": "750 mg",
+    "saltIds": [
+      "SALT-0064"
+    ],
+    "source": "Company product page, https://neospark.com/products/enexol/PRD-185",
+    "sourceType": "CATALOGUE"
+  },
+  {
+    "productId": "PRD-00038",
+    "brand": "Avertin Oral Solution 0.08%",
+    "manufacturer": "Neospark Drugs and Chemicals",
+    "form": "liquid",
+    "strength": "0.08%",
+    "saltIds": [
+      "SALT-0059"
+    ],
+    "source": "Company product page, https://neospark.com/products/avertin/PRD-186",
+    "sourceType": "CATALOGUE"
+  },
+  {
+    "productId": "PRD-00039",
+    "brand": "EntraDin Bolus",
+    "manufacturer": "Neospark Drugs and Chemicals",
+    "form": "bolus",
+    "strength": "5.0 gm",
+    "saltIds": [
+      "SALT-0038"
+    ],
+    "source": "Company product page, https://neospark.com/products/entradin-bolus/PRD-188",
+    "sourceType": "CATALOGUE"
+  },
+  {
+    "productId": "PRD-00040",
+    "brand": "DistoNex Fluke Bolus",
+    "manufacturer": "Neospark Drugs and Chemicals",
+    "form": "bolus",
+    "strength": "3.4%",
+    "saltIds": [
+      "SALT-0066"
+    ],
+    "source": "Company product page, https://neospark.com/products/distonex-flukebolus/PRD-193",
+    "sourceType": "CATALOGUE"
+  },
+  {
+    "productId": "PRD-00041",
+    "brand": "FenzoNex Bolus",
+    "manufacturer": "Neospark Drugs and Chemicals",
+    "form": "bolus",
+    "strength": "250 mg",
+    "saltIds": [
+      "SALT-0056"
+    ],
+    "source": "Company product page, https://neospark.com/products/fenzonex-bolus1-5/PRD-196",
+    "sourceType": "CATALOGUE"
+  },
+  {
+    "productId": "PRD-00042",
+    "brand": "UltrOX-DS Injection",
+    "manufacturer": "Neospark Drugs and Chemicals",
+    "form": "injection",
+    "strength": "100 mg",
+    "saltIds": [
+      "SALT-0021"
+    ],
+    "source": "Company product page, https://neospark.com/products/ultorxdsinjection/PRD-209",
+    "sourceType": "CATALOGUE"
+  },
+  {
+    "productId": "PRD-00043",
+    "brand": "SparkSol-A",
+    "manufacturer": "Neospark Drugs and Chemicals",
+    "form": "liquid",
+    "strength": "100000 IU",
+    "saltIds": [
+      "SALT-0129"
+    ],
+    "source": "Company product page, https://neospark.com/products/sparksola/PRD-210",
+    "sourceType": "CATALOGUE"
+  },
+  {
+    "productId": "PRD-00044",
+    "brand": "DistoZole-L Forte",
+    "manufacturer": "Neospark Drugs and Chemicals",
+    "form": "liquid",
+    "strength": "6.0% + 3%",
+    "saltIds": [
+      "SALT-0066",
+      "SALT-0063"
+    ],
+    "source": "Company product page, https://neospark.com/products/distozole-l-forte/PRD-221",
+    "sourceType": "CATALOGUE"
+  },
+  {
+    "productId": "PRD-00045",
+    "brand": "Avilin VET",
+    "manufacturer": "MSD Animal Health India",
+    "form": "injection",
+    "strength": "22.75 mg",
+    "saltIds": [
+      "SALT-0117"
+    ],
+    "source": "Company product page, https://www.msd-animal-health.co.in/products/avilin-vet/",
+    "sourceType": "CATALOGUE"
+  },
+  {
+    "productId": "PRD-00046",
+    "brand": "Butalex",
+    "manufacturer": "MSD Animal Health India",
+    "form": "injection",
+    "strength": "1 ml",
+    "saltIds": [
+      "SALT-0076"
+    ],
+    "source": "Company product page, https://www.msd-animal-health.co.in/products/butalex/",
+    "sourceType": "CATALOGUE"
+  },
+  {
+    "productId": "PRD-00047",
+    "brand": "Cobactan 2.5%",
+    "manufacturer": "MSD Animal Health India",
+    "form": "injection",
+    "strength": "29.64 mg + 25 mg",
+    "saltIds": [
+      "SALT-0010"
+    ],
+    "source": "Company product page, https://www.msd-animal-health.co.in/products/cobactan-2-5/",
+    "sourceType": "CATALOGUE"
+  },
+  {
+    "productId": "PRD-00048",
+    "brand": "Cobactan LC",
+    "manufacturer": "MSD Animal Health India",
+    "form": "other",
+    "strength": "75 mg",
+    "saltIds": [
+      "SALT-0010"
+    ],
+    "source": "Company product page, https://www.msd-animal-health.co.in/products/cobactan-lc/",
+    "sourceType": "CATALOGUE"
+  },
+  {
+    "productId": "PRD-00049",
+    "brand": "Cobactan LC",
+    "manufacturer": "MSD Animal Health India",
+    "form": "other",
+    "strength": "8 g",
+    "saltIds": [
+      "SALT-0010"
+    ],
+    "source": "Company product page, https://www.msd-animal-health.co.in/products/cobactan-lc/",
+    "sourceType": "CATALOGUE"
+  },
+  {
+    "productId": "PRD-00050",
+    "brand": "Taktic 12.5% EC",
+    "manufacturer": "MSD Animal Health India",
+    "form": "spray",
+    "strength": "125 mg",
+    "saltIds": [
+      "SALT-0092"
+    ],
+    "source": "Company product page, https://www.msd-animal-health.co.in/products/taktic-12-5-ec/",
+    "sourceType": "CATALOGUE"
+  },
+  {
+    "productId": "PRD-00051",
+    "brand": "Tolzan -F vet",
+    "manufacturer": "MSD Animal Health India",
+    "form": "liquid",
+    "strength": "3.4%",
+    "saltIds": [
+      "SALT-0066"
+    ],
+    "source": "Company product page, https://www.msd-animal-health.co.in/products/tolzan-f-vet/",
+    "sourceType": "CATALOGUE"
+  },
+  {
+    "productId": "PRD-00052",
+    "brand": "Tolzan Plus- L VET",
+    "manufacturer": "MSD Animal Health India",
+    "form": "other",
+    "strength": "3.4% + 2.5%",
+    "saltIds": [
+      "SALT-0066",
+      "SALT-0063"
+    ],
+    "source": "Company product page, https://www.msd-animal-health.co.in/products/tolzan-plus-l-vet/",
+    "sourceType": "CATALOGUE"
+  },
+  {
+    "productId": "PRD-00053",
+    "brand": "Butox Vet",
+    "manufacturer": "MSD Animal Health India",
+    "form": "spray",
+    "strength": "12.5 mg",
+    "saltIds": [
+      "SALT-0090"
+    ],
+    "source": "Company product page, https://www.msd-animal-health.co.in/products/butox-vet/",
+    "sourceType": "CATALOGUE"
+  },
+  {
+    "productId": "PRD-00054",
+    "brand": "Chorulon",
+    "manufacturer": "MSD Animal Health India",
+    "form": "injection",
+    "strength": "1500 IU",
+    "saltIds": [
+      "SALT-0126"
+    ],
+    "source": "Company product page, https://www.msd-animal-health.co.in/products/chorulon/",
+    "sourceType": "CATALOGUE"
+  },
+  {
+    "productId": "PRD-00055",
+    "brand": "Chorulon",
+    "manufacturer": "MSD Animal Health India",
+    "form": "injection",
+    "strength": "1500 I.U.",
+    "saltIds": [
+      "SALT-0126"
+    ],
+    "source": "Company product page, https://www.msd-animal-health.co.in/products/chorulon/",
+    "sourceType": "CATALOGUE"
+  },
+  {
+    "productId": "PRD-00056",
+    "brand": "Estrumate",
+    "manufacturer": "MSD Animal Health India",
+    "form": "other",
+    "strength": "263 mcg + 250 mcg",
+    "saltIds": [
+      "SALT-0120"
+    ],
+    "source": "Company product page, https://www.msd-animal-health.co.in/products/estrumate/",
+    "sourceType": "CATALOGUE"
+  },
+  {
+    "productId": "PRD-00057",
+    "brand": "Finadyne",
+    "manufacturer": "MSD Animal Health India",
+    "form": "injection",
+    "strength": "83 mg + 50 mg",
+    "saltIds": [
+      "SALT-0101"
+    ],
+    "source": "Company product page, https://www.msd-animal-health.co.in/products/finadynetm/",
+    "sourceType": "CATALOGUE"
+  },
+  {
+    "productId": "PRD-00058",
+    "brand": "Finadyne",
+    "manufacturer": "MSD Animal Health India",
+    "form": "injection",
+    "strength": "83 mg + 50mg",
+    "saltIds": [
+      "SALT-0101"
+    ],
+    "source": "Company product page, https://www.msd-animal-health.co.in/products/finadynetm/",
+    "sourceType": "CATALOGUE"
+  },
+  {
+    "productId": "PRD-00059",
+    "brand": "Folligon",
+    "manufacturer": "MSD Animal Health India",
+    "form": "injection",
+    "strength": "1000 IU",
+    "saltIds": [
+      "SALT-0127"
+    ],
+    "source": "Company product page, https://www.msd-animal-health.co.in/products/folligon/",
+    "sourceType": "CATALOGUE"
+  },
+  {
+    "productId": "PRD-00060",
+    "brand": "Folligon",
+    "manufacturer": "MSD Animal Health India",
+    "form": "injection",
+    "strength": "1000 I.U.",
+    "saltIds": [
+      "SALT-0127"
+    ],
+    "source": "Company product page, https://www.msd-animal-health.co.in/products/folligon/",
+    "sourceType": "CATALOGUE"
+  },
+  {
+    "productId": "PRD-00061",
+    "brand": "Panacur Vet Suspension",
+    "manufacturer": "MSD Animal Health India",
+    "form": "liquid",
+    "strength": "25 mg",
+    "saltIds": [
+      "SALT-0056"
+    ],
+    "source": "Company product page, https://www.msd-animal-health.co.in/products/panacur-vet-suspension/",
+    "sourceType": "CATALOGUE"
+  },
+  {
+    "productId": "PRD-00062",
+    "brand": "Panacur Vet Powder",
+    "manufacturer": "MSD Animal Health India",
+    "form": "powder",
+    "strength": "250 mg",
+    "saltIds": [
+      "SALT-0056"
+    ],
+    "source": "Company product page, https://www.msd-animal-health.co.in/products/panacur-vet-powder/",
+    "sourceType": "CATALOGUE"
+  },
+  {
+    "productId": "PRD-00063",
+    "brand": "Prednisolone Acetate Injection Suspension U.S.P",
+    "manufacturer": "MSD Animal Health India",
+    "form": "injection",
+    "strength": "10 mg",
+    "saltIds": [
+      "SALT-0112"
+    ],
+    "source": "Company product page, https://www.msd-animal-health.co.in/products/prednisolone-acetate-injection-suspension-u-s-p/",
+    "sourceType": "CATALOGUE"
+  },
+  {
+    "productId": "PRD-00064",
+    "brand": "ALBENTAS 150",
+    "manufacturer": "Intas Animal Health",
+    "form": "bolus",
+    "strength": "150 mg",
+    "saltIds": [
+      "SALT-0055"
+    ],
+    "source": "Company product page, https://www.intasanimalhealth.com/product/albendazole-150-mg/",
+    "sourceType": "CATALOGUE"
+  },
+  {
+    "productId": "PRD-00065",
+    "brand": "ALBENTAS 300",
+    "manufacturer": "Intas Animal Health",
+    "form": "bolus",
+    "strength": "300 mg",
+    "saltIds": [
+      "SALT-0055"
+    ],
+    "source": "Company product page, https://www.intasanimalhealth.com/product/albendazole-300-mg/",
+    "sourceType": "CATALOGUE"
+  },
+  {
+    "productId": "PRD-00066",
+    "brand": "ALBENTAS 600",
+    "manufacturer": "Intas Animal Health",
+    "form": "bolus",
+    "strength": "600 mg",
+    "saltIds": [
+      "SALT-0055"
+    ],
+    "source": "Company product page, https://www.intasanimalhealth.com/product/albendazole-600-mg/",
+    "sourceType": "CATALOGUE"
+  },
+  {
+    "productId": "PRD-00067",
+    "brand": "ALBENTAS 2500",
+    "manufacturer": "Intas Animal Health",
+    "form": "bolus",
+    "strength": "600 mg",
+    "saltIds": [
+      "SALT-0055"
+    ],
+    "source": "Company product page, https://www.intasanimalhealth.com/product/albendazole-2500-mg-bolus-6-gm/",
+    "sourceType": "CATALOGUE"
+  },
+  {
+    "productId": "PRD-00068",
+    "brand": "ALBENTIN",
+    "manufacturer": "Intas Animal Health",
+    "form": "bolus",
+    "strength": "3000 mg + 100 mg",
+    "saltIds": [
+      "SALT-0055",
+      "SALT-0059"
+    ],
+    "source": "Company product page, https://www.intasanimalhealth.com/product/albendazole-3000-mg-ivermectin-100-mg/",
+    "sourceType": "CATALOGUE"
+  },
+  {
+    "productId": "PRD-00069",
+    "brand": "FENTAS",
+    "manufacturer": "Intas Animal Health",
+    "form": "bolus",
+    "strength": "3000 mg",
+    "saltIds": [
+      "SALT-0056"
+    ],
+    "source": "Company product page, https://www.intasanimalhealth.com/product/fenbendazole-3000-mg/",
+    "sourceType": "CATALOGUE"
+  },
+  {
+    "productId": "PRD-00070",
+    "brand": "INTAOXY 500",
+    "manufacturer": "Intas Animal Health",
+    "form": "bolus",
+    "strength": "500 mg",
+    "saltIds": [
+      "SALT-0021"
+    ],
+    "source": "Company product page, https://www.intasanimalhealth.com/product/oxytetracycline-500-mg/",
+    "sourceType": "CATALOGUE"
+  },
+  {
+    "productId": "PRD-00071",
+    "brand": "INTASULPHA 5",
+    "manufacturer": "Intas Animal Health",
+    "form": "bolus",
+    "strength": "5 gm",
+    "saltIds": [
+      "SALT-0038"
+    ],
+    "source": "Company product page, https://www.intasanimalhealth.com/product/sulphadimidine-5-g/",
+    "sourceType": "CATALOGUE"
+  },
+  {
+    "productId": "PRD-00072",
+    "brand": "LEVACURE 150",
+    "manufacturer": "Intas Animal Health",
+    "form": "bolus",
+    "strength": "150 mg",
+    "saltIds": [
+      "SALT-0063"
+    ],
+    "source": "Company product page, https://www.intasanimalhealth.com/product/levamisole-150-mg/",
+    "sourceType": "CATALOGUE"
+  },
+  {
+    "productId": "PRD-00073",
+    "brand": "LEVACURE 300",
+    "manufacturer": "Intas Animal Health",
+    "form": "bolus",
+    "strength": "300 mg",
+    "saltIds": [
+      "SALT-0063"
+    ],
+    "source": "Company product page, https://www.intasanimalhealth.com/product/levamisole-300-mg/",
+    "sourceType": "CATALOGUE"
+  },
+  {
+    "productId": "PRD-00074",
+    "brand": "LEVACURE 1000",
+    "manufacturer": "Intas Animal Health",
+    "form": "bolus",
+    "strength": "1000 mg",
+    "saltIds": [
+      "SALT-0063"
+    ],
+    "source": "Company product page, https://www.intasanimalhealth.com/product/levamisole-1000-mg/",
+    "sourceType": "CATALOGUE"
+  },
+  {
+    "productId": "PRD-00075",
+    "brand": "NEOZIDE PLUS",
+    "manufacturer": "Intas Animal Health",
+    "form": "bolus",
+    "strength": "1400 mg + 1000 mg",
+    "saltIds": [
+      "SALT-0066",
+      "SALT-0063"
+    ],
+    "source": "Company product page, https://www.intasanimalhealth.com/product/oxyclozanide-1400-mg-levamisole-hcl-1000-mg/",
+    "sourceType": "CATALOGUE"
+  },
+  {
+    "productId": "PRD-00076",
+    "brand": "ZENVET",
+    "manufacturer": "Intas Animal Health",
+    "form": "bolus",
+    "strength": "1000 mg",
+    "saltIds": [
+      "SALT-0064"
+    ],
+    "source": "Company product page, https://www.intasanimalhealth.com/product/closantel-1000-mg/",
+    "sourceType": "CATALOGUE"
+  },
+  {
+    "productId": "PRD-00077",
+    "brand": "ANISTAMIN",
+    "manufacturer": "Intas Animal Health",
+    "form": "injection",
+    "strength": "10 mg",
+    "saltIds": [
+      "SALT-0116"
+    ],
+    "source": "Company product page, https://www.intasanimalhealth.com/product/chlorpheniramine-maleate-1/",
+    "sourceType": "CATALOGUE"
+  },
+  {
+    "productId": "PRD-00078",
+    "brand": "OXYTAS 5%",
+    "manufacturer": "Intas Animal Health",
+    "form": "injection",
+    "strength": "50 mg",
+    "saltIds": [
+      "SALT-0021"
+    ],
+    "source": "Company product page, https://www.intasanimalhealth.com/product/oxytetracycline-5/",
+    "sourceType": "CATALOGUE"
+  },
+  {
+    "productId": "PRD-00079",
+    "brand": "OXYTAS 10%",
+    "manufacturer": "Intas Animal Health",
+    "form": "injection",
+    "strength": "100 mg",
+    "saltIds": [
+      "SALT-0021"
+    ],
+    "source": "Company product page, https://www.intasanimalhealth.com/product/oxytetracycline-10/",
+    "sourceType": "CATALOGUE"
+  },
+  {
+    "productId": "PRD-00080",
+    "brand": "OXYTAS 20% LA",
+    "manufacturer": "Intas Animal Health",
+    "form": "injection",
+    "strength": "200 mg",
+    "saltIds": [
+      "SALT-0021"
+    ],
+    "source": "Company product page, https://www.intasanimalhealth.com/product/oxytetracycline-20-la/",
+    "sourceType": "CATALOGUE"
+  },
+  {
+    "productId": "PRD-00081",
+    "brand": "OXYTAS 30% LA",
+    "manufacturer": "Intas Animal Health",
+    "form": "injection",
+    "strength": "300 mg",
+    "saltIds": [
+      "SALT-0021"
+    ],
+    "source": "Company product page, https://www.intasanimalhealth.com/product/oxytetracycline-30-la/",
+    "sourceType": "CATALOGUE"
+  },
+  {
+    "productId": "PRD-00082",
+    "brand": "ENROTAS 10",
+    "manufacturer": "Intas Animal Health",
+    "form": "injection",
+    "strength": "100 mg",
+    "saltIds": [
+      "SALT-0015"
+    ],
+    "source": "Company product page, https://www.intasanimalhealth.com/product/enrofloxacin-10/",
+    "sourceType": "CATALOGUE"
+  },
+  {
+    "productId": "PRD-00083",
+    "brand": "MARBOMET",
+    "manufacturer": "Intas Animal Health",
+    "form": "injection",
+    "strength": "100 mg",
+    "saltIds": [
+      "SALT-0019"
+    ],
+    "source": "Company product page, https://www.intasanimalhealth.com/product/marbofloxacin-10/",
+    "sourceType": "CATALOGUE"
+  },
+  {
+    "productId": "PRD-00084",
+    "brand": "TYLONEX",
+    "manufacturer": "Intas Animal Health",
+    "form": "injection",
+    "strength": "200 mg",
+    "saltIds": [
+      "SALT-0031"
+    ],
+    "source": "Company product page, https://www.intasanimalhealth.com/product/tylosin-tartrate-20/",
+    "sourceType": "CATALOGUE"
+  },
+  {
+    "productId": "PRD-00085",
+    "brand": "SULFTRIM 240",
+    "manufacturer": "Intas Animal Health",
+    "form": "injection",
+    "strength": "100 mg",
+    "saltIds": [
+      "SALT-0015"
+    ],
+    "source": "Company product page, https://www.intasanimalhealth.com/product/sulfadiazine-20-trimethoprim-4-injection/",
+    "sourceType": "CATALOGUE"
+  },
+  {
+    "productId": "PRD-00086",
+    "brand": "FERROVITA",
+    "manufacturer": "Intas Animal Health",
+    "form": "injection",
+    "strength": "200 mg + 100 mcg",
+    "saltIds": [
+      "SALT-0141",
+      "SALT-0133"
+    ],
+    "source": "Company product page, https://www.intasanimalhealth.com/product/iron-dextran-20-vitamin-b12/",
+    "sourceType": "CATALOGUE"
+  },
+  {
+    "productId": "PRD-00087",
+    "brand": "INTA ADE",
+    "manufacturer": "Intas Animal Health",
+    "form": "injection",
+    "strength": "176.47 mg + 100,000 I.U.",
+    "saltIds": [
+      "SALT-0129",
+      "SALT-0131",
+      "SALT-0130"
+    ],
+    "source": "Company product page, https://www.intasanimalhealth.com/product/vitamin-ad3e/",
+    "sourceType": "CATALOGUE"
+  },
+  {
+    "productId": "PRD-00088",
+    "brand": "SYNKOMET",
+    "manufacturer": "Intas Animal Health",
+    "form": "injection",
+    "strength": "100 mg + 50 mcg",
+    "saltIds": [
+      "SALT-0139",
+      "SALT-0133"
+    ],
+    "source": "Company product page, https://www.intasanimalhealth.com/product/butaphosphon-100-mg-cynocobalamin-50-mcg/",
+    "sourceType": "CATALOGUE"
+  },
+  {
+    "productId": "PRD-00089",
+    "brand": "NEOMEC 1%",
+    "manufacturer": "Intas Animal Health",
+    "form": "injection",
+    "strength": "10 mg",
+    "saltIds": [
+      "SALT-0059"
+    ],
+    "source": "Company product page, https://www.intasanimalhealth.com/product/ivermectin-1/",
+    "sourceType": "CATALOGUE"
+  },
+  {
+    "productId": "PRD-00090",
+    "brand": "NEOMEC 2%",
+    "manufacturer": "Intas Animal Health",
+    "form": "injection",
+    "strength": "20 mg",
+    "saltIds": [
+      "SALT-0059"
+    ],
+    "source": "Company product page, https://www.intasanimalhealth.com/product/ivermectin-2/",
+    "sourceType": "CATALOGUE"
+  },
+  {
+    "productId": "PRD-00091",
+    "brand": "LEVACURE 10%",
+    "manufacturer": "Intas Animal Health",
+    "form": "injection",
+    "strength": "100 mg",
+    "saltIds": [
+      "SALT-0063"
+    ],
+    "source": "Company product page, https://www.intasanimalhealth.com/product/levamisole-10/",
+    "sourceType": "CATALOGUE"
+  },
+  {
+    "productId": "PRD-00092",
+    "brand": "FLUKONIL 340",
+    "manufacturer": "Intas Animal Health",
+    "form": "injection",
+    "strength": "340 mg",
+    "saltIds": [
+      "SALT-0070"
+    ],
+    "source": "Company product page, https://www.intasanimalhealth.com/product/nitroxynil-34/",
+    "sourceType": "CATALOGUE"
+  },
+  {
+    "productId": "PRD-00093",
+    "brand": "MELONEX",
+    "manufacturer": "Intas Animal Health",
+    "form": "injection",
+    "strength": "5 mg",
+    "saltIds": [
+      "SALT-0099"
+    ],
+    "source": "Company product page, https://www.intasanimalhealth.com/product/meloxicam-5-mg-ml/",
+    "sourceType": "CATALOGUE"
+  },
+  {
+    "productId": "PRD-00094",
+    "brand": "MELONEX 20",
+    "manufacturer": "Intas Animal Health",
+    "form": "injection",
+    "strength": "20 mg",
+    "saltIds": [
+      "SALT-0099"
+    ],
+    "source": "Company product page, https://www.intasanimalhealth.com/product/meloxicam-20-mg-ml/",
+    "sourceType": "CATALOGUE"
+  },
+  {
+    "productId": "PRD-00095",
+    "brand": "CARPRONEX",
+    "manufacturer": "Intas Animal Health",
+    "form": "injection",
+    "strength": "50 mg",
+    "saltIds": [
+      "SALT-0108"
+    ],
+    "source": "Company product page, https://www.intasanimalhealth.com/product/carprofen-5/",
+    "sourceType": "CATALOGUE"
+  },
+  {
+    "productId": "PRD-00096",
+    "brand": "UNIZIF",
+    "manufacturer": "Intas Animal Health",
+    "form": "injection",
+    "strength": "50 mg",
+    "saltIds": [
+      "SALT-0101"
+    ],
+    "source": "Company product page, https://www.intasanimalhealth.com/product/flunixin-5/",
+    "sourceType": "CATALOGUE"
+  },
+  {
+    "productId": "PRD-00097",
+    "brand": "MAXXTOL",
+    "manufacturer": "Intas Animal Health",
+    "form": "injection",
+    "strength": "40 mg",
+    "saltIds": [
+      "SALT-0104"
+    ],
+    "source": "Company product page, https://www.intasanimalhealth.com/product/tolfenamic-acid-4/",
+    "sourceType": "CATALOGUE"
+  },
+  {
+    "productId": "PRD-00098",
+    "brand": "FENTAS 10%",
+    "manufacturer": "Intas Animal Health",
+    "form": "liquid",
+    "strength": "10%",
+    "saltIds": [
+      "SALT-0056"
+    ],
+    "source": "Company product page, https://www.intasanimalhealth.com/product/fenbendazole-10/",
+    "sourceType": "CATALOGUE"
+  },
+  {
+    "productId": "PRD-00099",
+    "brand": "NEOZIDE PLUS",
+    "manufacturer": "Intas Animal Health",
+    "form": "liquid",
+    "strength": "3% + 6%",
+    "saltIds": [
+      "SALT-0063",
+      "SALT-0066"
+    ],
+    "source": "Company product page, https://www.intasanimalhealth.com/product/levamisole-hcl-3-oxyclozanide-6/",
+    "sourceType": "CATALOGUE"
+  },
+  {
+    "productId": "PRD-00100",
+    "brand": "OL GARD",
+    "manufacturer": "Intas Animal Health",
+    "form": "liquid",
+    "strength": "50 mg + 1 mg",
+    "saltIds": [
+      "SALT-0067",
+      "SALT-0059"
+    ],
+    "source": "Company product page, https://www.intasanimalhealth.com/product/triclabendazole-50-mg-ivermectin-1-mg/",
+    "sourceType": "CATALOGUE"
+  },
+  {
+    "productId": "PRD-00101",
+    "brand": "ZENVET",
+    "manufacturer": "Intas Animal Health",
+    "form": "liquid",
+    "strength": "15%",
+    "saltIds": [
+      "SALT-0064"
+    ],
+    "source": "Company product page, https://www.intasanimalhealth.com/product/closatel-15/",
+    "sourceType": "CATALOGUE"
+  },
+  {
+    "productId": "PRD-00102",
+    "brand": "CYPERTAS 6",
+    "manufacturer": "Intas Animal Health",
+    "form": "spray",
+    "strength": "6%",
+    "saltIds": [
+      "SALT-0089"
+    ],
+    "source": "Company product page, https://www.intasanimalhealth.com/product/cypermethrin-6-pour-on/",
+    "sourceType": "CATALOGUE"
+  },
+  {
+    "productId": "PRD-00103",
+    "brand": "CYPERTAS 10",
+    "manufacturer": "Intas Animal Health",
+    "form": "spray",
+    "strength": "10%",
+    "saltIds": [
+      "SALT-0089"
+    ],
+    "source": "Company product page, https://www.intasanimalhealth.com/product/cypermethrine-10-ec/",
+    "sourceType": "CATALOGUE"
+  },
+  {
+    "productId": "PRD-00104",
+    "brand": "CYPERTAS 25",
+    "manufacturer": "Intas Animal Health",
+    "form": "spray",
+    "strength": "25%",
+    "saltIds": [
+      "SALT-0089"
+    ],
+    "source": "Company product page, https://www.intasanimalhealth.com/product/cypermethrine-25-ec/",
+    "sourceType": "CATALOGUE"
+  },
+  {
+    "productId": "PRD-00105",
+    "brand": "FLUMITAS",
+    "manufacturer": "Intas Animal Health",
+    "form": "spray",
+    "strength": "10 mg",
+    "saltIds": [
+      "SALT-0091"
+    ],
+    "source": "Company product page, https://www.intasanimalhealth.com/product/flumethrin-10-mg/",
+    "sourceType": "CATALOGUE"
+  },
+  {
+    "productId": "PRD-00106",
+    "brand": "TINIX",
+    "manufacturer": "Intas Animal Health",
+    "form": "spray",
+    "strength": "12.5 mg",
+    "saltIds": [
+      "SALT-0090"
+    ],
+    "source": "Company product page, https://www.intasanimalhealth.com/product/deltamethrin-1-25/",
+    "sourceType": "CATALOGUE"
+  },
+  {
+    "productId": "PRD-00107",
+    "brand": "MAMMICEF",
+    "manufacturer": "Intas Animal Health",
+    "form": "other",
+    "strength": "250 mg",
+    "saltIds": [
+      "SALT-0009"
+    ],
+    "source": "Company product page, https://www.intasanimalhealth.com/product/cefoperazone-250-mg/",
+    "sourceType": "CATALOGUE"
+  },
+  {
+    "productId": "PRD-00108",
+    "brand": "MAMMITAS",
+    "manufacturer": "Intas Animal Health",
+    "form": "other",
+    "strength": "250 mg",
+    "saltIds": [
+      "SALT-0053"
+    ],
+    "source": "Company product page, https://www.intasanimalhealth.com/product/cefuroxime-250-mg/",
+    "sourceType": "CATALOGUE"
+  },
+  {
+    "productId": "PRD-00109",
+    "brand": "MAMMITEL- PNC",
+    "manufacturer": "Intas Animal Health",
+    "form": "other",
+    "strength": "100mg + 100 mg + 10 mg",
+    "saltIds": [
+      "SALT-0011",
+      "SALT-0028",
+      "SALT-0112"
+    ],
+    "source": "Company product page, https://www.intasanimalhealth.com/product/cephalexin-neomycin-prednisolone/",
+    "sourceType": "CATALOGUE"
+  },
+  {
+    "productId": "PRD-00110",
+    "brand": "PRAGMA",
+    "manufacturer": "Intas Animal Health",
+    "form": "injection",
+    "strength": "250 mcg",
+    "saltIds": [
+      "SALT-0120"
+    ],
+    "source": "Company product page, https://www.intasanimalhealth.com/product/cloprostenol-250-mcg/",
+    "sourceType": "CATALOGUE"
+  },
+  {
+    "productId": "PRD-00111",
+    "brand": "PRAGMA-D",
+    "manufacturer": "Intas Animal Health",
+    "form": "injection",
+    "strength": "75 mcg",
+    "saltIds": [
+      "SALT-0120"
+    ],
+    "source": "Company product page, https://www.intasanimalhealth.com/product/d-cloprostenol-750-mcg/",
+    "sourceType": "CATALOGUE"
+  },
+  {
+    "productId": "PRD-00112",
+    "brand": "NEXBOLIC",
+    "manufacturer": "Intas Animal Health",
+    "form": "injection",
+    "strength": "0.2 mg",
+    "saltIds": [
+      "SALT-0128"
+    ],
+    "source": "Company product page, https://www.intasanimalhealth.com/product/methyl-ergometrine-0-2-mg/",
+    "sourceType": "CATALOGUE"
+  },
+  {
+    "productId": "PRD-00113",
+    "brand": "CHRCOL",
+    "manufacturer": "Intas Animal Health",
+    "form": "bolus",
+    "strength": "300 mg",
+    "saltIds": [
+      "SALT-0160"
+    ],
+    "source": "Company product page, https://www.intasanimalhealth.com/product/activated-charcoal-300-mg/",
+    "sourceType": "CATALOGUE"
+  },
+  {
+    "productId": "PRD-00114",
+    "brand": "CHRCOL",
+    "manufacturer": "Intas Animal Health",
+    "form": "bolus",
+    "strength": "8 gm",
+    "saltIds": [
+      "SALT-0160"
+    ],
+    "source": "Company product page, https://www.intasanimalhealth.com/product/activated-charcoal-300-mg/",
+    "sourceType": "CATALOGUE"
+  },
+  {
+    "productId": "PRD-00115",
+    "brand": "NEO-DOXY",
+    "manufacturer": "Intas Animal Health",
+    "form": "powder",
+    "strength": "100 mg",
+    "saltIds": [
+      "SALT-0024",
+      "SALT-0028"
+    ],
+    "source": "Company product page, https://www.intasanimalhealth.com/product/neomycin-sulphate-100-mg-doxycycline-hcl-100-mg/",
+    "sourceType": "CATALOGUE"
+  },
+  {
+    "productId": "PRD-00116",
+    "brand": "GEN-DOXY",
+    "manufacturer": "Intas Animal Health",
+    "form": "powder",
+    "strength": "100 mg",
+    "saltIds": [
+      "SALT-0025",
+      "SALT-0024"
+    ],
+    "source": "Company product page, https://www.intasanimalhealth.com/product/gentamycin-100-mg-doxycycline-hcl-100-mg/",
+    "sourceType": "CATALOGUE"
+  },
+  {
+    "productId": "PRD-00117",
+    "brand": "TYLO-DOXY",
+    "manufacturer": "Intas Animal Health",
+    "form": "powder",
+    "strength": "100 mg",
+    "saltIds": [
+      "SALT-0031",
+      "SALT-0025"
+    ],
+    "source": "Company product page, https://www.intasanimalhealth.com/product/tylosin-tartrate-100-mg-doxycycline-hyclate-200-mg/",
+    "sourceType": "CATALOGUE"
+  },
+  {
+    "productId": "PRD-00118",
+    "brand": "TYLONEX 20",
+    "manufacturer": "Intas Animal Health",
+    "form": "powder",
+    "strength": "200 mg",
+    "saltIds": [
+      "SALT-0031"
+    ],
+    "source": "Company product page, https://www.intasanimalhealth.com/product/tylosin-tartrate-200-mg/",
+    "sourceType": "CATALOGUE"
+  },
+  {
+    "productId": "PRD-00119",
+    "brand": "SULFTRIM 480",
+    "manufacturer": "Intas Animal Health",
+    "form": "powder",
+    "strength": "400 mg + 80 mg",
+    "saltIds": [
+      "SALT-0041",
+      "SALT-0040"
+    ],
+    "source": "Company product page, https://www.intasanimalhealth.com/product/sulphadiazine-400-mg-trimethoprim-80-mg/",
+    "sourceType": "CATALOGUE"
+  },
+  {
+    "productId": "PRD-00120",
+    "brand": "AMPROTAS 20",
+    "manufacturer": "Intas Animal Health",
+    "form": "powder",
+    "strength": "20 %",
+    "saltIds": [
+      "SALT-0080"
+    ],
+    "source": "Company product page, https://www.intasanimalhealth.com/product/amprolium-20/",
+    "sourceType": "CATALOGUE"
+  },
+  {
+    "productId": "PRD-00121",
+    "brand": "PIPERATAS",
+    "manufacturer": "Intas Animal Health",
+    "form": "powder",
+    "strength": "1000 mg",
+    "saltIds": [
+      "SALT-0069"
+    ],
+    "source": "Company product page, https://www.intasanimalhealth.com/product/piperazine-citrate-100/",
+    "sourceType": "CATALOGUE"
+  },
+  {
+    "productId": "PRD-00122",
+    "brand": "ENROTAS",
+    "manufacturer": "Intas Animal Health",
+    "form": "liquid",
+    "strength": "100 mg",
+    "saltIds": [
+      "SALT-0015"
+    ],
+    "source": "Company product page, https://www.intasanimalhealth.com/product/enrofloxacin-10-oral/",
+    "sourceType": "CATALOGUE"
+  },
+  {
+    "productId": "PRD-00123",
+    "brand": "COXTOL 2.5%",
+    "manufacturer": "Intas Animal Health",
+    "form": "liquid",
+    "strength": "25 mg",
+    "saltIds": [
+      "SALT-0079"
+    ],
+    "source": "Company product page, https://www.intasanimalhealth.com/product/toltrazuril-2-5/",
+    "sourceType": "CATALOGUE"
+  },
+  {
+    "productId": "PRD-00124",
+    "brand": "COXTOL 5%",
+    "manufacturer": "Intas Animal Health",
+    "form": "liquid",
+    "strength": "50 mg",
+    "saltIds": [
+      "SALT-0079"
+    ],
+    "source": "Company product page, https://www.intasanimalhealth.com/product/toltrazuril-5/",
+    "sourceType": "CATALOGUE"
+  },
+  {
+    "productId": "PRD-00125",
+    "brand": "INTASOL E+SE",
+    "manufacturer": "Intas Animal Health",
+    "form": "liquid",
+    "strength": "100,000 IU + 45,000 mcg",
+    "saltIds": [
+      "SALT-0131",
+      "SALT-0142"
+    ],
+    "source": "Company product page, https://www.intasanimalhealth.com/product/vitamin-e-selenium-immunity-enhancer/",
+    "sourceType": "CATALOGUE"
+  },
+  {
+    "productId": "PRD-00126",
+    "brand": "INTASOL E+SE",
+    "manufacturer": "Intas Animal Health",
+    "form": "liquid",
+    "strength": "150,000 IU + 2,000 mg",
+    "saltIds": [
+      "SALT-0131",
+      "SALT-0142"
+    ],
+    "source": "Company product page, https://www.intasanimalhealth.com/product/vitamin-e-selenium-immunity-enhancer/",
+    "sourceType": "CATALOGUE"
+  },
+  {
+    "productId": "PRD-00127",
+    "brand": "SALICOX 12",
+    "manufacturer": "Intas Animal Health",
+    "form": "powder",
+    "strength": "120 mg",
+    "saltIds": [
+      "SALT-0084"
+    ],
+    "source": "Company product page, https://www.intasanimalhealth.com/product/salinomycin-12/",
+    "sourceType": "CATALOGUE"
+  },
+  {
+    "productId": "PRD-00128",
+    "brand": "DECONEX",
+    "manufacturer": "Intas Animal Health",
+    "form": "powder",
+    "strength": "6%",
+    "saltIds": [
+      "SALT-0087"
+    ],
+    "source": "Company product page, https://www.intasanimalhealth.com/product/decoquinate-6/",
+    "sourceType": "CATALOGUE"
+  },
+  {
+    "productId": "PRD-00129",
+    "brand": "COXIZURIL",
+    "manufacturer": "Intas Animal Health",
+    "form": "powder",
+    "strength": "0.5%",
+    "saltIds": [
+      "SALT-0081"
+    ],
+    "source": "Company product page, https://www.intasanimalhealth.com/product/diclazuril-0-5/",
+    "sourceType": "CATALOGUE"
+  },
+  {
+    "productId": "PRD-00130",
+    "brand": "INTAMULIN -10",
+    "manufacturer": "Intas Animal Health",
+    "form": "powder",
+    "strength": "10%",
+    "saltIds": [
+      "SALT-0049"
+    ],
+    "source": "Company product page, https://www.intasanimalhealth.com/product/tiamulin-hydrogen-fumarate-10/",
+    "sourceType": "CATALOGUE"
+  },
+  {
+    "productId": "PRD-00131",
+    "brand": "SANIPOND",
+    "manufacturer": "Intas Animal Health",
+    "form": "powder",
+    "strength": "7 gm",
+    "saltIds": [
+      "SALT-0163"
+    ],
+    "source": "Company product page, https://www.intasanimalhealth.com/product/didecyldimethyl-ammonium-chloride-ddac-7-g/",
+    "sourceType": "CATALOGUE"
+  }
+]

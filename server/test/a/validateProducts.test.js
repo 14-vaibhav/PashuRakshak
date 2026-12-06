@@ -20,9 +20,9 @@ test('valid data has no problems', () => {
   assert.deepEqual(validateProducts([good(1), good(2, { saltIds: ['SALT-0001', 'SALT-0002'] })], salts, opts), []);
 });
 
-test('fewer than 1000 rows is a problem by default; exactly 1000 is fine', () => {
-  assert.match(validateProducts(many(999), salts).join('\n'), /only 999 products, need at least 1000/);
-  assert.deepEqual(validateProducts(many(1000), salts), []);
+test('fewer than 350 rows is a problem by default; exactly 350 is fine', () => {
+  assert.match(validateProducts(many(349), salts).join('\n'), /only 349 products, need at least 350/);
+  assert.deepEqual(validateProducts(many(350), salts), []);
 });
 
 test('duplicate productId names both rows', () => {
@@ -111,7 +111,7 @@ test('the script exits 1 and prints the problems for bad data', async () => {
     process.exit(problems.length ? 1 : 0);`;
   await assert.rejects(promisify(execFile)(process.execPath, ['--input-type=module', '-e', wrapper]), (err) => {
     assert.equal(err.code, 1);
-    assert.match(err.stderr, /only 1 products, need at least 1000/);
+    assert.match(err.stderr, /only 1 products, need at least 350/);
     return true;
   });
 });
