@@ -148,7 +148,12 @@ export async function matchProduct(label) {
   return { ok: true, productId: 'PRD-00001', saltIds: ['SALT-0001'], matchScore: 0.95, matchedBy: 'brand', expiry: '2027-03' };
 }
 
+// Every transcribe call (tests check a voice note is transcribed only once).
+export const transcribeCalls = [];
 export async function transcribe(audioPath, lang) {
+  transcribeCalls.push({ audioPath, lang });
+  if (/FAIL/.test(audioPath)) throw new Error('fake transcription failure');
+  if (/DANGER/.test(audioPath)) return 'गाय का पेट फूल गया है'; // a danger phrase (bloat)
   return lang === 'kn' ? 'ಹಸು ತಿನ್ನುತ್ತಿಲ್ಲ' : 'गाय खाना नहीं खा रही';
 }
 

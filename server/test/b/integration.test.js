@@ -262,3 +262,20 @@ test('a danger word mid-questions records the first aid and urgency on the case'
   assert.deepEqual([c.outcome, c.triageLevel, c.firstAid.entryId], ['ESCALATED', 'RED', 'FAKE_BLEEDING']);
   assert.ok(await Message.exists({ phone: PHONE, text: new RegExp('1962') }));
 });
+
+test('a new farmer\'s first voice note is transcribed once and checked for danger before sign-up', async () => {
+  fakes.transcribeCalls.length = 0;
+  await handleIncoming({ from: PHONE, id: 'wamid.VOICE-FIRST-1', timestamp: 1764000000, type: 'audio', mediaId: 'DANGER1' });
+  const got = sent(PHONE).filter((m) => m.kind !== 'audio');
+  assert.ok(got[0].text.includes('BLOAT step 1'), 'first aid for what was said');
+  assert.equal(got[1].text, hi('DANGER_CALL_1962'));
+  assert.deepEqual(got.at(-1).ids, ['LANG_hi', 'LANG_kn'], 'then sign-up');
+  assert.equal(fakes.transcribeCalls.length, 1, 'transcribed only once');
+  assert.equal((await Message.findOne({ waMessageId: 'wamid.VOICE-FIRST-1' })).text, 'गाय का पेट फूल गया है', 'the log keeps what was heard');
+});
+
+test('a new farmer\'s first voice note: transcription fails -> sign-up goes on', async () => {
+  await handleIncoming({ from: PHONE, id: 'wamid.VOICE-FIRST-2', timestamp: 1764000000, type: 'audio', mediaId: 'FAIL1' });
+  assert.deepEqual(sent(PHONE).map((m) => m.ids).filter(Boolean).at(-1), ['LANG_hi', 'LANG_kn']);
+  assert.ok(!texts(PHONE).includes(hi('DANGER_CALL_1962')));
+});

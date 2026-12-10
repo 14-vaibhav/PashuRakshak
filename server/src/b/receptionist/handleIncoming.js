@@ -76,6 +76,14 @@ async function logIn(farmer, msg) {
   }
 }
 
+/** A voice note -> text (one download, one transcription). The message log keeps what was heard. */
+async function hear(farmer, msg, logged) {
+  const audioPath = await downloadMedia(msg.mediaId);
+  const said = await transcribe(audioPath, farmer.language || 'hi');
+  if (logged) await Message.updateOne({ _id: logged._id }, { $set: { text: said || '(nothing was heard)' } }).catch(() => {});
+  return said;
+}
+
 async function route(farmer, msg, { isNew, logged }) {
   let id = msg.buttonId ?? '';
   if (id && farmer.lastOptions?.length) {
@@ -103,10 +111,19 @@ async function route(farmer, msg, { isNew, logged }) {
   if (id.startsWith('CONSENT_')) return onConsent(farmer, id);
   if (isNew) {
     // An emergency in the very first message is never held up by sign-up: help first, then the language.
-    const first = msg.type === 'text' || msg.type === 'image' ? findDangerWords(msg.text) : [];
+    // A first voice note is transcribed (once) and checked too; if that fails, sign-up simply goes on.
+    let firstSaid = msg.type === 'text' || msg.type === 'image' ? msg.text ?? '' : '';
+    if (msg.type === 'audio') {
+      try {
+        firstSaid = await hear(farmer, msg, logged);
+      } catch (err) {
+        console.error('[first voice note]', err.message);
+      }
+    }
+    const first = firstSaid ? findDangerWords(firstSaid) : [];
     if (first.length) {
       const sign = first.map((g) => DANGER_GROUP_SIGN[g]).find(Boolean) ?? 'OTHER';
-      await firstAid(farmer, sign, { text: msg.text, level: 'RED' });
+      await firstAid(farmer, sign, { text: firstSaid, level: 'RED' });
       await escalate(farmer);
     }
     return startOnboarding(farmer);
@@ -144,11 +161,7 @@ async function route(farmer, msg, { isNew, logged }) {
 
   // 2. What the farmer said: text body, a photo's caption, or the voice note transcribed.
   let said = msg.type === 'text' || msg.type === 'image' ? msg.text ?? '' : '';
-  if (msg.type === 'audio') {
-    const audioPath = await downloadMedia(msg.mediaId);
-    said = await transcribe(audioPath, farmer.language || 'hi');
-    if (logged) await Message.updateOne({ _id: logged._id }, { $set: { text: said || '(nothing was heard)' } }).catch(() => {});
-  }
+  if (msg.type === 'audio') said = await hear(farmer, msg, logged);
 
   // 3. Danger words run BEFORE the state switch, so danger always escalates.
   const danger = said ? findDangerWords(said) : [];
