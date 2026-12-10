@@ -7,6 +7,7 @@ const { handleIncoming } = await import('../../src/b/index.js');
 const { Farmer, Case, Treatment, CheckIn } = await import('../../src/b/db/models.js');
 const { runJob, advanceCase } = await import('../../src/b/scheduler/jobs.js');
 const { getSentence } = await import('../../src/b/safety/sentences.js');
+const { MAIN_PROBLEMS } = await import('../../src/shared/constants.js');
 
 const PHONE = '919876543210';
 const PARAVET = '919800000099';
@@ -21,6 +22,11 @@ const sent = (to = PHONE) => fakes.outbox.filter((m) => m.to === to);
 const sentTexts = (to = PHONE) => sent(to).map((m) => m.text).filter(Boolean);
 const farmer = () => Farmer.findOne({ phone: PHONE });
 const hi = (key, vars) => getSentence(key, 'hi', vars);
+// First aid as sent: the steps, then "This is first aid only. Contact a vet."
+const aid = (sign) => [
+  hi('FIRST_AID_TITLE', { title: `Fake ${sign}` }), `1. ${sign} step 1`, `2. ${sign} step 2`, `3. ${sign} step 3`, '',
+  hi('FIRST_AID_SOURCE', { source: 'Fake Source, p. 1' }), hi('FIRST_AID_ONLY'),
+].join('\n'); // B's fake findFirstAid entry for this problem, as the farmer sees it
 
 async function onboard({ consent = true } = {}) {
   await text('namaste');
@@ -30,13 +36,25 @@ async function onboard({ consent = true } = {}) {
   fakes.outbox.length = 0;
 }
 
-/** Photo -> cattle. Returns the open case. */
-async function photoToVerdict(animal = 'cattle') {
+/** Photo -> animal -> problem -> symptom questions (calm answers) -> verdict. Returns the case. */
+async function photoToVerdict(animal = 'cattle', sign = 'SKIN') {
   await photo();
   await tap(`ANIMAL_${animal}`, 'list');
   // A farmer who already has an animal of this type is asked which one: here, a different one.
   if (sent().at(-1)?.ids?.includes('ANIMALPICK_NEW')) await tap('ANIMALPICK_NEW', 'list');
-  return Case.findOne({ status: 'OPEN' }).sort({ openedAt: -1 });
+  await tap(`SIGN_${sign}`, 'list');
+  await answerTriage();
+  return Case.findOne().sort({ openedAt: -1 });
+}
+
+// Symptom questions (flows/triage.js): answer each with the calm option until they are done.
+const CALM = { AGE: 'ADULT', SINCE: 'TODAY', EATING: 'YES', STANDING: 'YES', SHIVERING: 'NO', DUNG_BLOOD: 'NO', MILK_CLOTS: 'NO', LEG_WEIGHT: 'YES' };
+async function answerTriage() {
+  for (let i = 0; i < 7 && (await farmer()).convState === 'AWAITING_TRIAGE'; i++) {
+    const q = sent().at(-1).ids[0].split('_')[1];
+    const id = sent().at(-1).ids.find((x) => x === `TRI_${q}_${CALM[q]}`) ?? sent().at(-1).ids.find((x) => x.startsWith(`TRI_${q}_${CALM[q]}`));
+    await tap(id);
+  }
 }
 
 before(startDb);
@@ -66,7 +84,7 @@ test('first contact: language, village, consent, then ask for a photo', async ()
   assert.equal(f.convState, 'IDLE');
 });
 
-test('photo -> animal -> SAFE verdict as text + voice -> case, treatment, check-ins -> ask problem', async () => {
+test('photo -> animal -> problem -> symptom questions -> SAFE verdict -> first aid -> doses', async () => {
   await onboard();
   await photo();
   assert.equal((await farmer()).convState, 'AWAITING_ANIMAL');
@@ -74,13 +92,25 @@ test('photo -> animal -> SAFE verdict as text + voice -> case, treatment, check-
 
   await tap('ANIMAL_cattle', 'list');
   const verdict = hi('VERDICT_SAFE', { brand: 'Fakecillin', milkDays: 3 });
-  assert.ok(sentTexts().includes(verdict), 'verdict text sent');
-  assert.ok(sent().some((m) => m.kind === 'audio'), 'verdict voice note sent');
-  assert.equal(sent().at(-1).ids.length, 10, 'ask problem list (10 rows)');
-
+  assert.ok(!sentTexts().includes(verdict), 'no verdict yet: questions first');
+  assert.equal(sent().at(-1).ids.length, MAIN_PROBLEMS.length, 'ask problem list (9 rows)');
+  assert.equal((await farmer()).convState, 'AWAITING_PROBLEM');
   const c = await Case.findOne();
   assert.equal(c.village, 'Hosahalli');
   assert.ok(c.consentRecordedAt, 'consent recorded on the case');
+  assert.equal(await Treatment.countDocuments(), 0);
+
+  await tap('SIGN_LOOSE_DUNG', 'list');
+  assert.equal((await Case.findById(c._id)).signCategory, 'LOOSE_DUNG');
+  assert.deepEqual(fakes.alertCalls.at(-1), { village: 'Hosahalli', signCategory: 'LOOSE_DUNG', force: false });
+  assert.deepEqual(sent().at(-1).ids, ['TRI_AGE_YOUNG', 'TRI_AGE_ADULT', 'TRI_AGE_PREGNANT'], 'then: symptom questions, age first');
+  assert.ok(!sentTexts().includes(verdict), 'still no verdict during the questions');
+  await answerTriage();
+
+  const texts = sentTexts();
+  assert.ok(texts.indexOf(verdict) >= 0, 'verdict after the questions');
+  assert.ok(texts.indexOf(aid('LOOSE_DUNG')) > texts.indexOf(verdict), 'then first aid');
+  assert.ok(sent().some((m) => m.kind === 'audio'), 'verdict voice note sent');
   const t = await Treatment.findOne({ case: c._id });
   assert.equal(t.verdict, 'SAFE');
   assert.deepEqual([...t.saltIds], ['SALT-0001']);
@@ -88,11 +118,7 @@ test('photo -> animal -> SAFE verdict as text + voice -> case, treatment, check-
   const kinds = (await CheckIn.find({ case: c._id })).map((x) => x.kind).sort();
   assert.deepEqual(kinds, ['DAY1', 'DAY3', 'DAY7', 'WAITING_END']);
   assert.deepEqual(rec.scheduled.map((s) => s.name).sort(), ['checkin-day1', 'checkin-day3', 'checkin-day7', 'waiting-period-end']);
-  assert.equal((await farmer()).convState, 'AWAITING_PROBLEM');
 
-  await tap('SIGN_LOOSE_DUNG', 'list');
-  assert.equal((await Case.findById(c._id)).signCategory, 'LOOSE_DUNG');
-  assert.deepEqual(fakes.alertCalls.at(-1), { village: 'Hosahalli', signCategory: 'LOOSE_DUNG', force: false });
   assert.deepEqual(sent().at(-1).ids, ['DOSES_1', 'DOSES_2', 'DOSES_3', 'DOSES_4', 'DOSES_5', 'DOSES_UNKNOWN'], 'then: how many doses?');
   await tap('DOSES_UNKNOWN', 'list');
   assert.deepEqual(sent().at(-1).ids, ['OTHERS_SICK']);
@@ -131,7 +157,8 @@ test('a danger word escalates first, whatever the state: 1962 + summary to para-
   const c = await photoToVerdict();
   fakes.outbox.length = 0;
   await text('meri gaay khadi nahi ho rahi');
-  assert.equal(sentTexts()[0], hi('DANGER_CALL_1962'));
+  assert.equal(sentTexts()[0], aid('COLLAPSE'), 'first aid for the danger sign first');
+  assert.equal(sentTexts()[1], hi('DANGER_CALL_1962'));
   assert.match(sentTexts(PARAVET)[0], /PashuRakshak case summary/);
   const closed = await Case.findById(c._id);
   assert.equal(closed.outcome, 'ESCALATED');
@@ -149,8 +176,7 @@ test('without consent the para-vet gets an alert but no case details', async () 
 
 test('day 3 "same": SEE_VET + case summary, outcome REFERRED (the demo moment)', async () => {
   await onboard();
-  const c = await photoToVerdict();
-  await tap('SIGN_FEVER', 'list');
+  const c = await photoToVerdict('cattle', 'FEVER');
 
   const r = await advanceCase(c._id, 3);
   assert.equal(r.ok, true);
@@ -178,8 +204,7 @@ test('day 3 "same": SEE_VET + case summary, outcome REFERRED (the demo moment)',
 
 test('day 1 "better" continues; day 7 "yes" closes as RECOVERED', async () => {
   await onboard();
-  const c = await photoToVerdict();
-  await tap('SIGN_SKIN', 'list');
+  const c = await photoToVerdict('cattle', 'SKIN');
   const day1 = await CheckIn.findOne({ case: c._id, kind: 'DAY1' });
   await runJob('checkin-day1', { caseId: String(c._id), checkInId: String(day1._id) });
   await text('1');
@@ -196,8 +221,7 @@ test('day 1 "better" continues; day 7 "yes" closes as RECOVERED', async () => {
 
 test('no reply: one retry, then NO_RESPONSE and the para-vet is told; nothing more to the farmer', async () => {
   await onboard();
-  const c = await photoToVerdict();
-  await tap('SIGN_FEVER', 'list');
+  const c = await photoToVerdict('cattle', 'FEVER');
   const day3 = await CheckIn.findOne({ case: c._id, kind: 'DAY3' });
   const data = { caseId: String(c._id), checkInId: String(day3._id) };
   await runJob('checkin-day3', data);
@@ -229,10 +253,14 @@ test('voice-first: problem, then animal, then photo joins the same case', async 
   await tap('ANIMAL_cattle', 'list');
   const c = await Case.findOne();
   assert.equal(c.signCategory, 'NOT_EATING');
+  assert.equal((await farmer()).convState, 'AWAITING_TRIAGE', 'symptom questions before the photo');
+  await answerTriage();
+  assert.ok(sentTexts().includes(aid('NOT_EATING')), 'first aid');
   assert.equal(sentTexts().at(-1), hi('ASK_PHOTO'));
   await photo();
   assert.equal(await Case.countDocuments(), 1, 'photo joined the voice case');
   assert.equal((await Treatment.findOne({ case: c._id })).verdict, 'SAFE');
+  assert.deepEqual(sent().at(-1).ids.slice(0, 2), ['DOSES_1', 'DOSES_2'], 'then the dose plan');
 });
 
 test('after "I can\'t read this", saying the medicine name works (expiry unknown is flagged)', async () => {
@@ -243,6 +271,8 @@ test('after "I can\'t read this", saying the medicine name works (expiry unknown
   assert.equal((await farmer()).convState, 'AWAITING_ANIMAL');
   assert.equal(await Case.countDocuments(), 0, 'the name did not open a problem case');
   await tap('ANIMAL_cattle', 'list');
+  await tap('SIGN_SKIN', 'list');
+  await answerTriage();
   const t = await Treatment.findOne();
   assert.equal(t.verdict, 'SAFE');
   assert.ok(t.reasons.includes('EXPIRY_UNKNOWN'));
@@ -251,8 +281,7 @@ test('after "I can\'t read this", saying the medicine name works (expiry unknown
 
 test('a closed case keeps its outcome: a later danger word does not rewrite RECOVERED', async () => {
   await onboard();
-  const c = await photoToVerdict();
-  await tap('SIGN_SKIN', 'list'); // chat now remembers this case id
+  const c = await photoToVerdict('cattle', 'SKIN'); // chat now remembers this case id
   const day7 = await CheckIn.findOne({ case: c._id, kind: 'DAY7' });
   await runJob('checkin-day7', { caseId: String(c._id), checkInId: String(day7._id) });
   await tap('DAY7_YES');
@@ -260,15 +289,14 @@ test('a closed case keeps its outcome: a later danger word does not rewrite RECO
   await Farmer.updateOne({ phone: PHONE }, { $set: { convContext: { caseId: String(c._id) } } });
   fakes.outbox.length = 0;
   await text('cow is bleeding');
-  assert.equal(sentTexts()[0], hi('DANGER_CALL_1962'), 'still told to call 1962');
+  assert.deepEqual(sentTexts().slice(0, 2), [aid('BLEEDING'), hi('DANGER_CALL_1962')], 'first aid, then call 1962');
   assert.equal((await Case.findById(c._id)).outcome, 'RECOVERED', 'history not rewritten');
   assert.equal(sentTexts(PARAVET).at(-1), hi('PARAVET_URGENT', { village: 'Hosahalli', phone: PHONE }));
 });
 
 test('a free-text "not better" on day 3 is never taken as BETTER', async () => {
   await onboard();
-  const c = await photoToVerdict();
-  await tap('SIGN_FEVER', 'list');
+  const c = await photoToVerdict('cattle', 'FEVER');
   const day3 = await CheckIn.findOne({ case: c._id, kind: 'DAY3' });
   await runJob('checkin-day3', { caseId: String(c._id), checkInId: String(day3._id) });
   fakes.outbox.length = 0;
@@ -296,8 +324,7 @@ test('a shared WhatsApp location is saved and new cases are placed there on the 
 
 test('dose reminders: only the count and interval the treater said; "Don\'t know" means none', async () => {
   await onboard();
-  const c = await photoToVerdict();
-  await tap('SIGN_FEVER', 'list');
+  const c = await photoToVerdict('cattle', 'FEVER');
   await tap('DOSES_3', 'list');
   assert.deepEqual(sent().at(-1).ids, ['DOSEGAP_8', 'DOSEGAP_12', 'DOSEGAP_24', 'DOSEGAP_48', 'DOSEGAP_UNKNOWN']);
   rec.scheduled.length = 0;
@@ -312,8 +339,7 @@ test('dose reminders: only the count and interval the treater said; "Don\'t know
   assert.deepEqual(sent().at(-1).ids, ['OTHERS_SICK'], 'then the usual next question');
 
   // Don't know: nothing scheduled, never a guess.
-  const c2 = await photoToVerdict('goat');
-  await tap('SIGN_SKIN', 'list');
+  const c2 = await photoToVerdict('goat', 'SKIN');
   rec.scheduled.length = 0;
   await tap('DOSES_UNKNOWN', 'list');
   assert.equal(rec.scheduled.filter((s) => s.name === 'dose-reminder').length, 0);

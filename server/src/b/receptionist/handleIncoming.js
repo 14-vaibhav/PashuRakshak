@@ -3,15 +3,17 @@
 import { Farmer, Case, Message } from '../db/models.js';
 import { findOrCreateFarmer, saveFarmerLocation } from '../db/helpers.js';
 import { downloadMedia, transcribe, checkVillageAlert } from '../../integration/personA.js';
-import { findDangerWords, DANGER_SIGN_CATEGORIES } from '../safety/dangerWords.js';
+import { findDangerWords, DANGER_GROUP_SIGN } from '../safety/dangerWords.js';
 import { SIGN_CATEGORIES } from '../../shared/constants.js';
-import { say, askAnimal, askProblem } from './messages.js';
+import { say, askAnimal, askProblem, askEmergency } from './messages.js';
 import { escalate, latestOpenCase } from './escalate.js';
-import { setState, ctxOf } from './state.js';
-import { signFromText } from './keywords.js';
+import { setState, ctxOf, isStale } from './state.js';
+import { signFromText, yesNoFromText, isRestart } from './keywords.js';
 import { startOnboarding, onLanguage, onVillage, onConsent } from './flows/onboarding.js';
-import { onPhoto, onVoiceStart, onAnimal, onAnimalPick, onMedicineName, setProblem } from './flows/treatment.js';
-import { askDoses, onDoses, onDoseGap } from './flows/followup.js';
+import { onPhoto, onVoiceStart, onAnimal, onAnimalPick, onMedicineName, onNoMedicine, setProblem } from './flows/treatment.js';
+import { onDoses, onDoseGap } from './flows/followup.js';
+import { afterProblem, onTriageReply, dangerStop, firstAid } from './flows/triage.js';
+import { onVetCallbackButton } from './flows/callback.js';
 import { CHECKIN_BUTTONS, onCheckInButton, onCheckInText } from './flows/checkin.js';
 import { isParavet, parseAssistedCommand, onRegisterFarmer, onProxyConsent, onDone, findRelayedFarmer } from './flows/assisted.js';
 import { parseVerify, replyVerify } from './flows/verify.js';
@@ -36,6 +38,11 @@ export async function handleIncoming(msg) {
     // (assisted mode), and a para-vet / vet registered in advance (they may never have messaged before).
     const preRegistered = before?.onboardedBy || (before && before.role !== 'farmer' && before.village);
     const isNew = !before?.lastInboundAt && !preRegistered;
+    // Silent for over 15 minutes mid-question: drop the old question, so this message starts fresh.
+    if (isStale(farmer, before?.lastInboundAt)) {
+      console.log(`[chat] ${farmer.phone}: ${farmer.convState} dropped after more than 15 min of silence`);
+      await setState(farmer, 'IDLE', {});
+    }
     await route(farmer, msg, { isNew, logged });
   } catch (err) {
     console.error('[handleIncoming]', msg?.from, msg?.type, err);
@@ -95,7 +102,10 @@ async function route(farmer, msg, { isNew, logged }) {
   if (id.startsWith('CONSENT_')) return onConsent(farmer, id);
   if (isNew) return startOnboarding(farmer);
 
-  // 1a. Assisted mode: a para-vet reporting for a farmer without a smartphone.
+  // 1a. A para-vet / vet answering "can you call this farmer?" (flows/callback.js), in any state.
+  if (id.startsWith('VETCALL_')) return onVetCallbackButton(farmer, id);
+
+  // 1b. Assisted mode: a para-vet reporting for a farmer without a smartphone.
   if (id.startsWith('PROXY_CONSENT_')) return onProxyConsent(farmer, id);
   if (isParavet(farmer) && msg.type === 'text') {
     const cmd = parseAssistedCommand(msg.text);
@@ -109,6 +119,12 @@ async function route(farmer, msg, { isNew, logged }) {
     }
   }
 
+  // 1a2. "naya" / "restart": start over from any step. Open cases stay open (their check-ins still come).
+  if (msg.type === 'text' && isRestart(msg.text)) {
+    await setState(farmer, 'IDLE', {});
+    return say(farmer, 'RESTARTED');
+  }
+
   // 1b. A shared WhatsApp location: saved on the farmer and their open cases (village map). State unchanged.
   // Needs Person A's parseIncoming to pass { location: { lat, lng } } (proposed contract addition).
   if (msg.location) {
@@ -116,8 +132,8 @@ async function route(farmer, msg, { isNew, logged }) {
     return say(farmer, ok ? 'LOCATION_SAVED' : 'ASK_PHOTO');
   }
 
-  // 2. What the farmer said: text body, or the voice note transcribed.
-  let said = msg.type === 'text' ? msg.text ?? '' : '';
+  // 2. What the farmer said: text body, a photo's caption, or the voice note transcribed.
+  let said = msg.type === 'text' || msg.type === 'image' ? msg.text ?? '' : '';
   if (msg.type === 'audio') {
     const audioPath = await downloadMedia(msg.mediaId);
     said = await transcribe(audioPath, farmer.language || 'hi');
@@ -125,8 +141,15 @@ async function route(farmer, msg, { isNew, logged }) {
   }
 
   // 3. Danger words run BEFORE the state switch, so danger always escalates.
-  if (said && findDangerWords(said).length) {
+  const danger = said ? findDangerWords(said) : [];
+  if (danger.length) {
     const ctx = ctxOf(farmer);
+    // A medicine photo still waiting for its verdict (mid-questions): first aid, the verdict, then 1962.
+    const dangerSign = danger.map((g) => DANGER_GROUP_SIGN[g]).find(Boolean);
+    const open = ctx.pending && ctx.caseId ? await Case.findOne({ _id: ctx.caseId, status: 'OPEN' }) : null;
+    if (open) return dangerStop(farmer, open, dangerSign ?? open.signCategory ?? 'OTHER', ctx.pending);
+    // No medicine waiting: first aid for what was said, then 1962 + para-vet.
+    await firstAid(farmer, dangerSign ?? 'OTHER', { text: said, level: 'RED' });
     await escalate(farmer, ctx.caseId);
     return setState(farmer, 'IDLE', {});
   }
@@ -143,6 +166,9 @@ async function route(farmer, msg, { isNew, logged }) {
 
   // 6. The state switch.
   switch (farmer.convState) {
+    case 'AWAITING_TRIAGE':
+      return onTriageReply(farmer, { id, said });
+
     case 'AWAITING_ANIMAL':
       if (id.startsWith('ANIMAL_')) return onAnimal(farmer, id);
       if (id.startsWith('ANIMALPICK_')) return onAnimalPick(farmer, id);
@@ -150,6 +176,7 @@ async function route(farmer, msg, { isNew, logged }) {
 
     case 'AWAITING_PROBLEM': {
       let sign = null;
+      if (id === 'SIGN_EMERGENCY') return askEmergency(farmer); // state unchanged: the next tap is the sign
       if (id.startsWith('SIGN_')) sign = id.slice('SIGN_'.length);
       else if (said) sign = signFromText(said);
       if (!SIGN_CATEGORIES.includes(sign)) return askProblem(farmer);
@@ -161,6 +188,8 @@ async function route(farmer, msg, { isNew, logged }) {
       return say(farmer, 'ASK_PHOTO');
 
     case 'AWAITING_PHOTO_RETRY':
+      // Asked for the medicine given (problem told first): "No medicine" / "no" goes on without one.
+      if (ctxOf(farmer).medicineFirst && (id === 'NO_MEDICINE' || (said && yesNoFromText(said) === 'NO'))) return onNoMedicine(farmer);
       // "Send a clearer photo, or say the medicine name": a reply in words is the name.
       if (said) return onMedicineName(farmer, said);
       return say(farmer, 'ASK_PHOTO');
@@ -174,15 +203,12 @@ async function route(farmer, msg, { isNew, logged }) {
 }
 
 async function onProblem(farmer, sign, text) {
+  const { pending, noMedicine } = ctxOf(farmer); // a medicine waiting for its verdict / none was given
   const c = await setProblem(farmer, sign, text);
   if (!c) return;
-  if (DANGER_SIGN_CATEGORIES.includes(sign)) {
-    await escalate(farmer, c._id);
-    return setState(farmer, 'IDLE', {});
-  }
-  // Next: how many doses the treater said (for dose reminders), then "are others sick?".
-  await askDoses(farmer);
-  return setState(farmer, 'IDLE', { caseId: String(c._id) });
+  // Danger sign: escalate now. Otherwise the symptom questions (flows/triage.js), then first aid,
+  // then how many doses the treater said (dose reminders), then "are others sick?".
+  return afterProblem(farmer, c, sign, { pending, noMedicine });
 }
 
 /** Any state + OTHERS_SICK: flag the village alert at once. State unchanged. */

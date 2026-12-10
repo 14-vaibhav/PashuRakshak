@@ -21,6 +21,11 @@ export const DANGER_WORDS = Object.freeze({
     'breathing trouble', 'difficulty breathing', 'not breathing', 'breathless', 'gasping',
     'saans', 'sans nahi', 'सांस', 'साँस', 'ಉಸಿರಾಟ', 'ಉಸಿರು',
   ],
+  BLOAT: ['bloat', 'bloated', 'belly swollen', 'stomach swollen', 'afara', 'aphara', 'pet phool', 'pet fool', 'पेट फूल', 'अफारा', 'ಹೊಟ್ಟೆ ಉಬ್ಬರ', 'ಹೊಟ್ಟೆ ಉಬ್ಬಿದೆ'],
+  CALVING: ['difficult calving', 'calf stuck', 'cannot give birth', "can't give birth", 'bachha atka', 'bachcha atka', 'bachha fans', 'ब्याने में', 'बच्चा अटका', 'बच्चा फंसा', 'ಕರು ಹಾಕಲು ತೊಂದರೆ', 'ಕರು ಸಿಕ್ಕಿಹಾಕಿಕೊಂಡಿದೆ'],
+  POISONING: ['poison', 'pesticide', 'zeher', 'zehar', 'jahar', 'keetnashak', 'जहर', 'ज़हर', 'कीटनाशक', 'ವಿಷ'],
+  SNAKE: ['snake', 'saanp', 'saap', 'sanp', 'सांप', 'साँप', 'ಹಾವು'],
+  FITS: ['fits', 'seizure', 'convulsion', 'daure', 'daura', 'mirgi', 'दौरे', 'दौरा', 'मिर्गी', 'ಸೆಳೆತ', 'ಮೂರ್ಛೆ'],
   COLLAPSE: ['collapse', 'collapsed', 'unconscious', 'gir gaya', 'gir gayi', 'गिर गया', 'गिर गई', 'बेहोश', 'ಕುಸಿದು', 'ಪ್ರಜ್ಞೆ ತಪ್ಪಿದೆ'],
 });
 
@@ -34,4 +39,12 @@ export function findDangerWords(text) {
 }
 
 // Sign categories that are themselves danger signs when tapped from the problem list.
-export const DANGER_SIGN_CATEGORIES = Object.freeze(['SWELLING', 'BLEEDING', 'BREATHING']);
+export const DANGER_SIGN_CATEGORIES = Object.freeze([
+  'SWELLING', 'BLEEDING', 'BREATHING', 'BLOAT', 'CALVING', 'POISONING', 'FITS', 'COLLAPSE',
+]);
+
+// Danger-word group -> the problem it is (for the first-aid line). Groups not listed have no own problem.
+export const DANGER_GROUP_SIGN = Object.freeze({
+  SWELLING: 'SWELLING', BLEEDING: 'BLEEDING', BREATHING: 'BREATHING', BLOAT: 'BLOAT', CALVING: 'CALVING',
+  POISONING: 'POISONING', SNAKE: 'POISONING', FITS: 'FITS', COLLAPSE: 'COLLAPSE', CANNOT_STAND: 'COLLAPSE', NOT_EATING_A_DAY: 'NOT_EATING',
+});

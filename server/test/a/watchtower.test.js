@@ -142,3 +142,71 @@ test('programming mistakes throw RangeError', async () => {
   await assert.rejects(checkVillageAlert({ village: VILLAGE, signCategory: 'ANTHRAX' }), RangeError);
   await assert.rejects(checkVillageAlert({ village: VILLAGE, signCategory: 'FEVER', at: 'not a date' }), RangeError);
 });
+
+// ---- 5 km cluster -------------------------------------------------------------------------------
+// Hosahalli plus a village ~2.5 km away (Nearpur) and one ~15 km away (Farpur).
+const { distanceKm } = await import('../../src/a/watchtower/checkVillageAlert.js');
+const TEST_VILLAGES = [
+  { name: VILLAGE, lat: 12.72, lng: 77.28 },
+  { name: 'Nearpur', lat: 12.74, lng: 77.29 },
+  { name: 'Farpur', lat: 12.8, lng: 77.39 },
+];
+const realLoadVillages = _deps.loadVillages;
+const withTestVillages = async (fn) => {
+  _deps.loadVillages = () => TEST_VILLAGES;
+  try {
+    await fn();
+  } finally {
+    _deps.loadVillages = realLoadVillages;
+  }
+};
+
+test('distanceKm: the test villages are about 2.5 km and 15 km apart', () => {
+  assert.ok(Math.abs(distanceKm(TEST_VILLAGES[0], TEST_VILLAGES[1]) - 2.5) < 0.3);
+  assert.ok(distanceKm(TEST_VILLAGES[0], TEST_VILLAGES[2]) > 14);
+  assert.equal(distanceKm(TEST_VILLAGES[0], TEST_VILLAGES[0]), 0);
+});
+
+test('cases in a village within 5 km count; a village 15 km away does not', () => withTestVillages(async () => {
+  await addCase();
+  await addCase({ village: 'Nearpur' });
+  await addCase({ village: 'Farpur' });
+  assert.deepEqual(await check(), { alert: null, count: 2 });
+  await addCase({ village: 'Nearpur' });
+  const r = await check();
+  assert.equal(r.count, 3);
+  assert.ok(r.alert, 'alert from cases spread over two nearby villages');
+  assert.deepEqual([...r.alert.villages].sort(), ['Hosahalli', 'Nearpur']);
+}));
+
+test('a case placed by a shared location counts by where it is, not its village name', () => withTestVillages(async () => {
+  await addCase();
+  await addCase();
+  await addCase({ village: 'Farpur', location: { lat: 12.725, lng: 77.285 } }); // Farpur farmer, standing near Hosahalli
+  await addCase({ village: VILLAGE, location: { lat: 12.8, lng: 77.39 } }); // Hosahalli farmer, standing 15 km away
+  assert.equal((await check()).count, 3);
+}));
+
+test('nearby villages get ALERT_NEARBY, the village ALERT_NEIGHBOUR, far villages nothing', () => withTestVillages(async () => {
+  await Farmer.create({ phone: '919800000010', village: 'Nearpur', language: 'hi', role: 'farmer' });
+  await Farmer.create({ phone: '919800000011', village: 'Nearpur', language: 'hi', role: 'paravet' });
+  await Farmer.create({ phone: '919800000012', village: 'Farpur', language: 'hi', role: 'farmer' });
+  await Farmer.create({ phone: '919800000013', village: 'Farpur', language: 'hi', role: 'farmer', location: { lat: 12.73, lng: 77.28 } });
+  for (let i = 0; i < 3; i++) await addCase();
+  await check();
+  const byPhone = Object.fromEntries(sent.map((m) => [m.to, m.text]));
+  assert.equal(byPhone['919800000001'], getSentence('ALERT_NEIGHBOUR', 'hi', { village: VILLAGE }));
+  assert.equal(byPhone['919800000010'], getSentence('ALERT_NEARBY', 'hi', { village: VILLAGE }));
+  assert.equal(byPhone['919800000011'], getSentence('ALERT_VET', 'hi', { village: VILLAGE, count: 3 }));
+  assert.equal(byPhone['919800000013'], getSentence('ALERT_NEARBY', 'hi', { village: VILLAGE }), 'shared location 1 km away');
+  assert.ok(!('919800000012' in byPhone), '15 km away: not told');
+  assert.ok(!('919800000004' in byPhone), 'village without coordinates: not told');
+}));
+
+test('one alert per cluster: the nearby village does not raise its own', () => withTestVillages(async () => {
+  for (let i = 0; i < 3; i++) await addCase();
+  assert.ok((await check()).alert);
+  await addCase({ village: 'Nearpur' });
+  assert.deepEqual(await check({ village: 'Nearpur' }), { alert: null, count: 4 });
+  assert.equal(await Alert.countDocuments(), 1);
+}));

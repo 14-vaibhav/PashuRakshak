@@ -22,6 +22,15 @@ const from = (phone) => ({
 });
 const sent = (to, kind) => fakes.outbox.filter((m) => m.to === to && (!kind || m.kind === kind));
 const hi = (k, v) => getSentence(k, 'hi', v);
+// After the animal: problem 6 = skin, then the symptom questions by number (1 = today, yes eating,
+// yes standing). The verdict comes after these (flows/triage.js).
+async function problemAndQuestions(f) {
+  await f.text('4'); // skin problem (row 4 of the problem list)
+  await f.text('2'); // age: adult
+  await f.text('1');
+  await f.text('1');
+  await f.text('1');
+}
 let rec;
 
 before(startDb);
@@ -74,6 +83,7 @@ test('assisted mode over SMS: the para-vet reports, the case is the farmer\'s, f
   assert.equal(sent(PARAVET).at(-1).text, hi('PROXY_READY', { phone: '3210' }));
   await pv.photo();
   await pv.text('1'); // cattle
+  await problemAndQuestions(pv);
 
   const farmer = await Farmer.findOne({ phone: BASIC });
   assert.equal(farmer.channel, 'sms');
@@ -134,6 +144,7 @@ test('each SMS says which sentence it is (for its DLT template); a failed SMS fa
   await pv.text('1');
   await pv.photo();
   await pv.text('1');
+  await problemAndQuestions(pv);
   const verdictSms = sent(BASIC, 'sms').find((m) => m.key?.startsWith('VERDICT_'));
   assert.ok(verdictSms, 'the verdict SMS carries its sentence key');
   assert.equal(verdictSms.vars.brand, 'Fakecillin');
@@ -157,6 +168,7 @@ test('voice-call farmer: the verdict is a phone call (spoken), plus the text', a
   await pv.text('1');
   await pv.photo();
   await pv.text('1');
+  await problemAndQuestions(pv);
   assert.equal((await Farmer.findOne({ phone: BASIC })).channel, 'ivr');
   assert.ok(sent(BASIC, 'call').length >= 1, 'a call was placed');
 });

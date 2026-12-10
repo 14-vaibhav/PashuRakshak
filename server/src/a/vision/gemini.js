@@ -59,3 +59,62 @@ export async function askVision({ prompt, imageBase64, mimeType }) {
   const parts = res.data?.candidates?.[0]?.content?.parts ?? [];
   return parts.map((p) => p.text ?? '').join('');
 }
+
+// Sends one text-only prompt (no image). Same model, key, retry and errors as askVision.
+// Used by interpretReply to map a farmer's free-text answer onto one of the offered options.
+export async function askText({ prompt }) {
+  const { apiKey, model } = visionSettings();
+  const request = () =>
+    axios({
+      method: 'post',
+      url: `${BASE_URL}/models/${encodeURIComponent(model)}:generateContent`,
+      timeout: TIMEOUT_MS,
+      headers: { 'x-goog-api-key': apiKey, 'content-type': 'application/json' },
+      data: {
+        contents: [{ role: 'user', parts: [{ text: prompt }] }],
+        generationConfig: { temperature: 0, responseMimeType: 'application/json' },
+      },
+    });
+
+  let res;
+  try {
+    res = await request();
+  } catch (err) {
+    if (!isRetryable(err)) throw new VisionApiError(`[vision] request failed: ${describe(err)}`);
+    try {
+      res = await request();
+    } catch (err2) {
+      throw new VisionApiError(`[vision] request failed after retry: ${describe(err2)}`);
+    }
+  }
+  const parts = res.data?.candidates?.[0]?.content?.parts ?? [];
+  return parts.map((p) => p.text ?? '').join('');
+}
+
+// One text -> one embedding vector (first-aid search, src/a/firstaid). Same key and retry as askText.
+// The model and size must match data/firstaid.index.json (built by rag/build_index.py).
+export async function embedText({ text, model, dims }) {
+  const { apiKey } = visionSettings();
+  const request = () =>
+    axios({
+      method: 'post',
+      url: `${BASE_URL}/models/${encodeURIComponent(model)}:embedContent`,
+      timeout: TIMEOUT_MS,
+      headers: { 'x-goog-api-key': apiKey, 'content-type': 'application/json' },
+      data: { content: { parts: [{ text }] }, outputDimensionality: dims },
+    });
+  let res;
+  try {
+    res = await request();
+  } catch (err) {
+    if (!isRetryable(err)) throw new VisionApiError(`[embed] request failed: ${describe(err)}`);
+    try {
+      res = await request();
+    } catch (err2) {
+      throw new VisionApiError(`[embed] request failed after retry: ${describe(err2)}`);
+    }
+  }
+  const values = res.data?.embedding?.values;
+  if (!Array.isArray(values) || values.length !== dims) throw new VisionApiError('[embed] unexpected response');
+  return values;
+}

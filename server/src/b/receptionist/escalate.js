@@ -6,6 +6,7 @@ import { SAMPLE_PHONE_PREFIX } from '../db/sampleData.js';
 import { getSentence } from '../safety/sentences.js';
 import { say, sendRaw } from './messages.js';
 import { cancelCaseCheckIns } from '../scheduler/jobs.js';
+import { requestCallback } from './flows/callback.js';
 
 const fmtDate = (d) => (d ? new Date(d).toISOString().slice(0, 10) : '-');
 
@@ -52,7 +53,7 @@ export async function caseSummary(caseId, lang, { maskFarmerPhone = false } = {}
 }
 
 /** Sends the summary to the para-vet if the farmer consented; otherwise a no-details heads-up. */
-async function tellParavet(farmer, caseId, { urgent }) {
+export async function tellParavet(farmer, caseId, { urgent }) {
   const paravet = await findParavet(farmer);
   if (!paravet) return null;
   const lang = paravet.language || 'hi';
@@ -80,7 +81,7 @@ export async function escalate(farmer, caseId) {
   // Use the given case only while it is still open; a closed case keeps its recorded outcome.
   const given = caseId ? await Case.findOne({ _id: caseId, status: 'OPEN' }) : null;
   const c = (given ?? (await latestOpenCase(farmer._id)))?._id;
-  await tellParavet(farmer, c, { urgent: true });
+  await requestCallback(farmer, c, { urgent: true }); // summary + "can you call?" (with consent)
   if (c) {
     await closeCase(c, 'ESCALATED');
     await cancelCaseCheckIns(c);

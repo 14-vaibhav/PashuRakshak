@@ -1,0 +1,663 @@
+{
+  "_meta": {
+    "about": "First-aid library for PashuRakshak (the RAG documents). Each entry: 3-4 plain steps a farmer can do now, taken from a trusted source; every source has an exact quote that rag/build_index.py checks against the downloaded text. The bot shows an entry word for word with its source; AI only chooses which entry, it never writes the steps.",
+    "rules": "No medicine or salt names, no doses, no drenches, no cutting or piercing, no disease names. Danger signs always also get 'call 1962'. Steps from the sources that need a trained person were left out on purpose.",
+    "reviewed": "false: a vet must review every entry before real farmers use it.",
+    "fields": "id, signs (SIGN_CATEGORIES), animals ('*' = all), age (ANY / YOUNG / ADULT / PREGNANT), levels (GREEN / AMBER / RED), title.en, steps.en, keywords (any language, for search), sources [{id, at, quote}]. hi / kn go next to en when translated (finals).",
+    "updated": "2026-12-09"
+  },
+  "entries": [
+    {
+      "id": "BLEEDING_WOUND",
+      "signs": ["BLEEDING", "SKIN"],
+      "animals": "*",
+      "age": "ANY",
+      "levels": ["AMBER", "RED"],
+      "title": { "en": "Bleeding wound" },
+      "steps": { "en": [
+        "Press a clean cloth hard on the wound.",
+        "If blood soaks through, put another cloth on top. Do not remove the first one.",
+        "Keep pressing until the bleeding stops, then wash the wound with clean water.",
+        "Big or deep wound, or bleeding will not stop: call 1962 while you press."
+      ] },
+      "keywords": ["blood", "cut", "wound bleeding", "khoon", "khoon beh raha", "chot", "खून", "खून बह रहा", "चोट", "ರಕ್ತ", "ಗಾಯ"],
+      "sources": [
+        { "id": "FAO_PAHC_GENERAL", "at": "Unit 73: Wounds and bleeding", "quote": "Bleeding from small or surface wounds can be stopped by pressing down hard on the wound with a clean cloth. If the blood soaks through the cloth put another on top rather than remove the first one." },
+        { "id": "FAO_PAHC_GENERAL", "at": "Unit 73: Wounds and bleeding", "quote": "You will need veterinary help to deal with bleeding from large or deep wounds." }
+      ]
+    },
+    {
+      "id": "BLEEDING_HORN",
+      "signs": ["BLEEDING"],
+      "animals": ["cattle", "buffalo", "goat", "sheep"],
+      "age": "ANY",
+      "levels": ["GREEN", "AMBER", "RED"],
+      "title": { "en": "Broken horn, bleeding" },
+      "steps": { "en": [
+        "Put a pad or folded clean cloth on the broken horn.",
+        "Hold it in place with a bandage or cloth strip.",
+        "Keep the animal tied and calm so it does not knock the horn.",
+        "If bleeding does not stop, call 1962."
+      ] },
+      "keywords": ["horn broken", "seeng toot gaya", "seeng se khoon", "सींग टूट", "सींग से खून", "ಕೊಂಬು ಮುರಿದಿದೆ"],
+      "sources": [
+        { "id": "FAO_PAHC_GENERAL", "at": "Unit 73: Wounds and bleeding", "quote": "If the horn of an animal is broken, try to stop the bleeding by putting a pad or clean cloth on it and holding it in place with a bandage." }
+      ]
+    },
+    {
+      "id": "BLEEDING_INSIDE",
+      "signs": ["BLEEDING", "COLLAPSE", "BREATHING"],
+      "animals": "*",
+      "age": "ANY",
+      "levels": ["RED"],
+      "title": { "en": "Weak and breathing fast after an accident or birth" },
+      "steps": { "en": [
+        "Keep the animal in a quiet, warm place.",
+        "Do not make it walk: it may fall.",
+        "Offer clean drinking water.",
+        "Call 1962 now. Bleeding inside the body is dangerous."
+      ] },
+      "keywords": ["accident", "hit by vehicle", "fell", "weak after calving", "bleeding inside", "ghabrahat", "durghatna", "दुर्घटना", "कमजोर", "ಅಪಘಾತ"],
+      "sources": [
+        { "id": "FAO_PAHC_GENERAL", "at": "Unit 73: Wounds and bleeding", "quote": "The signs of internal bleeding are that the animal becomes weak and the rate of breathing increases. An animal with internal bleeding should be placed in a quiet, warm place and should be given water with a pinch of salt in it. Do not try to walk the animal as it may collapse and die." }
+      ]
+    },
+    {
+      "id": "WOUND_SMALL",
+      "signs": ["SKIN"],
+      "animals": "*",
+      "age": "ANY",
+      "levels": ["GREEN", "AMBER"],
+      "title": { "en": "Small wound or cut" },
+      "steps": { "en": [
+        "Wash the wound with clean salt water and remove all dirt.",
+        "Keep flies away from it: flies lay eggs that become maggots.",
+        "Keep the animal in a clean, dry place.",
+        "Check the wound every day. Pus, maggots or a bad smell: show a vet."
+      ] },
+      "keywords": ["wound", "cut", "scratch", "thorn", "wire cut", "ghaav", "zakhm", "घाव", "ज़ख्म", "कट गया", "ಗಾಯ"],
+      "sources": [
+        { "id": "FAO_PAHC_GENERAL", "at": "Unit 73: Wounds and bleeding", "quote": "If there is not too much bleeding, clean the wound with salt water and remove all dirt from it." },
+        { "id": "FAO_DAIRY_V5", "at": "PDF page 55", "quote": "A very important measure is to prevent insects such as flies laying their eggs on a wound because the fly larvae normally penetrate into the tissues causing extensive damage" }
+      ]
+    },
+    {
+      "id": "WOUND_OLD",
+      "signs": ["SKIN"],
+      "animals": "*",
+      "age": "ANY",
+      "levels": ["AMBER", "RED"],
+      "title": { "en": "Old wound with maggots or bad smell" },
+      "steps": { "en": [
+        "Keep the animal away from the others in a clean, dry place.",
+        "Keep flies off the wound.",
+        "Do not put anything into the wound yourself.",
+        "Show a vet today. A black, bad-smelling wound needs a vet at once."
+      ] },
+      "keywords": ["maggots", "worms in wound", "keede", "keede pad gaye", "sadan", "badboo", "कीड़े", "घाव में कीड़े", "बदबू", "ಹುಳು"],
+      "sources": [
+        { "id": "FAO_PAHC_GENERAL", "at": "Unit 73: Wounds and bleeding", "quote": "If wounds are left without treatment maggots will infest the wound and cause more damage." },
+        { "id": "FAO_PAHC_GENERAL", "at": "Unit 73: Wounds and bleeding", "quote": "The wound worsens and turns black in colour with a very bad smell. Ask your veterinarian for help immediately." }
+      ]
+    },
+    {
+      "id": "FEVER",
+      "signs": ["FEVER"],
+      "animals": "*",
+      "age": "ANY",
+      "levels": ["GREEN"],
+      "title": { "en": "Fever" },
+      "steps": { "en": [
+        "Keep the animal away from the others.",
+        "Keep it in a shady, cool place.",
+        "Give plenty of clean, fresh water and some good feed.",
+        "Watch it for a day or two. Not eating, drinking or moving normally: show a vet."
+      ] },
+      "keywords": ["fever", "hot body", "temperature", "bukhar", "tap", "garam sharir", "बुखार", "शरीर गरम", "ಜ್ವರ"],
+      "sources": [
+        { "id": "FAO_PAHC_GENERAL", "at": "Unit 70: Fever", "quote": "If an animal has a fever, separate it from the others and keep it in a shady, cool place with plenty of clean, fresh water. If the animal has a slight fever and shows no diarrhoea, constipation, discharge from the eye or mouth or any other signs of ill health, it should be given some good feed. Keep a check on it for a day or two to see if the fever drops." }
+      ]
+    },
+    {
+      "id": "FEVER_HIGH",
+      "signs": ["FEVER"],
+      "animals": "*",
+      "age": "ANY",
+      "levels": ["AMBER", "RED"],
+      "title": { "en": "High fever with other signs" },
+      "steps": { "en": [
+        "Keep the animal away from the others, in a shady, cool place.",
+        "Give only clean, fresh water.",
+        "Show a vet today: high fever with loose dung, a discharge or not eating needs a vet."
+      ] },
+      "keywords": ["high fever", "very hot", "fever and loose motion", "tez bukhar", "bahut bukhar", "तेज़ बुखार", "ತೀವ್ರ ಜ್ವರ"],
+      "sources": [
+        { "id": "FAO_PAHC_GENERAL", "at": "Unit 70: Fever", "quote": "If the animal has a high fever and diarrhoea, a discharge or other signs of ill health you should give it only clean fresh water and if possible get veterinary help." }
+      ]
+    },
+    {
+      "id": "LOOSE_DUNG",
+      "signs": ["LOOSE_DUNG"],
+      "animals": "*",
+      "age": "ANY",
+      "levels": ["GREEN", "AMBER"],
+      "title": { "en": "Loose dung" },
+      "steps": { "en": [
+        "Give plenty of clean drinking water: loose dung takes water and salt out of the body.",
+        "Do not change its feed suddenly. Remove old, rotten or mouldy feed.",
+        "Keep the animal and the shed clean and dry, away from the others.",
+        "More than two days, fever or blood in the dung: show a vet."
+      ] },
+      "keywords": ["loose motion", "diarrhoea", "watery dung", "dast", "patla gobar", "pechis", "दस्त", "पतला गोबर", "ಭೇದಿ"],
+      "sources": [
+        { "id": "FAO_PAHC_GENERAL", "at": "Unit 68: Diarrhoea and constipation", "quote": "Animals with diarrhoea lose water and salt from their bodies. They become weak, thin and can die." },
+        { "id": "FAO_PAHC_GENERAL", "at": "Unit 68: Diarrhoea and constipation", "quote": "If the diarrhoea continues for more than two days and the body temperature has gone up (see Unit 4) you should ask your veterinarian for help." },
+        { "id": "FAO_PAHC_GENERAL", "at": "Unit 68: Diarrhoea and constipation", "quote": "A sudden change in the animal's feed." }
+      ]
+    },
+    {
+      "id": "LOOSE_DUNG_YOUNG",
+      "signs": ["LOOSE_DUNG"],
+      "animals": "*",
+      "age": "YOUNG",
+      "levels": ["GREEN", "AMBER", "RED"],
+      "title": { "en": "Loose dung in a young animal" },
+      "steps": { "en": [
+        "Keep it warm and dry: cold and wet are very bad for young animals.",
+        "Keep it drinking its mother's milk and clean water.",
+        "Wash its milk bucket or bottle after every feed.",
+        "Show a vet today. Loose dung kills many young animals."
+      ] },
+      "keywords": ["calf loose motion", "bachhde ko dast", "bachhda", "kid diarrhoea", "बछड़े को दस्त", "ಕರುವಿಗೆ ಭೇದಿ"],
+      "sources": [
+        { "id": "FAO_PAHC_GENERAL", "at": "Unit 68: Diarrhoea and constipation", "quote": "It is common in young animals and kills many." },
+        { "id": "FAO_PAHC_RUMINANTS", "at": "Unit 21: Care of the newborn", "quote": "Cold and wet conditions are very bad for the newborn and can cause lung diseases which may kill the animal." },
+        { "id": "FAO_PAHC_RUMINANTS", "at": "Unit 21: Care of the newborn", "quote": "Clean and wash all bottles and buckets after each feeding." }
+      ]
+    },
+    {
+      "id": "GRAIN_OVEREATING",
+      "signs": ["LOOSE_DUNG", "BLOAT", "NOT_EATING"],
+      "animals": ["cattle", "buffalo", "goat", "sheep"],
+      "age": "ANY",
+      "levels": ["AMBER", "RED"],
+      "title": { "en": "Ate too much grain" },
+      "steps": { "en": [
+        "Stop all grain at once and keep the animals away from the grain store.",
+        "Give dry fodder or straw instead.",
+        "Call a vet now: too much grain can kill in a short time."
+      ] },
+      "keywords": ["ate grain", "ate too much wheat", "rice", "jowar", "anaaj kha liya", "gehun kha liya", "zyada daana", "अनाज खा लिया", "गेहूं खा लिया", "ಧಾನ್ಯ ತಿಂದಿದೆ"],
+      "sources": [
+        { "id": "IVRI_LEAFLETS", "at": "PDF page 1", "quote": "Reach to the veterinarian immediately" },
+        { "id": "IVRI_LEAFLETS", "at": "PDF page 1", "quote": "Prevent the accidental ingestion of grains or other easily digestible carbohydrates." },
+        { "id": "IVRI_LEAFLETS", "at": "PDF page 1", "quote": "Providing a consistent supply of dry forage." }
+      ]
+    },
+    {
+      "id": "NOT_EATING",
+      "signs": ["NOT_EATING"],
+      "animals": "*",
+      "age": "ANY",
+      "levels": ["GREEN", "AMBER"],
+      "title": { "en": "Not eating" },
+      "steps": { "en": [
+        "Offer clean water and fresh, good feed. Do not force-feed.",
+        "Open the mouth and look for a thorn, nail or stuck feed.",
+        "Keep it in shade, away from the others, and check if it has fever.",
+        "Not back to eating, drinking and moving normally in a day: show a vet."
+      ] },
+      "keywords": ["not eating", "no appetite", "stopped eating", "chara nahi kha rahi", "khana chhod diya", "चारा नहीं खा रही", "खाना नहीं", "ತಿನ್ನುತ್ತಿಲ್ಲ", "ಮೇವು ತಿನ್ನುತ್ತಿಲ್ಲ"],
+      "sources": [
+        { "id": "FAO_PAHC_GENERAL", "at": "Unit 69: Salivation and mouth problems", "quote": "Open the animal's mouth and check what is causing the problem." },
+        { "id": "FAO_PAHC_GENERAL", "at": "Unit 70: Fever", "quote": "If the animal does not return to normal (eating, drinking and movement) you will have to contact the veterinarian to discover the problem and to how to treat it." }
+      ]
+    },
+    {
+      "id": "CHOKE",
+      "signs": ["NOT_EATING", "BREATHING", "OTHER"],
+      "animals": ["cattle", "buffalo", "goat", "sheep"],
+      "age": "ANY",
+      "levels": ["AMBER", "RED"],
+      "title": { "en": "Feed stuck in the throat" },
+      "steps": { "en": [
+        "Signs: drooling, chewing and trying to swallow again and again.",
+        "Gently push up along the left side of the neck, towards the mouth.",
+        "Do not put your hand or a stick deep into the throat.",
+        "Belly swelling or breathing hard: call 1962 now."
+      ] },
+      "keywords": ["choking", "something stuck in throat", "drooling", "gale mein atka", "laar gir rahi", "गले में अटका", "लार", "ಗಂಟಲಲ್ಲಿ ಸಿಕ್ಕಿದೆ"],
+      "sources": [
+        { "id": "FAO_PAHC_GENERAL", "at": "Unit 69: Salivation and mouth problems", "quote": "Choke in ruminants causes bloat (tympany). The best way to remove the obstruction is to push upward toward the mouth from the outside on the left side of the neck." },
+        { "id": "FAO_PAHC_GENERAL", "at": "Unit 69: Salivation and mouth problems", "quote": "Excessive salivation accompanied by chewing movements may be caused by a number of different things." }
+      ]
+    },
+    {
+      "id": "MOUTH_SORES",
+      "signs": ["NOT_EATING", "FEVER", "OTHER", "LAMENESS"],
+      "animals": ["cattle", "buffalo", "goat", "sheep", "pig"],
+      "age": "ANY",
+      "levels": ["AMBER", "RED"],
+      "title": { "en": "Drooling with mouth sores" },
+      "steps": { "en": [
+        "Keep the animal away from all other animals now: this can spread fast.",
+        "Do not share its water, feed bucket or milking pail.",
+        "Wash your hands after touching it.",
+        "Show a vet today and tell the village para-vet."
+      ] },
+      "keywords": ["mouth blisters", "sores in mouth", "drooling and limping", "muh mein chhale", "khurpaka", "munh khur", "मुंह में छाले", "खुरपका", "ಬಾಯಲ್ಲಿ ಹುಣ್ಣು"],
+      "sources": [
+        { "id": "FAO_PAHC_GENERAL", "at": "Unit 69: Salivation and mouth problems", "quote": "Excessive salivation, mouth lesions and fever are signs of infectious disease and you should get your veterinary officer to look at the animal immediately." },
+        { "id": "TNAU_CATTLE_DISEASES", "at": "Cattle diseases: viral diseases", "quote": "Thorough disinfection of shed, utensils, clothes of attendants." }
+      ]
+    },
+    {
+      "id": "BREATHING",
+      "signs": ["BREATHING"],
+      "animals": "*",
+      "age": "ANY",
+      "levels": ["AMBER", "RED"],
+      "title": { "en": "Breathing trouble" },
+      "steps": { "en": [
+        "Keep the animal still, in shade, away from the others. Do not make it walk.",
+        "Look in the nose for anything stuck.",
+        "Fever or discharge from the nose with breathing trouble is a bad sign.",
+        "Call 1962 or a vet now."
+      ] },
+      "keywords": ["breathing hard", "gasping", "panting", "saans phool rahi", "saans lene mein dikkat", "सांस फूल रही", "सांस में तकलीफ", "ಉಸಿರಾಟ ತೊಂದರೆ"],
+      "sources": [
+        { "id": "FAO_PAHC_GENERAL", "at": "Unit 71: Coughing and breathing problems", "quote": "Breathing problems accompanied by fever and discharge from the nose are very bad signs and mean that the animal has an infection." },
+        { "id": "FAO_PAHC_GENERAL", "at": "Unit 71: Coughing and breathing problems", "quote": "A blockage of the windpipe caused by a foreign body or an abscess will also cause difficulties in breathing." }
+      ]
+    },
+    {
+      "id": "COUGH",
+      "signs": ["BREATHING"],
+      "animals": "*",
+      "age": "ANY",
+      "levels": ["GREEN"],
+      "title": { "en": "Cough, no fever" },
+      "steps": { "en": [
+        "Check the nose and mouth for anything stuck.",
+        "Avoid dusty, powdery feed.",
+        "Check for fever and discharge from the nose or eyes.",
+        "Fever or discharge with the cough: show a vet."
+      ] },
+      "keywords": ["cough", "coughing", "khansi", "khaans raha", "खांसी", "ಕೆಮ್ಮು"],
+      "sources": [
+        { "id": "FAO_PAHC_GENERAL", "at": "Unit 71: Coughing and breathing problems", "quote": "If an animal coughs, and there is no discharge from the nose or a sign of fever, you should suspect a foreign body, dust in the windpipe or lungs or lungworms as causes of the problem." },
+        { "id": "FAO_PAHC_GENERAL", "at": "Unit 71: Coughing and breathing problems", "quote": "Pigs can cough as a result of being given dusty (powdery) feed." },
+        { "id": "FAO_PAHC_GENERAL", "at": "Unit 71: Coughing and breathing problems", "quote": "A cough accompanied by a fever and discharge from the nose and eyes is caused by an infection. You should ask your veterinarian for help" }
+      ]
+    },
+    {
+      "id": "EYE",
+      "signs": ["OTHER", "SWELLING"],
+      "animals": "*",
+      "age": "ANY",
+      "levels": ["GREEN", "AMBER"],
+      "title": { "en": "Red, watery eye" },
+      "steps": { "en": [
+        "Ask someone to hold the animal still.",
+        "With clean hands, gently open the eyelids.",
+        "Remove dirt or a seed with a clean, soft cloth.",
+        "Eye too swollen to open, or both eyes with fever: do not force it, show a vet."
+      ] },
+      "keywords": ["eye", "eye watering", "eye red", "aankh", "aankh se paani", "aankh laal", "आंख", "आंख से पानी", "ಕಣ್ಣು"],
+      "sources": [
+        { "id": "FAO_PAHC_GENERAL", "at": "Unit 72: Eye problems", "quote": "Ask someone to control the animal for you if it has a foreign body (dirt, sand) in the eye." },
+        { "id": "FAO_PAHC_GENERAL", "at": "Unit 72: Eye problems", "quote": "Use a clean, soft cloth to remove the foreign body from the eye." },
+        { "id": "FAO_PAHC_GENERAL", "at": "Unit 72: Eye problems", "quote": "If you cannot open a swollen eye do not force the eyelids open. You must get veterinary help." }
+      ]
+    },
+    {
+      "id": "BLOAT",
+      "signs": ["BLOAT"],
+      "animals": ["cattle", "buffalo", "goat", "sheep"],
+      "age": "ANY",
+      "levels": ["RED"],
+      "title": { "en": "Bloated belly" },
+      "steps": { "en": [
+        "Keep the animal standing, front feet higher than the back feet.",
+        "Tie a stick across its mouth like a horse's bit, so it can burp the gas out.",
+        "Walk it slowly and gently rub the swollen left side of the belly.",
+        "Call 1962 now: bloat can kill in a few hours."
+      ] },
+      "keywords": ["bloat", "belly swollen", "stomach swollen", "gas", "afara", "pet phool gaya", "pet phoolna", "अफारा", "पेट फूल गया", "ಹೊಟ್ಟೆ ಉಬ್ಬರ"],
+      "sources": [
+        { "id": "FAO_DAIRY_V5", "at": "PDF page 28", "quote": "keeping the front part of your animal higher than the rear" },
+        { "id": "FAO_PAHC_RUMINANTS", "at": "Unit 8: Bloat (tympany)", "quote": "Making the animal belch is one way of treating bloat. You can do this by:" },
+        { "id": "FAO_PAHC_RUMINANTS", "at": "Unit 8: Bloat (tympany)", "quote": "Tying a stick in the mouth, crosswise like a horse's bit." },
+        { "id": "FAO_PAHC_RUMINANTS", "at": "Unit 8: Bloat (tympany)", "quote": "in bad cases of bloat the animal will be found lying on its side and death can occur in a few hours." },
+        { "id": "IVRI_LEAFLETS", "at": "PDF page 2", "quote": "Reach out to the veterinarian immediately" }
+      ]
+    },
+    {
+      "id": "CALVING_DIFFICULT",
+      "signs": ["CALVING"],
+      "animals": ["cattle", "buffalo", "goat", "sheep"],
+      "age": "PREGNANT",
+      "levels": ["RED"],
+      "title": { "en": "Difficult calving" },
+      "steps": { "en": [
+        "Call 1962 now if you see only the head, the head and one leg, or two legs and no head.",
+        "Also call if the water bag burst and no feet or head have come.",
+        "Wash your hands and her back end with soap and clean water. Keep nails short.",
+        "Keep her calm in a clean place. Do not pull the calf hard."
+      ] },
+      "keywords": ["difficult calving", "calf stuck", "cannot give birth", "byaane mein dikkat", "bachha atka", "bachha fansa", "ब्याने में दिक्कत", "बच्चा अटका", "ಕರು ಹಾಕಲು ತೊಂದರೆ"],
+      "sources": [
+        { "id": "FAO_PAHC_RUMINANTS", "at": "Unit 19: Calving (parturition)", "quote": "(1) Only the head of the calf has appeared." },
+        { "id": "FAO_PAHC_RUMINANTS", "at": "Unit 19: Calving (parturition)", "quote": "Sometimes the water bag will burst but neither the feet nor the head will have appeared. This is a very difficult position to sort out and if you can you should immediately ask your veterinarian for help." },
+        { "id": "FAO_PAHC_RUMINANTS", "at": "Unit 19: Calving (parturition)", "quote": "Wash the area around the vulva and wash your hands well. Make sure that your fingernails are cut short and are thoroughly clean." }
+      ]
+    },
+    {
+      "id": "AFTER_CALVING",
+      "signs": ["CALVING", "OTHER"],
+      "animals": ["cattle", "buffalo", "goat", "sheep"],
+      "age": "ANY",
+      "levels": ["GREEN", "AMBER"],
+      "title": { "en": "Care after calving" },
+      "steps": { "en": [
+        "Give her clean water to drink right away: she will be thirsty.",
+        "The afterbirth should come out within 24 hours.",
+        "Afterbirth not out after 24 hours: show a vet. Do not pull it hard."
+      ] },
+      "keywords": ["after calving", "afterbirth not out", "jer nahi giri", "jer", "placenta", "जेर नहीं गिरी", "ಮಾಸು ಬಿದ್ದಿಲ್ಲ"],
+      "sources": [
+        { "id": "FAO_PAHC_RUMINANTS", "at": "Unit 19: Calving (parturition)", "quote": "Give the cow clean water to drink immediately after she has calved as she will be thirsty." },
+        { "id": "FAO_PAHC_RUMINANTS", "at": "Unit 19: Calving (parturition)", "quote": "The afterbirth should have come away by 24 hours after the birth. If the afterbirth remains in the uterus it will cause an infection and you will need to get your veterinarian to help." }
+      ]
+    },
+    {
+      "id": "NEWBORN_NOT_BREATHING",
+      "signs": ["CALVING", "BREATHING", "COLLAPSE"],
+      "animals": ["cattle", "buffalo", "goat", "sheep"],
+      "age": "YOUNG",
+      "levels": ["RED"],
+      "title": { "en": "Newborn not breathing" },
+      "steps": { "en": [
+        "Clear the sticky fluid from its nose and mouth.",
+        "Keep its head lower than its back.",
+        "Press the chest firmly with your palm, again and again.",
+        "Tickle inside the nose with a straw to make it sneeze and breathe."
+      ] },
+      "keywords": ["newborn not breathing", "calf not breathing", "bachha saans nahi le raha", "naya bachha", "नवजात", "बछड़ा सांस नहीं", "ಕರು ಉಸಿರಾಡುತ್ತಿಲ್ಲ"],
+      "sources": [
+        { "id": "FAO_PAHC_RUMINANTS", "at": "Unit 19: Calving (parturition)", "quote": "Clean the mucous (sticky fluid) from the nose and mouth and check that the calf is breathing normally. If it is not breathing you must act immediately by:" },
+        { "id": "FAO_PAHC_RUMINANTS", "at": "Unit 19: Calving (parturition)", "quote": "Pump the chest with the palm of your hand." },
+        { "id": "FAO_PAHC_RUMINANTS", "at": "Unit 19: Calving (parturition)", "quote": "Keep the calf's head lower than its back." },
+        { "id": "FAO_PAHC_RUMINANTS", "at": "Unit 19: Calving (parturition)", "quote": "Insert a straw into its nose in an attempt to make it sneeze and start breathing." }
+      ]
+    },
+    {
+      "id": "NEWBORN_WEAK",
+      "signs": ["NOT_EATING", "OTHER", "COLLAPSE"],
+      "animals": ["cattle", "buffalo", "goat", "sheep"],
+      "age": "YOUNG",
+      "levels": ["GREEN", "AMBER", "RED"],
+      "title": { "en": "Weak newborn, not drinking" },
+      "steps": { "en": [
+        "Help it suckle its mother's first milk as soon as possible.",
+        "Give it the first milk for at least four days. Do not take it for people.",
+        "Keep it warm and dry, out of cold and wet.",
+        "Not drinking at all: show a vet today."
+      ] },
+      "keywords": ["calf weak", "calf not drinking milk", "not suckling", "bachhda doodh nahi pi raha", "kheens", "kharwas", "बछड़ा दूध नहीं पी रहा", "खीस", "ಕರು ಹಾಲು ಕುಡಿಯುತ್ತಿಲ್ಲ"],
+      "sources": [
+        { "id": "FAO_PAHC_RUMINANTS", "at": "Unit 19: Calving (parturition)", "quote": "Allow the calf to suckle from its mother as soon as possible so that it takes in the colostrum" },
+        { "id": "FAO_PAHC_RUMINANTS", "at": "Unit 19: Calving (parturition)", "quote": "You must allow the calf to take colostrum for at least four days after its birth." },
+        { "id": "FAO_PAHC_RUMINANTS", "at": "Unit 21: Care of the newborn", "quote": "Remember that most newborn animals die because of lack of food." }
+      ]
+    },
+    {
+      "id": "UDDER",
+      "signs": ["UDDER"],
+      "animals": ["cattle", "buffalo", "goat", "sheep"],
+      "age": "ANY",
+      "levels": ["GREEN", "AMBER", "RED"],
+      "title": { "en": "Hot, swollen udder or bad milk" },
+      "steps": { "en": [
+        "Wash your hands. Bathe the sore part of the udder with cold water.",
+        "Milk that part out fully, morning and night. Throw that milk away.",
+        "Dry and gently rub the udder. Milk this animal last.",
+        "Not better in a day, or the animal stops eating: show a vet."
+      ] },
+      "keywords": ["udder swollen", "clots in milk", "blood in milk", "than sujan", "doodh mein chhichde", "thanela", "थन में सूजन", "दूध फटा", "ಕೆಚ್ಚಲು ಬಾವು"],
+      "sources": [
+        { "id": "FAO_PAHC_RUMINANTS", "at": "Unit 22: Milk production and the udder", "quote": "A treatment which is now preferred is to bathe the affected quarter with cold water and then milk out the quarter. The udder is then dried and massaged. This is repeated morning and night until the udder returns to normal." },
+        { "id": "FAO_PAHC_RUMINANTS", "at": "Unit 22: Milk production and the udder", "quote": "Any animal with mastitis (or other disease) should always be milked last." },
+        { "id": "FAO_PAHC_RUMINANTS", "at": "Unit 22: Milk production and the udder", "quote": "Only use milk from healthy animals." }
+      ]
+    },
+    {
+      "id": "TEAT_SORE",
+      "signs": ["UDDER", "SKIN"],
+      "animals": ["cattle", "buffalo", "goat", "sheep"],
+      "age": "ANY",
+      "levels": ["GREEN", "AMBER"],
+      "title": { "en": "Red, swollen or cracked teat" },
+      "steps": { "en": [
+        "Wash your hands before every milking.",
+        "Keep the floor where she lies clean and dry.",
+        "Show the teat to a vet early, before it gets worse."
+      ] },
+      "keywords": ["teat swollen", "teat cracked", "thhan", "thhan phata", "थन फटा", "ಮೊಲೆ"],
+      "sources": [
+        { "id": "TNAU_CATTLE", "at": "Thelitis", "quote": "The milker’s hand should be clean before each milking." },
+        { "id": "TNAU_CATTLE", "at": "Thelitis", "quote": "The animal’s environment should be clean and hygienic." },
+        { "id": "TNAU_CATTLE", "at": "Thelitis", "quote": "Affected animals should be given with earlier treatment to avoid destruction of teat." }
+      ]
+    },
+    {
+      "id": "LAMENESS",
+      "signs": ["LAMENESS"],
+      "animals": "*",
+      "age": "ANY",
+      "levels": ["GREEN", "AMBER"],
+      "title": { "en": "Limping" },
+      "steps": { "en": [
+        "Let the animal rest on dry ground. Do not make it walk far.",
+        "Look at the hoof for a stone, thorn, nail or glass.",
+        "Wash the hoof with clean water and keep it dry.",
+        "Hoof smelly, hot or swollen: show a vet."
+      ] },
+      "keywords": ["limping", "lame", "leg pain", "hoof", "langda raha", "pair mein dard", "khur", "लंगड़ा", "पैर में दर्द", "खुर", "ಕುಂಟುತ್ತಿದೆ"],
+      "sources": [
+        { "id": "FAO_PAHC_RUMINANTS", "at": "Unit 11: Foot (hoof) care", "quote": "In some places where the ground is too wet the foot can get infected and it becomes smelly and painful." },
+        { "id": "FAO_PAHC_GENERAL", "at": "Unit 73: Wounds and bleeding", "quote": "Animals can be injured by the horns and bites of other animals, thorns and sharp objects such as glass, wire and nails." }
+      ]
+    },
+    {
+      "id": "BROKEN_BONE",
+      "signs": ["LAMENESS", "COLLAPSE"],
+      "animals": "*",
+      "age": "ANY",
+      "levels": ["RED"],
+      "title": { "en": "Possible broken leg" },
+      "steps": { "en": [
+        "Signs: sudden pain, will not use the leg, swelling, or a cracking sound.",
+        "Keep the animal still. Do not make it walk.",
+        "Call 1962 or a vet now."
+      ] },
+      "keywords": ["broken leg", "fracture", "leg broken", "haddi toot gayi", "pair toot gaya", "हड्डी टूट", "पैर टूट", "ಮೂಳೆ ಮುರಿದಿದೆ"],
+      "sources": [
+        { "id": "FAO_PAHC_GENERAL", "at": "Unit 74: Fractures (broken bones)", "quote": "Sudden pain and an abnormal movement (lameness) often mean a fracture." },
+        { "id": "FAO_PAHC_GENERAL", "at": "Unit 74: Fractures (broken bones)", "quote": "In the case of a large animal you must prevent the animal moving and ask for help from your veterinarian." }
+      ]
+    },
+    {
+      "id": "LUMP_PUS",
+      "signs": ["SWELLING", "SKIN"],
+      "animals": "*",
+      "age": "ANY",
+      "levels": ["GREEN", "AMBER"],
+      "title": { "en": "Hot, painful lump" },
+      "steps": { "en": [
+        "Do not cut or burst it yourself.",
+        "Put a cloth soaked in warm water on it for 10 minutes, a few times a day.",
+        "Wash your hands after touching it.",
+        "Deep lump with fever, or a lump under the jaw: show a vet."
+      ] },
+      "keywords": ["lump", "boil", "abscess", "gaanth", "phoda", "pus", "गांठ", "फोड़ा", "मवाद", "ಗಂಟು"],
+      "sources": [
+        { "id": "FAO_PAHC_GENERAL", "at": "Unit 75: Lumps under the skin", "quote": "An abscess is a swollen, red and painful lump under the skin. It contains pus (yellowish matter)." },
+        { "id": "FAO_PAHC_GENERAL", "at": "Unit 75: Lumps under the skin", "quote": "If the abscess is not ready to open soak a cloth in hot water and put it over the abscess for 10 minutes at a time." },
+        { "id": "FAO_PAHC_GENERAL", "at": "Unit 75: Lumps under the skin", "quote": "If the abscess is deep under the skin and does not break and the animal has a fever, you will need to ask your veterinarian for help." }
+      ]
+    },
+    {
+      "id": "LUMP_BRUISE",
+      "signs": ["SWELLING"],
+      "animals": "*",
+      "age": "ANY",
+      "levels": ["GREEN"],
+      "title": { "en": "Soft lump after a kick or hit" },
+      "steps": { "en": [
+        "A soft lump that is not hot or painful is usually a bruise.",
+        "Leave it alone: it goes in 2 to 3 weeks.",
+        "Hard lump that keeps growing: show a vet."
+      ] },
+      "keywords": ["bruise", "kicked", "soft swelling", "maar lagi", "laat lagi", "चोट की सूजन", "ಊತ"],
+      "sources": [
+        { "id": "FAO_PAHC_GENERAL", "at": "Unit 75: Lumps under the skin", "quote": "This will result if an animal has been kicked or beaten. The lump is soft and not hot or painful and will disappear in 2 to 3 weeks." },
+        { "id": "FAO_PAHC_GENERAL", "at": "Unit 75: Lumps under the skin", "quote": "You will need to ask your veterinarian for advice on an animal which develops this type of lump." }
+      ]
+    },
+    {
+      "id": "SWELLING_SUDDEN",
+      "signs": ["SWELLING", "LAMENESS", "FEVER"],
+      "animals": ["cattle", "buffalo"],
+      "age": "ANY",
+      "levels": ["AMBER", "RED"],
+      "title": { "en": "Sudden swelling on the leg or shoulder, limping" },
+      "steps": { "en": [
+        "A sudden swelling that crackles when pressed, with limping, is an emergency.",
+        "Keep the animal away from the others.",
+        "Call 1962 now: this can kill within a day."
+      ] },
+      "keywords": ["swelling crackles", "sudden swelling on thigh", "young cattle swelling", "jaangh mein sujan", "achanak sujan", "अचानक सूजन", "ಹಠಾತ್ ಊತ"],
+      "sources": [
+        { "id": "TNAU_CATTLE_DISEASES", "at": "Cattle diseases: bacterial diseases", "quote": "Crepitating swelling in the hind or fore quarter, lameness, muscles shows trembling with violent twitching. Death usually occurs within 24 hours." }
+      ]
+    },
+    {
+      "id": "POISONING",
+      "signs": ["POISONING"],
+      "animals": "*",
+      "age": "ANY",
+      "levels": ["RED"],
+      "title": { "en": "Possible poisoning" },
+      "steps": { "en": [
+        "Move all animals away from the feed, water, plants or spray it took.",
+        "Keep the packet or a sample of what it ate, to show the vet.",
+        "Do not give anything by mouth unless a vet says so.",
+        "Call 1962 now."
+      ] },
+      "keywords": ["poison", "pesticide", "ate spray", "urea", "zeher", "zehar kha liya", "keetnashak", "जहर", "कीटनाशक", "यूरिया", "ವಿಷ"],
+      "sources": [
+        { "id": "FAO_PAHC_GENERAL", "at": "Unit 76: Poisoning", "quote": "You can not do much in a case of poisoning. You should ask for veterinary help as soon as possible. Try to discover what caused the poisoning and stop other animals from being poisoned." },
+        { "id": "FAO_DAIRY_V5", "at": "PDF page 37", "quote": "The first-aid measures depend on the cause of the poisoning." }
+      ]
+    },
+    {
+      "id": "SNAKE_BITE",
+      "signs": ["POISONING", "SWELLING"],
+      "animals": "*",
+      "age": "ANY",
+      "levels": ["RED"],
+      "title": { "en": "Snake bite" },
+      "steps": { "en": [
+        "Keep the animal still and calm. Do not make it walk.",
+        "Look for two small, deep holes, mostly on the face or legs.",
+        "Do not cut or suck the bite.",
+        "Call 1962 now: it needs an injection only a vet can give."
+      ] },
+      "keywords": ["snake bite", "snake", "saanp ne kaata", "saanp", "सांप ने काटा", "ಹಾವು ಕಚ್ಚಿದೆ"],
+      "sources": [
+        { "id": "FAO_PAHC_GENERAL", "at": "Unit 76: Poisoning", "quote": "Animals are mainly bitten in the face and legs." },
+        { "id": "FAO_PAHC_GENERAL", "at": "Unit 76: Poisoning", "quote": "You should send for veterinary help immediately as it will be necessary to give the animal an injection against the snake poison." }
+      ]
+    },
+    {
+      "id": "DOWNER",
+      "signs": ["COLLAPSE"],
+      "animals": ["cattle", "buffalo"],
+      "age": "ANY",
+      "levels": ["RED"],
+      "title": { "en": "Lying down, cannot get up" },
+      "steps": { "en": [
+        "Give dry bedding. On a cement floor, spread sand or sawdust so she does not slip.",
+        "If tied, tie her loosely, with a rope you can cut fast.",
+        "Call 1962 now.",
+        "Tell the vet: milk yield, recent calving, feed, and any treatment given."
+      ] },
+      "keywords": ["cannot get up", "lying down", "collapsed", "uth nahi rahi", "baith gayi", "gir gayi", "उठ नहीं रही", "बैठ गई", "ಎದ್ದೇಳುತ್ತಿಲ್ಲ"],
+      "sources": [
+        { "id": "FAO_DAIRY_V5", "at": "PDF page 29", "quote": "Tie the animal loosely with a rope which can be cut off easily if there is a danger of the cow being strangled from struggling." },
+        { "id": "FAO_DAIRY_V5", "at": "PDF page 29", "quote": "Make the cow comfortable by providing dry bedding and if she is on a cement floor sprinkle some sawdust, sand or grit around the hind feet, to make it easier for her to stand without slipping." },
+        { "id": "FAO_DAIRY_V5", "at": "PDF page 29", "quote": "It would be a good practice to collect all possible information such as the following and make it available to the vet on his arrival." }
+      ]
+    },
+    {
+      "id": "FITS",
+      "signs": ["FITS"],
+      "animals": "*",
+      "age": "ANY",
+      "levels": ["RED"],
+      "title": { "en": "Fits, shaking or staggering" },
+      "steps": { "en": [
+        "Keep people and other animals away from it.",
+        "Move hard objects out of the way. Do not put anything in its mouth.",
+        "Check if it ate urea-treated straw, spray or a new plant. Keep a sample.",
+        "Call 1962 now."
+      ] },
+      "keywords": ["fits", "seizure", "convulsions", "shaking", "staggering", "daure", "kaanp rahi", "mirgi", "दौरे", "कांप रही", "ಸೆಳೆತ"],
+      "sources": [
+        { "id": "FAO_DAIRY_V5", "at": "PDF page 37", "quote": "The symptoms are frothing at the mouth, staggering, trembling, gasping and laboured breathing and convulsions in severe cases." },
+        { "id": "FAO_DAIRY_V5", "at": "PDF page 37", "quote": "they may be given straw with too high a concentration of urea." }
+      ],
+      "note": "Steps 1-2 are general safety advice, not from the source: vet review needed."
+    },
+    {
+      "id": "POULTRY_SICK",
+      "signs": ["FEVER", "NOT_EATING", "LOOSE_DUNG", "BREATHING", "OTHER"],
+      "animals": ["poultry"],
+      "age": "ANY",
+      "levels": ["GREEN", "AMBER", "RED"],
+      "title": { "en": "Sick birds" },
+      "steps": { "en": [
+        "Separate sick birds from the healthy ones.",
+        "Give shelter, clean feed and clean water.",
+        "Do not let the flock wander and eat whatever it finds.",
+        "Many birds sick or dying: call a vet today."
+      ] },
+      "keywords": ["hen sick", "chicken sick", "birds dying", "murgi bimar", "murgiyan mar rahi", "मुर्गी बीमार", "ಕೋಳಿ"],
+      "sources": [
+        { "id": "FAO_PAHC_POULTRY", "at": "Unit 49: Keeping chickens and ducks", "quote": "Providing shelter, food and clean water to these birds will result in more meat and eggs." },
+        { "id": "FAO_PAHC_POULTRY", "at": "Unit 49: Keeping chickens and ducks", "quote": "It is not a good practice to allow chickens, ducks and other birds to freely wander around the community to feed and drink whatever they can find." },
+        { "id": "FAO_PAHC_POULTRY", "at": "Unit 49: Keeping chickens and ducks", "quote": "Birds can easily become sick and some diseases kill many birds." }
+      ]
+    },
+    {
+      "id": "GENERAL",
+      "signs": ["OTHER"],
+      "animals": "*",
+      "age": "ANY",
+      "levels": ["GREEN", "AMBER", "RED"],
+      "title": { "en": "Basic care until a vet sees it" },
+      "steps": { "en": [
+        "Keep the animal away from the others.",
+        "Keep it in a shady, cool place with plenty of clean water.",
+        "Watch if it eats, drinks and moves normally.",
+        "Not normal by tomorrow, or getting worse: show a vet."
+      ] },
+      "keywords": ["sick", "not well", "weak", "bimar", "theek nahi", "बीमार", "ठीक नहीं", "ಹುಷಾರಿಲ್ಲ"],
+      "sources": [
+        { "id": "FAO_PAHC_GENERAL", "at": "Unit 70: Fever", "quote": "separate it from the others and keep it in a shady, cool place with plenty of clean, fresh water." },
+        { "id": "FAO_PAHC_GENERAL", "at": "Unit 70: Fever", "quote": "If the animal does not return to normal (eating, drinking and movement) you will have to contact the veterinarian" }
+      ]
+    }
+  ]
+}

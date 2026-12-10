@@ -1,0 +1,47 @@
+// Owned by B. The medicine verdict: checkMedicine -> Treatment -> vet-reviewed VERDICT_* line (text + voice).
+// Its own file so the symptom questions (triage.js) can give the verdict after the questions
+// without triage.js and treatment.js importing each other.
+import { Farmer } from '../../db/models.js';
+import { VERDICTS } from '../../../shared/constants.js';
+import { checkMedicine } from '../../safety/checkMedicine.js';
+import { addTreatment } from '../../db/helpers.js';
+import { scheduleWaitingPeriodEnd } from '../../scheduler/jobs.js';
+import { say } from '../messages.js';
+
+export const MILK_ANIMALS = ['cattle', 'buffalo', 'goat', 'sheep'];
+
+/** checkMedicine -> Treatment -> vet-reviewed VERDICT_* line as text + voice -> schedule MILK_SAFE. */
+export async function giveVerdict(farmer, caseDoc, animalType, { label, match, photoPath }) {
+  const v = await checkMedicine(match.saltIds, animalType, match.expiry ?? null);
+  const tr = await addTreatment(caseDoc._id, {
+    productId: match.productId,
+    saltIds: match.saltIds,
+    label,
+    photoPath,
+    verdict: v.verdict,
+    reasons: v.reasons,
+    waitingDays: v.waitingDays,
+  });
+
+  const brand = label?.brand || label?.salt || '';
+  const milkDays = v.waitingDays?.milk;
+  const eggDays = v.waitingDays?.egg;
+  let key = `VERDICT_${v.verdict}`;
+  if (v.verdict === VERDICTS.SAFE) {
+    // Poultry: tell the egg waiting days when the vet-checked list knows them.
+    if (animalType === 'poultry' && typeof eggDays === 'number') key = 'VERDICT_SAFE_EGG';
+    else if (!MILK_ANIMALS.includes(animalType)) key = 'VERDICT_SAFE_PLAIN';
+    else if (typeof milkDays !== 'number') key = 'VERDICT_SAFE_NO_MILK_DAYS';
+  }
+  await say(farmer, key, { brand, milkDays, eggDays }, { voice: true });
+  if (v.reasons.includes('EXPIRY_UNKNOWN')) await say(farmer, 'EXPIRY_UNKNOWN', {}, { voice: true });
+
+  // Reported by a para-vet: the farmer also gets the verdict on their own phone (SMS / call), in their language.
+  if (String(caseDoc.farmer) !== String(farmer._id)) {
+    const owner = await Farmer.findById(caseDoc.farmer);
+    if (owner) await say(owner, key, { brand, milkDays, eggDays }, { voice: true });
+  }
+
+  if (MILK_ANIMALS.includes(animalType)) await scheduleWaitingPeriodEnd(tr);
+  return { verdict: v, treatment: tr };
+}
