@@ -241,6 +241,17 @@ test('the live chat masks phone numbers and says who is a para-vet', async () =>
   assert.ok(body.includes('••••0021') && !body.includes(PHONE));
 });
 
+test('an emergency in a new farmer\'s very first message: help first, then sign-up', async () => {
+  await from(PHONE).text('bakri ko saanp ne kaata');
+  const got = sent(PHONE).filter((m) => m.kind !== 'audio');
+  assert.ok(got[0].text.includes('POISONING step 1'), 'first aid first');
+  assert.equal(got[1].text, hi('DANGER_CALL_1962'));
+  assert.deepEqual(got[2].ids, ['LANG_hi', 'LANG_kn']);
+  fakes.outbox.length = 0;
+  await from('919811100099').text('namaste');
+  assert.equal(sent('919811100099').length, 1, 'an ordinary first message only asks the language');
+});
+
 test('a danger word mid-questions records the first aid and urgency on the case', async () => {
   await readyFarmer();
   const f = from(PHONE);
