@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { usePoll, titleCase } from '../api.js';
-import { Card, Loading } from '../components/ui.jsx';
+import { Card, Loading, TRIAGE } from '../components/ui.jsx';
 import { StatTile, BarList, DailyColumns, STATUS, SERIES } from '../components/charts.jsx';
 import { RisingCard } from '../components/RisingAlerts.jsx';
 
@@ -19,7 +19,9 @@ const OUTCOME_ROWS = [
   ['NO_RESPONSE', 'No response', STATUS.neutral, '🔕'],
 ];
 
-export default function Overview() {
+const TRIAGE_COLOR = { RED: STATUS.critical, AMBER: STATUS.warning, GREEN: STATUS.good };
+
+export default function Overview({ canOpenCases = false }) {
   const { data: s, error } = usePoll('/api/stats?days=30', 10000);
   if (!s) return <Loading error={error} />;
   const pct = (x) => (x === null ? '—' : `${Math.round(x * 100)}%`);
@@ -58,6 +60,26 @@ export default function Overview() {
         <Card title="Medicine verdicts">
           <BarList rows={VERDICT_ROWS.map(([k, label, color, icon]) => ({ key: k, label, color, icon, value: s.verdicts[k] }))} />
           <p className="mt-3 text-xs text-slate-500">Every verdict comes from the vet-checked medicine list, never from AI.</p>
+        </Card>
+      </div>
+
+      <div className="grid gap-4 lg:grid-cols-3">
+        <Card title="How urgent cases were">
+          <BarList rows={['RED', 'AMBER', 'GREEN'].map((k) => ({ key: k, label: TRIAGE[k].label, icon: TRIAGE[k].icon, color: TRIAGE_COLOR[k], value: s.triage[k] }))} />
+          <p className="mt-3 text-xs text-slate-500">From the symptom questions. First aid sent for {s.firstAidSent} cases.</p>
+        </Card>
+        <Card title="Vet call-backs">
+          <BarList
+            rows={[
+              { key: 'ACCEPTED', label: 'A vet agreed to call', icon: '📞', color: STATUS.good, value: s.callbacks.accepted },
+              { key: 'WAITING', label: 'Waiting for an answer', icon: '⏳', color: STATUS.warning, value: s.callbacks.waiting },
+              { key: 'GAVE_UP', label: 'No vet answered', icon: '📵', color: STATUS.critical, value: s.callbacks.gaveUp },
+            ]}
+          />
+        </Card>
+        <Card title="Needs attention" right={canOpenCases && <Link to="/cases?attention=1" className="text-xs font-medium text-emerald-700 hover:underline">Open cases →</Link>}>
+          <div className="text-3xl font-bold tabular-nums text-slate-900">{s.needsAttention}</div>
+          <p className="mt-1 text-xs text-slate-500">Cases in the last 14 days where no vet answered, or no first-aid advice fitted the problem.</p>
         </Card>
       </div>
 

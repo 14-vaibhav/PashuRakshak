@@ -17,6 +17,25 @@ export function VerdictBadge({ verdict }) {
   );
 }
 
+// How urgent the symptom questions found the case (server: flows/triage.js).
+export const TRIAGE = {
+  RED: { label: 'Urgent', icon: '🚨', style: 'bg-red-100 text-red-800 ring-red-300' },
+  AMBER: { label: 'See a vet soon', icon: '🩺', style: 'bg-amber-100 text-amber-900 ring-amber-300' },
+  GREEN: { label: 'Home care', icon: '🏠', style: 'bg-emerald-100 text-emerald-800 ring-emerald-300' },
+};
+export function TriageBadge({ level }) {
+  const t = TRIAGE[level];
+  if (!t) return <span className="text-slate-400">—</span>;
+  return <span className={`inline-flex items-center whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ring-inset ${t.style}`}>{t.label}</span>;
+}
+
+// Why a person should look at a case (Case.flags).
+export const FLAG_TEXT = {
+  NO_VET_RESPONSE: 'No vet answered the call-back',
+  NO_FIRST_AID_MATCH: 'No first-aid advice fitted this problem',
+};
+export const flagText = (f) => FLAG_TEXT[f] ?? titleCase(f);
+
 const OUTCOME_STYLE = {
   RECOVERED: 'bg-emerald-600 text-white',
   REFERRED: 'bg-amber-500 text-white',

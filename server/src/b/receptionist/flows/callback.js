@@ -4,8 +4,11 @@
 //   2. "I'll call": the farmer is told a para-vet will call; the vet gets the farmer's number.
 //   3. "Can't now", or no tap in 15 minutes: the next para-vet / vet is asked (same village first,
 //      then a village within 5 km).
+//      A vet who cannot be reached (the message fails to send) counts as no answer.
 //   4. After 2 vets without a "yes": the case is flagged NO_VET_RESPONSE and the farmer is told to
 //      call 1962 (RED) or take the animal to a vet within a day (AMBER).
+//   5. A late "I'll call" still counts, unless another vet has already said yes.
+// Reported by a para-vet for a farmer (assisted mode): the reporter already knows, so ANOTHER vet is asked.
 // Without consent the para-vet only gets the no-details heads-up (tellParavet) and nobody is asked.
 import { Farmer, Case } from '../../db/models.js';
 import { getSentence } from '../../safety/sentences.js';
@@ -67,14 +70,31 @@ async function ask(vet, caseId) {
  * call-back. Returns the para-vet told, or null. Replaces a plain tellParavet for these cases.
  */
 export async function requestCallback(farmer, caseId, { urgent }) {
+  const c = caseId ? await Case.findById(caseId).lean() : null;
+  const assisted = c && String(c.farmer) !== String(farmer._id); // a para-vet is reporting for the farmer
+  if (assisted) {
+    const owner = await Farmer.findById(c.farmer).lean(); // the farmer's consent counts, not the para-vet's
+    if (!owner?.consentToShare || alreadyAsked(c)) return null;
+    const other = await findNextVet(owner, [farmer._id]);
+    if (!other) return null; // nobody else nearby: the reporting para-vet has the case
+    await Case.updateOne({ _id: c._id }, { $set: { callback: { status: 'WAITING', urgent, asked: [], askedAt: new Date() } } });
+    await askNext(await Case.findById(c._id).lean());
+    return other;
+  }
+
   const paravet = await tellParavet(farmer, caseId, { urgent });
-  if (!paravet || !caseId || !farmer.consentToShare) return paravet;
-  const c = await Case.findById(caseId, 'callback').lean();
-  if (c?.callback?.status === 'WAITING' || c?.callback?.status === 'ACCEPTED') return paravet; // already asked
+  if (!paravet || !c || !farmer.consentToShare || alreadyAsked(c)) return paravet;
   await Case.updateOne({ _id: caseId }, { $set: { callback: { status: 'WAITING', urgent, asked: [paravet._id], askedAt: new Date() } } });
-  await ask(paravet, caseId);
+  try {
+    await ask(paravet, caseId);
+  } catch (err) {
+    console.error(`[callback] could not ask ${paravet.phone}; asking the next vet`, err.message);
+    await askNext(await Case.findById(caseId).lean());
+  }
   return paravet;
 }
+
+const alreadyAsked = (c) => c.callback?.status === 'WAITING' || c.callback?.status === 'ACCEPTED';
 
 /** Nobody (more) to ask, or 2 vets did not say yes: flag the case and tell the farmer what to do. */
 async function giveUp(c) {
@@ -86,12 +106,21 @@ async function giveUp(c) {
 /** The vet who was asked last said no or did not answer: ask the next one, or give up. */
 async function askNext(c) {
   const farmer = await Farmer.findById(c.farmer).lean();
-  const asked = c.callback.asked ?? [];
-  const next = asked.length < MAX_VETS && farmer ? await findNextVet(farmer, asked) : null;
-  if (!next) return giveUp(c);
-  await sendRaw(next.phone, await caseSummaryText(c._id, next.language || 'hi'));
-  await Case.updateOne({ _id: c._id }, { $push: { 'callback.asked': next._id }, $set: { 'callback.askedAt': new Date() } });
-  await ask(next, c._id);
+  const asked = [...(c.callback.asked ?? [])];
+  while (farmer && asked.length < MAX_VETS) {
+    const next = await findNextVet(farmer, [...asked, ...(c.reportedBy ? [c.reportedBy] : [])]);
+    if (!next) break;
+    asked.push(next._id);
+    await Case.updateOne({ _id: c._id }, { $push: { 'callback.asked': next._id }, $set: { 'callback.askedAt': new Date() } });
+    try {
+      await sendRaw(next.phone, await caseSummaryText(c._id, next.language || 'hi'));
+      await ask(next, c._id);
+      return undefined;
+    } catch (err) {
+      console.error(`[callback] could not ask ${next.phone}; trying the next vet`, err.message);
+    }
+  }
+  return giveUp(c);
 }
 
 const isLastAsked = (c, vetId) => String((c.callback?.asked ?? []).at(-1)) === String(vetId);
@@ -101,12 +130,24 @@ export async function onVetCallbackButton(vet, id) {
   const m = /^VETCALL_(YES|NO)_([a-f0-9]{24})$/.exec(id);
   const c = m ? await Case.findById(m[2]).lean() : null;
   const lang = vet.language || 'hi';
-  if (!c || c.callback?.status !== 'WAITING' || !isLastAsked(c, vet._id)) {
+  const wasAsked = (c?.callback?.asked ?? []).some((x) => String(x) === String(vet._id));
+  if (!c || !wasAsked || c.callback.status === 'ACCEPTED') {
     return sendRaw(vet.phone, getSentence('VETCALL_TAKEN', lang));
   }
-  await scheduler.cancel({ name: TIMEOUT_JOB, data: { caseId: String(c._id), vetId: String(vet._id) } });
-  if (m[1] === 'NO') return askNext(c);
-  await Case.updateOne({ _id: c._id }, { $set: { 'callback.status': 'ACCEPTED', 'callback.by': vet._id, 'callback.at': new Date() } });
+  if (m[1] === 'NO') {
+    // Only the vet being waited for moves it on. A late "can't now" changes nothing.
+    if (c.callback.status !== 'WAITING' || !isLastAsked(c, vet._id)) return undefined;
+    await scheduler.cancel({ name: TIMEOUT_JOB, data: { caseId: String(c._id), vetId: String(vet._id) } });
+    return askNext(c);
+  }
+  // "I'll call", even a late one (the next vet is being asked, or we gave up): nobody else has said yes,
+  // so never tell this vet the farmer is "already being helped". First yes wins.
+  const taken = await Case.findOneAndUpdate(
+    { _id: c._id, 'callback.status': { $in: ['WAITING', 'GAVE_UP'] } },
+    { $set: { 'callback.status': 'ACCEPTED', 'callback.by': vet._id, 'callback.at': new Date() }, $pull: { flags: 'NO_VET_RESPONSE' } },
+  );
+  if (!taken) return sendRaw(vet.phone, getSentence('VETCALL_TAKEN', lang));
+  await scheduler.cancel({ name: TIMEOUT_JOB, data: { caseId: String(c._id), vetId: String(c.callback.asked.at(-1)) } });
   const farmer = await Farmer.findById(c.farmer);
   await sendRaw(vet.phone, getSentence('VETCALL_THANKS', lang, { phone: farmer?.phone ?? '-' }));
   if (farmer) await say(farmer, 'VET_WILL_CALL', {}, { voice: true });

@@ -1,5 +1,6 @@
-// Owned by B. Writes the two worksheets people fill in (open them in Excel or Google Sheets):
+// Owned by B. Writes the three worksheets people fill in (open them in Excel or Google Sheets):
 //   data/review/vet-medicine-review.csv   for the vet: allowed animals, banned, waiting days, source
+//   data/review/vet-firstaid-review.csv   for the vet: the 34 first-aid entries, with the source's own words
 //   data/review/translations.csv          for native speakers (+ the vet for safety lines): Hindi, Kannada
 // Run: node scripts/make-review-sheets.js     (safe to run again: it never overwrites a filled-in sheet
 // unless you pass --force). Read them back with import-vet-review.js and import-translations.js.
@@ -58,10 +59,29 @@ write('vet-medicine-review.csv', vetHeaders, salts.map((s) => ({
   notes: '',
 })));
 
+// ---------- first-aid worksheet ----------
+// The library is Person A's data/firstaid.json. The vet says whether each entry may be sent to a farmer.
+const aidSources = new Map(JSON.parse(fs.readFileSync(path.join(config.paths.repoRoot, 'rag', 'sources.json'), 'utf8')).map((s) => [s.id, s]));
+write('vet-firstaid-review.csv', [
+  'id', 'title', 'problems', 'animals', 'age', 'urgency', 'steps_sent_to_farmer', 'source', 'source_words',
+  'vet_confirms', 'change_needed', 'vet_name',
+], readJson('firstaid.json').entries.map((e) => ({
+  id: e.id,
+  title: e.title.en,
+  problems: e.signs.join('; '),
+  animals: e.animals === '*' ? 'all' : e.animals.join('; '),
+  age: e.age,
+  urgency: e.levels.join('; '),
+  steps_sent_to_farmer: e.steps.en.map((s, i) => `${i + 1}. ${s}`).join(' '),
+  source: e.sources.map((s) => `${aidSources.get(s.id)?.short ?? s.id}, ${s.at}`).join(' | '),
+  source_words: e.sources.map((s) => s.quote).join(' | '),
+  vet_confirms: '', change_needed: '', vet_name: '',
+})));
+
 // ---------- translation worksheet ----------
 // Safety lines: anything that tells a farmer what to do about a medicine, milk or a sick animal.
 // They need the vet's review after translation (PRD: fixed, vet-reviewed lines; no AI translation).
-const SAFETY = /^(VERDICT_|GUIDE_|TRIAGE_|EXPIRY_UNKNOWN|LABEL_UNREADABLE|NO_MATCH|DANGER_|DOSE_REMINDER|CHECKIN_DAY|SEE_VET|CASE_SUMMARY|MILK_SAFE|ALERT_|PARAVET_|VERIFY_|CASE_RECOVERED)/;
+const SAFETY = /^(VERDICT_|GUIDE_|TRIAGE_|EXPIRY_UNKNOWN|LABEL_UNREADABLE|NO_MATCH|DANGER_|FIRST_AID_|VET_WILL_CALL|VETCALL_NONE|DOSE_REMINDER|CHECKIN_DAY|SEE_VET|CASE_SUMMARY|MILK_SAFE|ALERT_|PARAVET_|VERIFY_|CASE_RECOVERED)/;
 const maxChars = (k) => (k.startsWith('BTN_') ? 20 : k.startsWith('ANIMAL_') || k.startsWith('SIGN_') ? 24 : 1024);
 const sentences = readJson('sentences.json');
 const trHeaders = [

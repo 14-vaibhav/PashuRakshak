@@ -54,6 +54,40 @@ const SAMPLES = [
   [3, 'buffalo', 'UDDER', 28, 'RECOVERED', 'SAFE'],
 ];
 
+// Made-up symptom answers for a sample case. The level comes from the real rules (flows/triage.js).
+const CALM = { AGE: 'ADULT', SINCE: 'TODAY', EATING: 'YES', STANDING: 'YES', SHIVERING: 'NO', DUNG_BLOOD: 'NO', MILK_CLOTS: 'NO', LEG_WEIGHT: 'YES' };
+const WORRYING = { ...CALM, SINCE: 'FEW_DAYS', EATING: 'LITTLE', SHIVERING: 'YES' };
+// Sample problem -> its entry in data/firstaid.json.
+const FIRST_AID = {
+  FEVER: 'FEVER', LOOSE_DUNG: 'LOOSE_DUNG', SKIN: 'WOUND_SMALL', UDDER: 'UDDER', LAMENESS: 'LAMENESS',
+  NOT_EATING: 'NOT_EATING', BREATHING: 'BREATHING', SWELLING: 'SWELLING_SUDDEN', OTHER: 'GENERAL',
+};
+async function sampleTriage({ sign, type, outcome, openedAt, paravet }) {
+  // Loaded here, not at the top: the conversation flows import this file.
+  const { questionsFor, triageLevel } = await import('../receptionist/flows/triage.js');
+  const { DANGER_SIGN_CATEGORIES } = await import('../safety/dangerWords.js');
+  const danger = DANGER_SIGN_CATEGORIES.includes(sign);
+  const said = outcome === 'RECOVERED' ? CALM : WORRYING;
+  const answers = danger ? {} : Object.fromEntries(questionsFor(sign, { askAge: type !== 'poultry' }).map((q) => [q, said[q]]));
+  const level = danger ? 'RED' : triageLevel(answers, sign);
+  const entryId = FIRST_AID[sign] ?? 'GENERAL';
+  // Who called back: an open case is waiting, one nobody answered, the rest were accepted.
+  const status = outcome === 'NO_RESPONSE' ? 'GAVE_UP' : outcome ? 'ACCEPTED' : 'WAITING';
+  const called = level !== 'GREEN' || entryId === 'GENERAL';
+  const flags = [...(entryId === 'GENERAL' ? ['NO_FIRST_AID_MATCH'] : []), ...(called && status === 'GAVE_UP' ? ['NO_VET_RESPONSE'] : [])];
+  return {
+    triage: Object.entries(answers).map(([question, answer]) => ({ question, answer, answeredAt: openedAt })),
+    triageLevel: level,
+    ...(answers.AGE ? { ageGroup: answers.AGE } : {}),
+    firstAid: { entryId, how: entryId === 'GENERAL' ? 'GENERAL' : 'TREE', score: entryId === 'GENERAL' ? 0 : 1 },
+    firstAidAt: openedAt,
+    ...(flags.length ? { flags } : {}),
+    ...(called ? {
+      callback: { status, urgent: level === 'RED', asked: [paravet._id], askedAt: openedAt, ...(status === 'ACCEPTED' ? { by: paravet._id, at: new Date(openedAt.getTime() + 4 * 60 * 1000) } : {}) },
+    } : {}),
+  };
+}
+
 /** Inserts the sample farmers, para-vets, cases, treatments, check-ins and one sample alert. */
 export async function seedSampleData({ now = new Date(), paravetPhone } = {}) {
   const villages = loadVillages();
@@ -103,7 +137,9 @@ export async function seedSampleData({ now = new Date(), paravetPhone } = {}) {
     const c = await Case.create({
       farmer: farmer._id, animal: animal._id, village, location, signCategory: sign, problemText: `Sample: ${sign}`,
       openedAt, status: closed ? 'CLOSED' : 'OPEN', outcome, closedAt,
-      consentRecordedAt: openedAt, isSample: true, ...(basicPhone ? { reportedBy: paravets[vi]._id } : {}),
+      consentRecordedAt: openedAt, isSample: true,
+      ...(await sampleTriage({ sign, type, outcome, openedAt, paravet: paravets[vi] })),
+      ...(basicPhone ? { reportedBy: paravets[vi]._id } : {}),
     });
     const milk = verdict === 'SAFE' && ['cattle', 'buffalo', 'goat', 'sheep'].includes(type) ? 3 : null;
     await Treatment.create({
@@ -136,7 +172,7 @@ export async function seedSampleData({ now = new Date(), paravetPhone } = {}) {
   // One sample alert so the map shows a red village (village 1: three FEVER cases this week).
   const feverIds = cases.filter((c) => c.village === villages[1].name && c.signCategory === 'FEVER' && c.status === 'OPEN').map((c) => c._id);
   await Alert.create({
-    village: villages[1].name, signCategory: 'FEVER', caseCount: feverIds.length, caseIds: feverIds,
+    village: villages[1].name, villages: [villages[1].name], signCategory: 'FEVER', caseCount: feverIds.length, caseIds: feverIds,
     windowStart: ago(7), windowEnd: now, sentAt: ago(1), notifiedPhones: [], isSample: true,
   });
 

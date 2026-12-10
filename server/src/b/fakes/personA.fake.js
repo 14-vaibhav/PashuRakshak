@@ -73,7 +73,12 @@ let logging = true;
 export const setFakeLogging = (on) => { logging = on; };
 const log = (...args) => { if (logging) console.log(...args); };
 
+// Tests: sends to these phones fail, like WhatsApp refusing a message outside its 24-hour window.
+export const unreachable = new Set();
+const mustReach = (to) => { if (unreachable.has(String(to))) throw new Error(`cannot reach ${to}`); };
+
 export async function sendText(to, text) {
+  mustReach(to);
   if (String(text).length > 4096) throw new RangeError('text over 4096 chars');
   outbox.push({ to, kind: 'text', text });
   log(`[fake sendText -> ${to}] ${text}`);
@@ -82,6 +87,7 @@ export async function sendText(to, text) {
 
 // Same limits as the real send functions (contract 5.4): programming mistakes throw.
 export async function sendButtons(to, bodyText, buttons) {
+  mustReach(to);
   if (buttons.length < 1 || buttons.length > LIMITS.buttonsMax) throw new RangeError('1-3 buttons');
   if (buttons.some((b) => b.title.length > LIMITS.buttonTitleMax)) throw new RangeError('button title over 20 chars');
   if (bodyText.length > LIMITS.bodyTextMax) throw new RangeError('body over 1024 chars');
@@ -151,10 +157,12 @@ export async function speak(text, lang) {
 }
 
 export const alertCalls = [];
+let fakeAlert = null; // tests: the alert the next calls raise
+export const setFakeAlert = (a) => { fakeAlert = a; };
 export async function checkVillageAlert({ village, signCategory, force = false }) {
   alertCalls.push({ village, signCategory, force });
   log(`[fake checkVillageAlert] ${village} ${signCategory}${force ? ' (force)' : ''}`);
-  return { alert: null, count: 0 };
+  return { alert: fakeAlert, count: fakeAlert?.caseCount ?? 0 };
 }
 
 // Free-text answer -> option id. Fake: understands only the word "fakeword" as the FIRST option;

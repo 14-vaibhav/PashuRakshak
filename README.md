@@ -126,7 +126,7 @@ sentence must be translated by a native speaker and reviewed by the vet (no AI w
 
 ```bash
 cd server
-node scripts/make-review-sheets.js       # data/review/vet-medicine-review.csv and translations.csv
+node scripts/make-review-sheets.js       # data/review/: vet-medicine-review, vet-firstaid-review, translations
 # the vet / translators fill them in (Excel or Google Sheets, keep UTF-8 CSV)
 node scripts/import-vet-review.js        # check only: lists changes and every problem
 node scripts/import-vet-review.js --write && npm run import:data

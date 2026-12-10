@@ -1,7 +1,7 @@
 // A case told as one timeline: what happened, when, and what is coming next.
 import { Link } from 'react-router-dom';
 import { fmtDateTime, titleCase } from '../api.js';
-import { VerdictBadge } from './ui.jsx';
+import { VerdictBadge, TriageBadge } from './ui.jsx';
 
 const VERDICT_TEXT = {
   SAFE: 'Safe for this animal (vet-checked list)',
@@ -17,6 +17,13 @@ const ACTION_TEXT = {
   RECOVERED: { icon: '✅', text: 'Animal recovered', tone: 'good' },
   NO_RESPONSE: { icon: '🔕', text: 'No reply after a reminder: para-vet told', tone: 'neutral' },
 };
+// The symptom questions (server: flows/triage.js) in short words.
+const QUESTION_TEXT = {
+  AGE: 'Age', SINCE: 'Since', EATING: 'Eating', STANDING: 'Standing', SHIVERING: 'Shivering',
+  DUNG_BLOOD: 'Blood in dung', MILK_CLOTS: 'Clots in milk', LEG_WEIGHT: 'Weight on leg',
+};
+const TRIAGE_ANSWER = { FEW_DAYS: '2-3 days', LONG: 'over 3 days', LITTLE: 'a little', DIFFICULT: 'with difficulty', UNKNOWN: 'not clear' };
+const TRIAGE_TONE = { RED: 'critical', AMBER: 'warning', GREEN: 'good' };
 const KIND = { DAY1: 'Day 1', DAY3: 'Day 3', DAY7: 'Day 7', DOSE: 'Dose', WAITING_END: 'Milk waiting period' };
 const OUTCOME = {
   RECOVERED: ['🏁', 'Case closed: recovered', 'good'],
@@ -32,7 +39,7 @@ const TONE = {
 const verdictTone = (v) => ({ SAFE: 'good', BANNED: 'critical', EXPIRED: 'critical', WRONG_ANIMAL: 'warning' }[v] ?? 'neutral');
 
 /** Builds the list of events from the case, its treatments and check-ins. */
-export function buildStory({ case: c, animal, treatments, checkIns, reportedBy }) {
+export function buildStory({ case: c, animal, treatments, checkIns, reportedBy, firstAid, callback }) {
   const ev = [];
   const add = (at, icon, title, body, tone = 'info', extra = {}) => ev.push({ at: at ? new Date(at) : null, icon, title, body, tone, ...extra });
 
@@ -41,6 +48,15 @@ export function buildStory({ case: c, animal, treatments, checkIns, reportedBy }
     [titleCase(animal?.type), c.signCategory && `problem: ${titleCase(c.signCategory)}`, c.problemText && !c.problemText.startsWith('Sample') && `"${c.problemText}"`]
       .filter(Boolean).join(' · '));
   if (c.consentRecordedAt) add(c.consentRecordedAt, '🤝', 'Consent to share recorded', 'Case details may go to the para-vet or vet', 'neutral');
+
+  // The symptom questions, first aid and vet call-back.
+  if (c.triage?.length) {
+    add(c.triage.at(-1).answeredAt, '❓', 'Symptom questions answered',
+      c.triage.map((q) => `${QUESTION_TEXT[q.question] ?? titleCase(q.question)}: ${TRIAGE_ANSWER[q.answer] ?? q.answer.toLowerCase()}`).join(' · '),
+      TRIAGE_TONE[c.triageLevel] ?? 'info', { triage: c.triageLevel });
+  } else if (c.triageLevel === 'RED') {
+    add(firstAid?.at ?? c.openedAt, '🚨', 'Danger sign: no questions asked', '', 'critical', { triage: 'RED' });
+  }
 
   for (const t of treatments) {
     const label = t.label ?? {};
@@ -52,6 +68,21 @@ export function buildStory({ case: c, animal, treatments, checkIns, reportedBy }
       const done = Boolean(t.cleanMilkIssuedAt);
       add(done ? t.cleanMilkIssuedAt : t.withdrawalEndsAt, '🥛', done ? 'Milk safe to sell: proof issued' : 'Milk safe to sell from this date',
         `${t.waitingDays?.milk} day waiting period`, done ? 'good' : 'future', { future: !done, milkProof: t._id });
+    }
+  }
+
+  if (firstAid) {
+    add(firstAid.at ?? c.triage?.at(-1)?.answeredAt ?? c.openedAt, '🩹', `First aid sent${firstAid.title ? `: ${firstAid.title}` : ''}`,
+      [firstAid.how === 'GENERAL' && 'Nothing specific fitted, so general care was sent', firstAid.source && `Source: ${firstAid.source}`].filter(Boolean).join(' · '),
+      firstAid.how === 'GENERAL' ? 'warning' : 'info', { steps: firstAid.steps });
+  }
+  if (callback) {
+    add(callback.askedAt, '📞', callback.askedCount > 1 ? `${callback.askedCount} vets asked to call the farmer` : 'Para-vet asked to call the farmer',
+      callback.status === 'WAITING' ? 'Waiting for an answer' : '', callback.status === 'WAITING' ? 'warning' : 'neutral');
+    if (callback.status === 'ACCEPTED') {
+      add(callback.at, '✅', `${callback.by?.name ?? titleCase(callback.by?.role ?? 'para-vet')} will call the farmer`, '', 'good');
+    } else if (callback.status === 'GAVE_UP') {
+      add(callback.askedAt, '📵', 'No vet answered', callback.urgent ? 'Farmer told to call 1962' : 'Farmer told to see a vet within a day', 'critical');
     }
   }
 
@@ -90,9 +121,13 @@ export default function CaseStory({ detail, compact = false }) {
       <div className="flex flex-wrap items-baseline gap-x-2">
         <span className={`font-semibold ${e.future ? 'text-slate-500' : 'text-slate-800'}`}>{e.title}</span>
         {e.verdict && <VerdictBadge verdict={e.verdict} />}
+        {e.triage && <TriageBadge level={e.triage} />}
         <span className="text-xs text-slate-400">{e.at ? fmtDateTime(e.at) : ''}</span>
       </div>
       {e.body && <div className={`text-sm ${e.future ? 'text-slate-400' : 'text-slate-600'}`}>{e.body}</div>}
+      {!compact && e.steps?.length > 0 && (
+        <ol className="mt-1 list-decimal pl-5 text-sm text-slate-600">{e.steps.map((s) => <li key={s}>{s}</li>)}</ol>
+      )}
       {!compact && e.reasons?.length > 0 && <div className="font-mono text-[11px] text-slate-400">{e.reasons.join(' · ')}</div>}
       {!compact && e.photoUrl && (
         <img src={e.photoUrl} alt="medicine label" className="mt-2 h-32 rounded-lg border object-cover" onError={(x) => { x.currentTarget.style.display = 'none'; }} />
