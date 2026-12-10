@@ -184,9 +184,11 @@ test('VERIFY from any phone: no sign-up, no farmer record, the right answer', as
   const { createCase, addTreatment } = await import('../../src/b/db/helpers.js');
   const { case: c } = await createCase({ farmer, animalType: 'cattle' });
   await Treatment.create({ case: c._id, verdict: 'SAFE', label: { brand: 'Fakecillin' }, waitingDays: { milk: 3 },
+    givenAt: new Date('2026-11-25'), lastDoseAt: new Date('2026-11-25'), dosesTotal: 1, dosesGiven: 1,
     withdrawalEndsAt: new Date('2026-11-28'), cleanMilkIssuedAt: new Date('2026-11-28'), proofCode: 'PR-7K3M-Q9TX' });
-  await addTreatment(c._id, { verdict: 'SAFE', waitingDays: { milk: 5 } }); // a second, still waiting
-  await Treatment.updateOne({ case: c._id, proofCode: null }, { $set: { proofCode: 'PR-AAAA-BBBB' } });
+  const { case: c2 } = await createCase({ farmer, animalType: 'buffalo' }); // another animal, still waiting
+  await addTreatment(c2._id, { verdict: 'SAFE', waitingDays: { milk: 5 } });
+  await Treatment.updateOne({ case: c2._id }, { $set: { proofCode: 'PR-AAAA-BBBB' } });
 
   const dairy = from(DAIRY);
   await dairy.text('verify pr 7k3m q9tx');

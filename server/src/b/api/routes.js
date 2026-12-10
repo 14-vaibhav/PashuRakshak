@@ -10,6 +10,7 @@ import { lookupProof } from '../receptionist/flows/verify.js';
 import { config } from '../../shared/config.js';
 import { loadUser, requireRole, villageScope, rateLimit, authRouter } from './auth.js';
 import { computeTrends } from './trends.js';
+import { milkStatus } from '../safety/milkRelease.js';
 import { LIMITS } from '../../shared/constants.js';
 
 export const apiRouter = express.Router();
@@ -326,7 +327,7 @@ apiRouter.get('/clean-milk/:treatmentId', async (req, res) => {
     withdrawalEndsAt: t.withdrawalEndsAt ?? null,
     cleanMilkIssuedAt: t.cleanMilkIssuedAt ?? null,
     proofCode: t.proofCode ?? null,
-    status: t.cleanMilkIssuedAt ? 'CLEAN' : t.withdrawalEndsAt ? 'WAITING' : 'UNKNOWN',
+    ...(await milkStatus(t)), // status CLEAN / WAITING / UNKNOWN, blockers, endsAt: the same rule as the job
   });
 });
 

@@ -2,7 +2,8 @@
 import { Case, CheckIn, Treatment } from '../../db/models.js';
 import { closeCase } from '../../db/helpers.js';
 import { scheduler } from '../../scheduler/agenda.js';
-import { cancelCaseCheckIns } from '../../scheduler/jobs.js';
+import { cancelCaseCheckIns, rescheduleWaitingPeriodEnd } from '../../scheduler/jobs.js';
+import { waitEndsAt } from '../../safety/milkRelease.js';
 import { say, sendCheckInQuestion } from '../messages.js';
 import { escalate, refer } from '../escalate.js';
 import { setState, ctxOf } from '../state.js';
@@ -62,7 +63,15 @@ async function recordAnswer(farmer, checkIn, answer, answerText) {
   let action = 'CONTINUE';
 
   if (checkIn.kind === 'DOSE') {
-    await Treatment.updateOne({ _id: checkIn.treatment }, { $inc: { dosesGiven: 1 } });
+    // A confirmed dose is the new last dose: the milk waiting period starts again from now.
+    const tr = await Treatment.findById(checkIn.treatment);
+    if (tr) {
+      tr.dosesGiven = (tr.dosesGiven ?? 0) + 1;
+      tr.lastDoseAt = new Date();
+      tr.withdrawalEndsAt = waitEndsAt(tr) ?? undefined;
+      await tr.save();
+      await rescheduleWaitingPeriodEnd(tr);
+    }
     action = 'DOSE_RECORDED';
     await say(farmer, 'CHECKIN_THANKS');
   } else if (answer === 'WORSE') {

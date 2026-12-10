@@ -5,6 +5,7 @@ import { Treatment, Case, Animal, Farmer } from '../../db/models.js';
 import { normalizeProofCode } from '../../db/helpers.js';
 import { getSentence } from '../../safety/sentences.js';
 import { sendRaw } from '../messages.js';
+import { milkStatus, waitEndsAt } from '../../safety/milkRelease.js';
 
 export const parseVerify = (text) => {
   const m = /^\s*verify\b\s*(.*)$/i.exec(String(text ?? ''));
@@ -20,14 +21,16 @@ export async function lookupProof(input) {
   if (!t) return { status: 'NOT_FOUND', code: code ?? String(input ?? '').trim().toUpperCase() };
   const c = await Case.findById(t.case).lean();
   const animal = c ? await Animal.findById(c.animal).lean() : null;
+  // CLEAN only while the release rule still holds (e.g. not if a new medicine was started since).
+  const { status } = await milkStatus(t);
   return {
-    status: t.cleanMilkIssuedAt ? 'CLEAN' : 'WAITING',
+    status: status === 'CLEAN' ? 'CLEAN' : 'WAITING',
     code,
     animal: animal ? { type: animal.type, tag: animal.tag ?? null } : null,
     village: c?.village ?? null,
     medicine: t.label?.brand ?? t.productId ?? null,
     waitingDays: t.waitingDays?.milk ?? null,
-    withdrawalEndsAt: t.withdrawalEndsAt ?? null,
+    withdrawalEndsAt: waitEndsAt(t) ?? t.withdrawalEndsAt ?? null,
     cleanMilkIssuedAt: t.cleanMilkIssuedAt ?? null,
     isSample: Boolean(c?.isSample),
     treatmentId: t._id,

@@ -44,7 +44,7 @@ export async function createCase({ farmer, animalType, animalName, problemText, 
   return { case: doc, animal };
 }
 
-/** Creates the Treatment. withdrawalEndsAt = givenAt + waitingDays.milk days when milk is known. */
+/** Creates the Treatment. The photo's dose is the last dose so far: withdrawalEndsAt = givenAt + milk days. */
 export async function addTreatment(caseId, {
   productId, saltIds, label, photoPath, verdict, reasons, waitingDays, givenBy, dosesTotal, givenAt = new Date(),
 } = {}) {
@@ -62,6 +62,7 @@ export async function addTreatment(caseId, {
     givenBy,
     dosesTotal,
     givenAt,
+    lastDoseAt: givenAt,
     withdrawalEndsAt,
   });
 }

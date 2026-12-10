@@ -237,6 +237,8 @@ test('no reply: one retry, then NO_RESPONSE and the para-vet is told; nothing mo
 test('waiting period end: MILK_SAFE and the clean-milk proof is issued', async () => {
   await onboard();
   const c = await photoToVerdict();
+  assert.equal((await advanceCase(c._id, 'milk')).status, 409, 'doses not told yet: never released');
+  await tap('DOSES_1', 'list'); // one dose, the one in the photo
   const r = await advanceCase(c._id, 'milk');
   assert.equal(r.ran, 'waiting-period-end');
   await runJob('waiting-period-end', rec.ran.at(-1).data);
@@ -373,4 +375,72 @@ test('an error inside the flow becomes TRY_AGAIN, never a crash', async () => {
   await Farmer.updateOne({ phone: PHONE }, { $set: { convState: 'AWAITING_PROBLEM', convContext: { caseId: 'not-an-id' } } });
   await tap('SIGN_FEVER', 'list');
   assert.equal(sentTexts().at(-1), hi('TRY_AGAIN'));
+});
+
+// ---- Milk waiting period counts from the LAST dose (safety/milkRelease.js) ----------------------
+const { milkReleaseCheck } = await import('../../src/b/safety/milkRelease.js');
+const DAY = 24 * 60 * 60 * 1000;
+const endJob = async (c, asOf) => {
+  const ci = await CheckIn.findOne({ case: c._id, kind: 'WAITING_END' });
+  return runJob('waiting-period-end', { caseId: String(c._id), checkInId: String(ci._id), asOf: new Date(asOf).toISOString() });
+};
+const milkSent = () => sentTexts().some((t) => t.startsWith(hi('MILK_SAFE', { brand: 'Fakecillin', code: 'X' }).split('Fakecillin')[0]));
+
+test('milk: 5 daily doses with a 3-day wait are not released on day 3; the end moves with each dose', async () => {
+  await onboard();
+  const c = await photoToVerdict();
+  await tap('DOSES_5', 'list');
+  await tap('DOSEGAP_24', 'list');
+  let t = await Treatment.findOne({ case: c._id });
+  const start = t.givenAt.getTime();
+  assert.equal(t.withdrawalEndsAt.getTime(), start + 3 * DAY, 'first dose + 3 days');
+
+  fakes.outbox.length = 0;
+  await endJob(c, start + 3 * DAY + 1000); // day 3: an early job, 4 doses still to come
+  assert.ok(!(await Treatment.findById(t._id)).cleanMilkIssuedAt, 'not released on day 3');
+  assert.ok(!milkSent(), 'no MILK_SAFE message');
+  assert.ok((await milkReleaseCheck(t, new Date(start + 3 * DAY + 1000))).blockers.includes('DOSES_NOT_CONFIRMED'));
+
+  for (const d of await CheckIn.find({ case: c._id, kind: 'DOSE' }).sort({ dueAt: 1 })) {
+    const before = t.withdrawalEndsAt.getTime();
+    await runJob('dose-reminder', { caseId: String(c._id), checkInId: String(d._id) });
+    await tap('DOSE_GIVEN');
+    t = await Treatment.findById(t._id);
+    assert.ok(t.withdrawalEndsAt.getTime() >= before, 'the end never moves earlier');
+    assert.equal(t.withdrawalEndsAt.getTime(), t.lastDoseAt.getTime() + 3 * DAY, 'last dose + 3 days');
+  }
+  assert.equal(t.dosesGiven, 5);
+  const moved = rec.scheduled.filter((j) => j.name === 'waiting-period-end').at(-1);
+  assert.equal(new Date(moved.when).getTime(), t.withdrawalEndsAt.getTime(), 'the job was moved to the new end');
+  assert.ok(rec.cancelled.some((q) => q.name === 'waiting-period-end'), 'the old job was cancelled');
+
+  await endJob(c, t.withdrawalEndsAt.getTime() - 1000);
+  assert.ok(!(await Treatment.findById(t._id)).cleanMilkIssuedAt, 'one second early: still waiting');
+  await endJob(c, t.withdrawalEndsAt.getTime() + 1000);
+  assert.ok((await Treatment.findById(t._id)).cleanMilkIssuedAt, 'released after the last dose + 3 days');
+  assert.ok(milkSent());
+});
+
+test('milk: never released when the number of doses is unknown', async () => {
+  await onboard();
+  const c = await photoToVerdict();
+  await tap('DOSES_UNKNOWN', 'list');
+  await endJob(c, Date.now() + 30 * DAY);
+  assert.ok(!(await Treatment.findOne({ case: c._id })).cleanMilkIssuedAt);
+  assert.match((await advanceCase(c._id, 'milk')).error, /DOSES_UNKNOWN/);
+});
+
+test('milk: blocked while another medicine for the same animal is waiting or has unknown milk days', async () => {
+  await onboard();
+  const c = await photoToVerdict();
+  await tap('DOSES_1', 'list');
+  const t = await Treatment.findOne({ case: c._id });
+  const other = await Treatment.create({ case: c._id, verdict: 'SAFE', waitingDays: { milk: 10 }, givenAt: new Date(), lastDoseAt: new Date() });
+  await endJob(c, t.withdrawalEndsAt.getTime() + 1000);
+  assert.ok(!(await Treatment.findById(t._id)).cleanMilkIssuedAt, 'the other medicine still waits 10 days');
+  const retry = rec.scheduled.filter((j) => j.name === 'waiting-period-end').at(-1);
+  assert.equal(new Date(retry.when).getTime(), other.lastDoseAt.getTime() + 10 * DAY, 'tries again when that one ends');
+  await Treatment.updateOne({ _id: other._id }, { $set: { 'waitingDays.milk': null } });
+  const r = await milkReleaseCheck(t, new Date(Date.now() + 60 * DAY));
+  assert.deepEqual(r.blockers, ['OTHER_MEDICINE_UNKNOWN'], 'unknown milk days on the other medicine block it');
 });

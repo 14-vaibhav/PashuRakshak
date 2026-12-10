@@ -148,6 +148,8 @@ export async function seedSampleData({ now = new Date(), paravetPhone } = {}) {
       label: { brand: `Sample medicine ${String.fromCharCode(65 + (i % 6))}` },
       waitingDays: { milk, meat: null, egg: null },
       givenAt: openedAt,
+      lastDoseAt: openedAt,
+      ...(milk ? { dosesTotal: 1, dosesGiven: 1 } : {}), // one dose, confirmed: the release rule holds
       withdrawalEndsAt: milk ? new Date(openedAt.getTime() + milk * DAY_MS) : undefined,
       cleanMilkIssuedAt: milk && daysAgo >= milk ? new Date(openedAt.getTime() + milk * DAY_MS) : undefined,
       proofCode: milk && daysAgo >= milk ? makeProofCode() : undefined,

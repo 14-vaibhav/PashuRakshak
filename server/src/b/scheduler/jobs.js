@@ -7,6 +7,7 @@ import { say, sendCheckInQuestion } from '../receptionist/messages.js';
 import { markNoResponse } from '../receptionist/escalate.js';
 import { callbackTimeout } from '../receptionist/flows/callback.js';
 import { makeProofCode } from '../db/helpers.js';
+import { milkReleaseCheck } from '../safety/milkRelease.js';
 
 const MIN_MS = 60 * 1000;
 const HOUR_MS = 60 * MIN_MS;
@@ -46,6 +47,18 @@ export async function scheduleWaitingPeriodEnd(treatment) {
   return createAndSchedule({
     caseId: treatment.case, kind: 'WAITING_END', dueAt: treatment.withdrawalEndsAt, treatmentId: treatment._id,
   });
+}
+
+/** A dose was confirmed: move the waiting-period-end job to the new end date (old job cancelled). */
+export async function rescheduleWaitingPeriodEnd(treatment) {
+  if (treatment.verdict !== 'SAFE' || !treatment.withdrawalEndsAt) return null;
+  const ci = await CheckIn.findOne({ treatment: treatment._id, kind: 'WAITING_END' });
+  if (!ci) return null; // none was scheduled (e.g. not a milk animal)
+  await scheduler.cancel({ name: 'waiting-period-end', data: { checkInId: String(ci._id) } });
+  ci.dueAt = treatment.withdrawalEndsAt;
+  await ci.save();
+  await scheduler.schedule(ci.dueAt, 'waiting-period-end', jobData(ci));
+  return ci;
 }
 
 /**
@@ -120,11 +133,25 @@ async function noReplyRetry({ checkInId }) {
   await markNoResponse(farmer, c._id);
 }
 
-async function waitingPeriodEnd({ checkInId }) {
+async function waitingPeriodEnd({ checkInId, asOf }) {
   const { checkIn, farmer } = await load(checkInId);
   if (!checkIn || !farmer) return;
   const tr = await Treatment.findById(checkIn.treatment);
   if (!tr || tr.cleanMilkIssuedAt) return;
+  // Checked again here, so an old or early job can never release the milk (safety/milkRelease.js).
+  // asOf: the demo jumps to the end date (DEMO_MODE only).
+  const now = config.demoMode && asOf ? new Date(asOf) : new Date();
+  const { blockers, endsAt, waitFor } = await milkReleaseCheck(tr, now);
+  if (blockers.length) {
+    checkIn.actionTaken = `MILK_HELD:${blockers.join(',')}`;
+    // Own period over, only another medicine still waiting: try again when that one ends.
+    if (blockers.every((b) => b === 'OTHER_MEDICINE_WAITING') && waitFor && endsAt <= now) {
+      checkIn.dueAt = waitFor;
+      await scheduler.schedule(waitFor, 'waiting-period-end', jobData(checkIn));
+    }
+    await checkIn.save();
+    return;
+  }
   // Issue the proof first, with its code, so the message can carry it (a dairy checks it from any phone).
   tr.cleanMilkIssuedAt = new Date();
   tr.proofCode = tr.proofCode ?? (await uniqueProofCode());
@@ -194,8 +221,13 @@ export async function advanceCase(caseId, day) {
   if (day === 'milk') {
     const ci = await CheckIn.findOne({ case: c._id, kind: 'WAITING_END' });
     if (!ci) return { ok: false, status: 409, error: 'no milk waiting period for this case (needs a SAFE verdict with known milk days)' };
+    // Same rule as the real job; the demo only skips the wait itself (it jumps to the end date).
+    const tr = await Treatment.findById(ci.treatment);
+    const check = tr ? await milkReleaseCheck(tr, new Date(8.64e15)) : { blockers: ['NO_TREATMENT'] };
+    const blockers = check.blockers.filter((b) => b !== 'WAITING' && b !== 'OTHER_MEDICINE_WAITING');
+    if (blockers.length) return { ok: false, status: 409, error: `milk cannot be released: ${blockers.join(', ')}` };
     await scheduler.cancel({ name: 'waiting-period-end', data: { caseId: String(c._id) } });
-    await scheduler.now('waiting-period-end', jobData(ci));
+    await scheduler.now('waiting-period-end', { ...jobData(ci), asOf: new Date(Math.max(check.endsAt, check.waitFor ?? 0)).toISOString() });
     return { ok: true, ran: 'waiting-period-end' };
   }
 

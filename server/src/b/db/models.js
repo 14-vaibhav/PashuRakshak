@@ -114,7 +114,9 @@ const treatmentSchema = new Schema({
   dosesTotal: Number,
   dosesGiven: { type: Number, default: 0 },
   givenAt: { type: Date, default: () => new Date() },
-  withdrawalEndsAt: Date,
+  // The last confirmed dose. The milk waiting period counts from here (safety/milkRelease.js).
+  lastDoseAt: Date,
+  withdrawalEndsAt: Date, // lastDoseAt + milk days; moves with every confirmed dose
   // Short code on the clean-milk proof (e.g. PR-7K3M-Q9TX). A dairy checks it from any phone.
   proofCode: { type: String, index: { unique: true, sparse: true } },
   cleanMilkIssuedAt: Date,
