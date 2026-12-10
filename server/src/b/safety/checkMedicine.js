@@ -54,6 +54,15 @@ export async function checkMedicine(saltIds, animal, expiry, { now = new Date() 
 
   for (const id of saltIds ?? []) {
     const s = saltsById.get(id);
+    // A government ban with its source is a fact, not a vet's judgement: BANNED even before the vet
+    // review. Every other verdict (allowed animals, waiting days) still needs vetChecked.
+    if (s?.banned === true && String(s.bannedSource ?? '').trim()) {
+      found.add(VERDICTS.BANNED);
+      reasons.push(`BANNED:${id}`);
+      if (s.vetChecked === true) known.push(s);
+      else reasons.push(`NOT_IN_LIST:${id}`); // waiting days stay unknown: never guessed
+      continue;
+    }
     if (!s || s.vetChecked !== true) {
       found.add(VERDICTS.NOT_IN_LIST);
       reasons.push(`NOT_IN_LIST:${id}`);

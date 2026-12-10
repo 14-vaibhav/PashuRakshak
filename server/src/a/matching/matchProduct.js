@@ -40,6 +40,11 @@ const STRENGTH_RE = /(?<![a-z0-9])(\d+(?:\.\d+)?)\s*(mg|mcg|µg|gm|g|ml|iu|%)?(?
 const SALT_NOISE_RE = /\b(?:i\.?p|b\.?p|u\.?s\.?p|vet|eq(?:uivalent)?\s*to|w\/[vw])\b\.?/gi;
 
 const squash = (s) => s.toLowerCase().replace(/[^a-z0-9%]+/g, ' ').replace(/\s+/g, ' ').trim();
+// British and American spellings are the same salt: "sulfate" = "sulphate", "sulfadiazine" = "sulphadiazine".
+const sameSpelling = (s) => s.replace(/sulf/g, 'sulph');
+// Salt-form words printed after the active ingredient ("Colistin Sulphate", "Atropine Sulfate"). Used only
+// on the LABEL side, only when the exact name is not found: the active ingredient is then looked up exactly.
+const SALT_FORM_RE = /\b(?:sulphate|hydrochloride|hcl|sodium|potassium|phosphate|trihydrate|monohydrate|dihydrate|anhydrous)\b/g;
 
 // "Oxytet-LA 200 Inj." -> "oxytet la"
 export function cleanBrand(brand) {
@@ -72,7 +77,12 @@ export function sameStrength(a, b) {
 
 // "Oxytetracycline 200 mg IP" -> "oxytetracycline"
 export function cleanSalt(text) {
-  return squash(String(text || '').replace(STRENGTH_RE, ' ').replace(SALT_NOISE_RE, ' '));
+  return sameSpelling(squash(String(text || '').replace(STRENGTH_RE, ' ').replace(SALT_NOISE_RE, ' ')));
+}
+
+// "colistin sulphate" -> "colistin" (still matched exactly afterwards, never fuzzily)
+export function activeIngredient(cleaned) {
+  return cleaned.replace(SALT_FORM_RE, ' ').replace(/\s+/g, ' ').trim();
 }
 
 // "A + B", "A, B", "A & B", "A and B" -> ['A', 'B']
@@ -156,7 +166,10 @@ const sameSet = (a, b) => a.length === b.length && a.every((x) => b.includes(x))
 function readSalts(saltIndex, label) {
   const parts = splitSalts(label.salt);
   if (!parts.length) return null;
-  const ids = parts.map((p) => saltIndex.get(cleanSalt(p)) ?? null);
+  const ids = parts.map((p) => {
+    const key = cleanSalt(p);
+    return saltIndex.get(key) ?? saltIndex.get(activeIngredient(key)) ?? null;
+  });
   const known = [...new Set(ids.filter(Boolean))];
   return { known, complete: known.length > 0 && ids.every(Boolean) };
 }

@@ -185,3 +185,19 @@ test('_setData rejects malformed data', () => {
   assert.throws(() => _setData({ products: null, salts: [] }), TypeError);
   _setData({ products, salts });
 });
+
+test('salt forms and spellings: "Colistin Sulphate" and "Colistin Sulfate" match Colistin, still exactly', async () => {
+  _setData({ products, salts: [...salts, { saltId: 'SALT-0047', name: 'Colistin', aliases: [] },
+    { saltId: 'SALT-0151', name: 'Atropine sulphate', aliases: [] }, { saltId: 'SALT-0041', name: 'Sulfadiazine', aliases: [] }] });
+  try {
+    for (const salt of ['Colistin Sulphate', 'Colistin Sulfate', 'COLISTIN SULPHATE IP', 'Colistin']) {
+      const r = await matchProduct({ salt });
+      assert.deepEqual([r.ok, r.saltIds], [true, ['SALT-0047']], salt);
+    }
+    assert.deepEqual((await matchProduct({ salt: 'Atropine Sulfate' })).saltIds, ['SALT-0151'], 'spelling on a name that has the form');
+    assert.deepEqual((await matchProduct({ salt: 'Sulphadiazine' })).saltIds, ['SALT-0041']);
+    assert.equal((await matchProduct({ salt: 'Colistine' })).ok, false, 'a different word is still not matched');
+  } finally {
+    _setData({ products, salts });
+  }
+});

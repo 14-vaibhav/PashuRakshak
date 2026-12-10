@@ -42,3 +42,23 @@ test('missing expiry is flagged, not guessed', async () => {
   assert.ok(r.reasons.includes('EXPIRY_UNKNOWN'));
 });
 test('unknown animal throws', async () => assert.rejects(() => run(['SALT-0001'], 'horse', null)));
+
+test('a government-banned salt (with its source) is BANNED even before the vet check', async () => {
+  const f = path.join(os.tmpdir(), `salts-ban-${process.pid}.json`);
+  fs.writeFileSync(f, JSON.stringify([
+    { saltId: 'SALT-0047', name: 'Colistin', allowed: all, banned: true, bannedSource: 'Test: ban order S.O. 0000(E)', withdrawal: {}, vetChecked: false },
+    { saltId: 'SALT-0048', name: 'No source', allowed: all, banned: true, withdrawal: {}, vetChecked: false },
+    { saltId: 'SALT-0049', name: 'Ordinary', allowed: all, banned: false, withdrawal: { milkDays: 2 }, vetChecked: false },
+  ]));
+  loadSalts(f);
+  try {
+    const banned = await run(['SALT-0047'], 'cattle', '2027-03');
+    assert.equal(banned.verdict, 'BANNED');
+    assert.equal(banned.waitingDays, null, 'no waiting days from an unchecked row');
+    assert.equal((await run(['SALT-0047', 'SALT-0049'], 'cattle', '2027-03')).verdict, 'BANNED', 'banned wins in a mix');
+    assert.equal((await run(['SALT-0048'], 'cattle', '2027-03')).verdict, 'NOT_IN_LIST', 'a ban without its source still needs the vet');
+    assert.equal((await run(['SALT-0049'], 'cattle', '2027-03')).verdict, 'NOT_IN_LIST', 'an ordinary unchecked salt');
+  } finally {
+    loadSalts(file);
+  }
+});
