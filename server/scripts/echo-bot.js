@@ -13,6 +13,7 @@ import express from 'express';
 import { config } from '../src/shared/config.js';
 import { LIMITS } from '../src/shared/constants.js';
 import { createWebhookRouter, sendText, downloadMedia } from '../src/a/index.js';
+import { keepRawBody } from '../src/a/whatsapp/webhook.js';
 
 const clip = (s) => (s.length > LIMITS.bodyTextMax ? s.slice(0, LIMITS.bodyTextMax - 1) + '…' : s);
 
@@ -56,7 +57,7 @@ export async function handleEcho(msg) {
 
 export function createEchoApp() {
   const app = express();
-  app.use(express.json());
+  app.use(express.json({ verify: keepRawBody })); // raw bytes for the webhook signature check
   app.get('/health', (req, res) => res.json({ ok: true, bot: 'echo' }));
   app.use('/', createWebhookRouter({ onMessage: handleEcho }));
   return app;

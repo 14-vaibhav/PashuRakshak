@@ -29,7 +29,11 @@ export const config = Object.freeze({
     token: process.env.WA_TOKEN || '',
     phoneNumberId: process.env.WA_PHONE_NUMBER_ID || '',
     verifyToken: process.env.WA_VERIFY_TOKEN || '',
-    apiVersion: process.env.WA_API_VERSION || 'v21.0',
+    apiVersion: process.env.WA_API_VERSION || 'v25.0',
+    // App secret (App settings -> Basic): signs every webhook POST (X-Hub-Signature-256). Required outside demo mode.
+    appSecret: process.env.WA_APP_SECRET || '',
+    // WhatsApp Business Account ID (WhatsApp -> API Setup): used by `npm run wa:check` for the app subscription.
+    wabaId: process.env.WA_WABA_ID || '',
   }),
 
   vision: Object.freeze({

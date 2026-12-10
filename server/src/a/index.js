@@ -3,7 +3,7 @@
 // Every function is re-exported from its own file. Keep all 12 names.
 
 // A1 Front door (WhatsApp)
-export { createWebhookRouter } from './whatsapp/webhook.js';
+export { createWebhookRouter, keepRawBody } from './whatsapp/webhook.js';
 export { parseIncoming } from './whatsapp/parse.js';
 export { downloadMedia } from './whatsapp/media.js';
 export { sendText, sendButtons, sendList, sendAudio } from './whatsapp/send.js';

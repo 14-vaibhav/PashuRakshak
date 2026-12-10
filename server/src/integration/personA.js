@@ -39,3 +39,7 @@ export const interpretReply = typeof mod.interpretReply === 'function' ? mod.int
 //     -> { id, how: 'TREE' | 'SEARCH' | 'GENERAL', score, title, steps: [..], source }
 // Never throws for AI trouble. null when unavailable: B then uses its GUIDE_ sentences.
 export const findFirstAid = typeof mod.findFirstAid === 'function' ? mod.findFirstAid : null;
+
+// OPTIONAL (contract addition): express.json({ verify: keepRawBody }) keeps the raw request bytes, so A's
+// webhook can check Meta's X-Hub-Signature-256. null when unavailable (the fake A does not check).
+export const keepRawBody = typeof mod.keepRawBody === 'function' ? mod.keepRawBody : null;

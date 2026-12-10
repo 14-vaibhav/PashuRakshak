@@ -2,10 +2,33 @@
 // Returns null for status updates (sent / delivered / read) and empty bodies.
 
 export function parseIncoming(body) {
-  const value = body?.entry?.[0]?.changes?.[0]?.value;
-  const m = value?.messages?.[0];
-  if (!m) return null;
+  const m = body?.entry?.[0]?.changes?.[0]?.value?.messages?.[0];
+  return m ? parseMessage(m) : null;
+}
 
+/** Every message in one webhook body: all entries, all changes, all messages (Meta may batch them). */
+export function parseAllIncoming(body) {
+  const out = [];
+  for (const entry of Array.isArray(body?.entry) ? body.entry : []) {
+    for (const change of Array.isArray(entry?.changes) ? entry.changes : []) {
+      for (const m of Array.isArray(change?.value?.messages) ? change.value.messages : []) out.push(parseMessage(m));
+    }
+  }
+  return out;
+}
+
+/** Every delivery status (sent / delivered / read / failed) in one webhook body. */
+export function parseStatuses(body) {
+  const out = [];
+  for (const entry of Array.isArray(body?.entry) ? body.entry : []) {
+    for (const change of Array.isArray(entry?.changes) ? entry.changes : []) {
+      for (const s of Array.isArray(change?.value?.statuses) ? change.value.statuses : []) out.push(s);
+    }
+  }
+  return out;
+}
+
+function parseMessage(m) {
   const base = {
     from: String(m.from),
     id: String(m.id),

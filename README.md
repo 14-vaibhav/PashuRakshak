@@ -105,6 +105,11 @@ npm run dev               # dashboard on http://localhost:5173
 
 Set `USE_FAKE_A=true` in `server/.env` to run without WhatsApp, vision or speech keys.
 
+Check the WhatsApp connection (settings, token, phone number ID, webhook subscription), from `server/`:
+`npm run wa:check`, `npm run wa:check -- --subscribe`, or `npm run wa:check -- --send 91XXXXXXXXXX`
+(sends Meta's hello_world template). Set `WA_APP_SECRET` so the webhook only accepts requests signed by
+Meta; without it, webhooks are accepted only while `DEMO_MODE=true`.
+
 ## First run: data and a dashboard account
 
 ```bash
