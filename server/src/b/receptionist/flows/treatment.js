@@ -7,7 +7,7 @@ import { ANIMALS, LIMITS } from '../../../shared/constants.js';
 import { downloadMedia, readLabel, matchProduct } from '../../../integration/personA.js';
 import { createCase } from '../../db/helpers.js';
 import { scheduleCaseFollowUps } from '../../scheduler/jobs.js';
-import { say, askAnimal, askProblem, sendListQuestion, sendButtonQuestion } from '../messages.js';
+import { say, askAnimal, askProblem, sendListQuestion, sendButtonQuestion, askOthersSick } from '../messages.js';
 import { getSentence } from '../../safety/sentences.js';
 import { setState, ctxOf } from '../state.js';
 import { signFromText, mentionsMedicine } from '../keywords.js';
@@ -85,8 +85,10 @@ async function continueWithMedicine(farmer, ctx, pending) {
   if (voiceCase) {
     // Voice-first case already knows the animal and the problem.
     await voiceCase.populate('animal');
-    await giveVerdict(farmer, voiceCase, voiceCase.animal.type, pending);
-    await askDoses(farmer); // the symptom questions were already asked; now the dose plan
+    const { verdict } = await giveVerdict(farmer, voiceCase, voiceCase.animal.type, pending);
+    // The symptom questions were already asked; now the dose plan, only for an allowed (SAFE) medicine.
+    if (verdict.verdict === 'SAFE') await askDoses(farmer);
+    else await askOthersSick(farmer);
     return setState(farmer, 'IDLE', { caseId: String(voiceCase._id) });
   }
   await askAnimal(farmer);

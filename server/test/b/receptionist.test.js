@@ -444,3 +444,40 @@ test('milk: blocked while another medicine for the same animal is waiting or has
   const r = await milkReleaseCheck(t, new Date(Date.now() + 60 * DAY));
   assert.deepEqual(r.blockers, ['OTHER_MEDICINE_UNKNOWN'], 'unknown milk days on the other medicine block it');
 });
+
+// ---- No dose plan or reminders for a medicine that is not allowed ------------------------------
+for (const [verdict, salt] of [
+  ['BANNED', { banned: true, bannedSource: 'Test ban order' }],
+  ['WRONG_ANIMAL', { allowed: { cattle: false, buffalo: true, goat: true, sheep: true, pig: true, poultry: true } }],
+  ['NOT_IN_LIST', { vetChecked: false }],
+]) {
+  test(`${verdict}: the farmer is never asked about doses`, async () => {
+    await useTestSalts([testSalt(salt)]);
+    await onboard();
+    const c = await photoToVerdict();
+    assert.equal((await Treatment.findOne({ case: c._id })).verdict, verdict);
+    assert.ok(!sent().some((m) => m.ids?.includes('DOSES_1')), 'no dose question');
+    assert.ok(sent().at(-1).ids?.includes('OTHERS_SICK') || sentTexts().length, 'the usual closing question instead');
+  });
+}
+
+test('dose taps, gaps, reminders and reminder jobs do nothing for BANNED / EXPIRED / WRONG_ANIMAL / NOT_IN_LIST', async () => {
+  const { scheduleDoseReminders } = await import('../../src/b/scheduler/jobs.js');
+  await onboard();
+  const c = await photoToVerdict();
+  for (const verdict of ['BANNED', 'EXPIRED', 'WRONG_ANIMAL', 'NOT_IN_LIST']) {
+    await Treatment.updateMany({ case: c._id }, { $set: { verdict }, $unset: { dosesTotal: 1 } });
+    await Farmer.updateOne({ phone: PHONE }, { $set: { 'convContext.caseId': String(c._id) } });
+    rec.scheduled.length = 0;
+    await tap('DOSES_3', 'list');
+    await tap('DOSEGAP_24', 'list');
+    const t = await Treatment.findOne({ case: c._id });
+    assert.equal(t.dosesTotal, undefined, `${verdict}: dose count not recorded`);
+    assert.equal(rec.scheduled.filter((j) => j.name === 'dose-reminder').length, 0, `${verdict}: no reminders`);
+    assert.deepEqual(await scheduleDoseReminders({ ...t.toObject(), dosesTotal: 3 }, 24), [], `${verdict}: scheduler refuses`);
+    const ci = await CheckIn.create({ case: c._id, kind: 'DOSE', treatment: t._id, dueAt: new Date() });
+    fakes.outbox.length = 0;
+    await runJob('dose-reminder', { caseId: String(c._id), checkInId: String(ci._id) });
+    assert.equal(sent().length, 0, `${verdict}: an old reminder job sends nothing`);
+  }
+});

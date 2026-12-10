@@ -66,6 +66,7 @@ export async function rescheduleWaitingPeriodEnd(treatment) {
  * Never invented: with no stated count/interval there are no reminders.
  */
 export async function scheduleDoseReminders(treatment, intervalHours) {
+  if (treatment.verdict !== 'SAFE') return []; // never remind anyone to give a medicine that is not allowed
   if (!(treatment.dosesTotal > 1) || !(intervalHours > 0)) return [];
   const first = new Date(treatment.givenAt ?? Date.now()).getTime();
   const out = [];
@@ -174,7 +175,7 @@ async function doseReminder({ checkInId }) {
   const { checkIn, farmer } = await load(checkInId);
   if (!checkIn || !farmer || checkIn.answer) return;
   const tr = await Treatment.findById(checkIn.treatment);
-  if (!tr || tr.dosesGiven >= tr.dosesTotal) return;
+  if (!tr || tr.verdict !== 'SAFE' || tr.dosesGiven >= tr.dosesTotal) return;
   await sendCheckInQuestion(farmer, 'DOSE', {
     doseNumber: tr.dosesGiven + 1, dosesTotal: tr.dosesTotal, brand: tr.label?.brand ?? '',
   });

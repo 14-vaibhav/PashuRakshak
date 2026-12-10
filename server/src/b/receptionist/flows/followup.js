@@ -30,7 +30,8 @@ export async function onDoses(farmer, id) {
   const ctx = ctxOf(farmer);
   const tr = await latestTreatment(ctx.caseId);
   const n = Number(id.slice('DOSES_'.length));
-  if (!tr || !Number.isInteger(n)) {
+  if (!tr || tr.verdict !== 'SAFE' || !Number.isInteger(n)) {
+    // Not an allowed medicine (or "Don't know"): no dose plan, no reminders. Never a guess.
     await askOthersSick(farmer); // "Don't know" or no treatment: no reminders, never a guess
     return setState(farmer, 'IDLE', { caseId: ctx.caseId });
   }
@@ -50,7 +51,7 @@ export async function onDoseGap(farmer, id) {
   const ctx = ctxOf(farmer);
   const tr = await latestTreatment(ctx.caseId);
   const hours = Number(id.slice('DOSEGAP_'.length));
-  if (tr && tr.dosesTotal > 1 && DOSE_GAPS_HOURS.includes(hours)) {
+  if (tr && tr.verdict === 'SAFE' && tr.dosesTotal > 1 && DOSE_GAPS_HOURS.includes(hours)) {
     const reminders = await scheduleDoseReminders(tr, hours);
     if (reminders.length) await say(farmer, 'DOSE_PLAN_SAVED', { count: reminders.length });
   }

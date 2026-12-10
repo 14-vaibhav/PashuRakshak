@@ -189,9 +189,12 @@ async function finishTriage(farmer, c, sign, level, { pending, noMedicine } = {}
     await requestCallback(farmer, c._id, { urgent: false }); // summary + "can you call?" (with consent)
   }
   const caseId = String(c._id);
-  if (await Treatment.exists({ case: c._id })) {
-    // A medicine was already checked: ask how many doses the treater said (dose reminders).
-    await askDoses(farmer);
+  const tr = await Treatment.findOne({ case: c._id }).sort({ givenAt: -1 }).lean();
+  if (tr) {
+    // A medicine was already checked. Only an allowed (SAFE) one gets the dose plan and reminders:
+    // never remind a farmer to give a banned, expired, wrong-animal or unchecked medicine.
+    if (tr.verdict === 'SAFE') await askDoses(farmer);
+    else await askOthersSick(farmer);
   } else if (noMedicine) {
     // The farmer said no medicine was given: do not ask for its photo; the usual closing question.
     await askOthersSick(farmer);
