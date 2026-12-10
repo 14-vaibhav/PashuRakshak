@@ -1,0 +1,66 @@
+[
+  {
+    "id": "FAO_PAHC_RUMINANTS",
+    "publisher": "FAO (UN Food and Agriculture Organization)",
+    "title": "FAO, A manual for the primary animal health care worker, Chapter 3: Cattle, sheep, goats and buffalo",
+    "short": "FAO Animal Health Worker Manual",
+    "url": "https://www.fao.org/4/t0690e/t0690e05.htm",
+    "kind": "html"
+  },
+  {
+    "id": "FAO_PAHC_GENERAL",
+    "publisher": "FAO (UN Food and Agriculture Organization)",
+    "title": "FAO, A manual for the primary animal health care worker, Chapter 9: Treating sick animals in general",
+    "short": "FAO Animal Health Worker Manual",
+    "url": "https://www.fao.org/4/t0690e/t0690e0b.htm",
+    "kind": "html"
+  },
+  {
+    "id": "FAO_PAHC_POULTRY",
+    "publisher": "FAO (UN Food and Agriculture Organization)",
+    "title": "FAO, A manual for the primary animal health care worker, Chapter 6: Chickens and ducks",
+    "short": "FAO Animal Health Worker Manual",
+    "url": "https://www.fao.org/4/t0690e/t0690e08.htm",
+    "kind": "html"
+  },
+  {
+    "id": "FAO_PAHC_PIGS",
+    "publisher": "FAO (UN Food and Agriculture Organization)",
+    "title": "FAO, A manual for the primary animal health care worker, Chapter 4: The pig",
+    "short": "FAO Animal Health Worker Manual",
+    "url": "https://www.fao.org/4/t0690e/t0690e06.htm",
+    "kind": "html"
+  },
+  {
+    "id": "FAO_DAIRY_V5",
+    "publisher": "FAO (UN Food and Agriculture Organization)",
+    "title": "Small-Scale Dairy Farming Manual, Volume 5: Husbandry (animal health, farmer's first aid)",
+    "short": "FAO Dairy Manual",
+    "url": "https://www.fao.org/docrep/pdf/011/t1265e/t1285e.pdf",
+    "kind": "pdf"
+  },
+  {
+    "id": "IVRI_LEAFLETS",
+    "publisher": "ICAR-Indian Veterinary Research Institute",
+    "title": "First Aid and Management of Bloat and Ruminal Acidosis in Ruminants (Folder-2024/EL/1)",
+    "short": "ICAR-IVRI leaflet",
+    "url": "https://ivri.nic.in/Extension/Download/Literature_2025_1.pdf",
+    "kind": "pdf"
+  },
+  {
+    "id": "TNAU_CATTLE",
+    "publisher": "Tamil Nadu Agricultural University",
+    "title": "TNAU Agritech expert system: cattle and buffalo, general problems",
+    "short": "TNAU Agritech",
+    "url": "https://agritech.tnau.ac.in/expert_system/cattlebuffalo/general%20problems_disease.html",
+    "kind": "html"
+  },
+  {
+    "id": "TNAU_CATTLE_DISEASES",
+    "publisher": "Tamil Nadu Agricultural University",
+    "title": "TNAU Agritech: Livestock, cattle diseases",
+    "short": "TNAU Agritech",
+    "url": "https://agritech.tnau.ac.in/animal_husbandry/animhus_cattle%20_diseases.html",
+    "kind": "html"
+  }
+]

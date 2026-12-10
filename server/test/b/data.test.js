@@ -79,7 +79,8 @@ test('button and list titles fit WhatsApp limits', () => {
 test('getSentence fills placeholders and throws on an unknown key', () => {
   assert.match(getSentence('ALERT_VET', 'hi', { village: 'Hosahalli', count: 3 }), /Hosahalli.*3/);
   assert.throws(() => getSentence('NO_SUCH_KEY', 'hi'));
-  assert.throws(() => getSentence('VERDICT_SAFE', 'en'));
+  assert.throws(() => getSentence('VERDICT_SAFE', 'ta'), 'a language we do not have');
+  assert.equal(getSentence('VERDICT_SAFE', 'en', { brand: 'X', milkDays: 3 }).includes('X'), true, "'en' is the English meaning");
 });
 
 test('villages.json has names and coordinates', () => {
@@ -94,4 +95,14 @@ test('danger words: found in English, Hindi and Kannada; normal text is not dang
   assert.ok(findDangerWords('ಹಸುವಿಗೆ ರಕ್ತ ಬರುತ್ತಿದೆ').includes('BLEEDING'));
   assert.deepEqual(findDangerWords('the cow is eating a little less'), []);
   assert.deepEqual(findDangerWords(''), []);
+});
+
+test('every sentence has its English meaning (en) with the same placeholders as hi and kn', () => {
+  const s = readData('sentences.json');
+  const ph = (t) => [...new Set(String(t).match(/\{\w+\}/g) ?? [])].sort().join(' ');
+  for (const [k, v] of Object.entries(s)) {
+    if (k.startsWith('_')) continue;
+    assert.equal(typeof v.en, 'string', `${k} has no en`);
+    for (const lang of ['hi', 'kn']) assert.equal(ph(v[lang]), ph(v.en), `${k}/${lang} placeholders`);
+  }
 });

@@ -51,6 +51,12 @@ async function liveCase() {
   await send({ type: 'image', mediaId: 'P1' });
   await send({ type: 'list', buttonId: 'ANIMAL_cattle', text: 'Cow' });
   await send({ type: 'list', buttonId: 'SIGN_FEVER', text: 'Fever' });
+  // Symptom questions; the verdict comes after them.
+  await send({ type: 'button', buttonId: 'TRI_AGE_ADULT', text: 'Adult' });
+  await send({ type: 'button', buttonId: 'TRI_SINCE_TODAY', text: 'Today' });
+  await send({ type: 'button', buttonId: 'TRI_EATING_YES', text: 'Yes' });
+  await send({ type: 'button', buttonId: 'TRI_STANDING_YES', text: 'Yes' });
+  await send({ type: 'button', buttonId: 'TRI_SHIVERING_NO', text: 'No' });
 }
 
 test('every message in and out is logged, in order, including the voice note text', async () => {
@@ -58,7 +64,7 @@ test('every message in and out is logged, in order, including the voice note tex
   const msgs = await Message.find({ phone: PHONE }).sort({ at: 1, _id: 1 });
   const ins = msgs.filter((m) => m.direction === 'in');
   const outs = msgs.filter((m) => m.direction === 'out');
-  assert.equal(ins.length, 7);
+  assert.equal(ins.length, 12);
   assert.equal(outs.length, fakes.outbox.filter((m) => m.to === PHONE).length, 'every send is logged once');
   assert.deepEqual(ins.find((m) => m.kind === 'list' && m.options[0].id === 'SIGN_FEVER').options[0].title, 'Fever');
   assert.ok(outs.some((m) => m.kind === 'audio' && m.text?.includes('Fakecillin')), 'voice note logged with its words');

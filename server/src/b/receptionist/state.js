@@ -17,3 +17,15 @@ export async function setState(farmer, convState, ctx = {}) {
 }
 
 export const ctxOf = (farmer) => ({ ...(farmer.convContext ?? {}) });
+
+// A chat waiting for an answer (animal, problem, symptom question, medicine photo) is dropped when the
+// farmer has been silent this long: their next message starts fresh instead of answering an old question.
+// Check-in answers are not dropped (a check-in can be answered hours later).
+export const STALE_AFTER_MIN = 15;
+const DROPPABLE = ['AWAITING_ANIMAL', 'AWAITING_PROBLEM', 'AWAITING_TRIAGE', 'AWAITING_PHOTO_RETRY'];
+
+/** True when the farmer's last message was long enough ago that the waiting question is stale. */
+export function isStale(farmer, lastInboundAt, now = new Date()) {
+  if (!DROPPABLE.includes(farmer.convState) || !lastInboundAt) return false;
+  return now - new Date(lastInboundAt) > STALE_AFTER_MIN * 60 * 1000;
+}

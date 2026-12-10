@@ -28,3 +28,14 @@ export const {
 //   placeCall(to, audioPath)   -> call id             (voice call; keypad answers come back as text '1'/'2'/'3')
 export const sendSms = typeof mod.sendSms === 'function' ? mod.sendSms : null;
 export const placeCall = typeof mod.placeCall === 'function' ? mod.placeCall : null;
+
+// OPTIONAL (contract addition, agreed in notes-from-A-for-B.md): free-text answer -> one of B's options.
+//   interpretReply({ text, lang, options: [{ id, meaning }] }) -> { optionId | null, confidence }
+// Costs AI credits: call it only after keywords fail. null when unavailable.
+export const interpretReply = typeof mod.interpretReply === 'function' ? mod.interpretReply : null;
+
+// OPTIONAL (contract addition): sourced first aid from the library built in rag/.
+//   findFirstAid({ sign, animal, age, level, text, lang })
+//     -> { id, how: 'TREE' | 'SEARCH' | 'GENERAL', score, title, steps: [..], source }
+// Never throws for AI trouble. null when unavailable: B then uses its GUIDE_ sentences.
+export const findFirstAid = typeof mod.findFirstAid === 'function' ? mod.findFirstAid : null;

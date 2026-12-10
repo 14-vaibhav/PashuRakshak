@@ -3,9 +3,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import * as A from '../../integration/personA.js';
-import { getSentence } from '../safety/sentences.js';
+import { getSentence, bilingual, bilingualTitle } from '../safety/sentences.js';
 import { Message, Farmer } from '../db/models.js';
-import { ANIMALS, SIGN_CATEGORIES, LIMITS } from '../../shared/constants.js';
+import { ANIMALS, MAIN_PROBLEMS, EMERGENCY_SIGNS, LIMITS } from '../../shared/constants.js';
 import { config } from '../../shared/config.js';
 
 const { speak } = A;
@@ -128,19 +128,45 @@ async function sendAudio(to, filePath, spokenText) {
 }
 
 const t = (farmer, key, vars) => getSentence(key, farmer.language || 'hi', vars);
+// What the farmer reads: their language + the English meaning (sentences.js). Voice speaks t() only.
+const tb = (farmer, key, vars) => bilingual(key, farmer.language || 'hi', vars);
 const clip = (s, n) => (s.length > n ? s.slice(0, n) : s);
+const title = (farmer, key, max) => clip(bilingualTitle(key, farmer.language || 'hi', max), max);
 
 /** Text, then (optionally) the same text as a voice note. Voice failures are logged, never thrown. */
 export async function say(farmer, key, vars = {}, { voice = false } = {}) {
-  const text = t(farmer, key, vars);
+  const text = tb(farmer, key, vars);
   await sendText(farmer.phone, text, { key, vars });
   if (voice) {
     try {
-      const file = await speak(text, farmer.language || 'hi');
-      await sendAudio(farmer.phone, file, text);
+      const spoken = t(farmer, key, vars); // the voice note is in the farmer's language only
+      const file = await speak(spoken, farmer.language || 'hi');
+      await sendAudio(farmer.phone, file, spoken);
     } catch (err) {
       console.error(`[voice] ${key} to ${farmer.phone} failed; text was sent`, err.message);
     }
+  }
+  return text;
+}
+
+/**
+ * First aid in one message, then the same steps as a voice note. `aid` is either an entry from A's
+ * sourced library ({ title, steps, source }: shown word for word, numbered, with its source) or a
+ * GUIDE_ sentence key (when the library is unavailable). Always ends "This is first aid only. Contact a vet."
+ */
+export async function sayFirstAid(farmer, aid) {
+  const isKey = typeof aid === 'string';
+  const body = isKey
+    ? tb(farmer, aid)
+    : [tb(farmer, 'FIRST_AID_TITLE', { title: aid.title }), ...aid.steps.map((s, i) => `${i + 1}. ${s}`), '', tb(farmer, 'FIRST_AID_SOURCE', { source: aid.source })].join('\n');
+  const text = `${body}\n${isKey ? '\n' : ''}${tb(farmer, 'FIRST_AID_ONLY')}`;
+  const guideKey = isKey ? aid : `FIRSTAID_${aid.id}`;
+  await sendText(farmer.phone, text, { key: guideKey });
+  try {
+    const spoken = isKey ? t(farmer, aid) : [aid.title, ...aid.steps].join('. ');
+    await sendAudio(farmer.phone, await speak(spoken, farmer.language || 'hi'), spoken);
+  } catch (err) {
+    console.error(`[voice] ${guideKey} to ${farmer.phone} failed; text was sent`, err.message);
   }
   return text;
 }
@@ -166,7 +192,7 @@ export function loadVillages() {
 export const askVillage = (farmer) =>
   sendList(
     farmer.phone,
-    t(farmer, 'ASK_VILLAGE'),
+    tb(farmer, 'ASK_VILLAGE'),
     t(farmer, 'BTN_CHOOSE'),
     loadVillages().slice(0, LIMITS.listRowsMax).map((v) => ({
       id: `VILLAGE_${v.name}`,
@@ -176,27 +202,37 @@ export const askVillage = (farmer) =>
   );
 
 export const askConsent = (farmer) =>
-  sendButtons(farmer.phone, t(farmer, 'ASK_CONSENT'), [
-    { id: 'CONSENT_YES', title: clip(t(farmer, 'BTN_YES'), LIMITS.buttonTitleMax) },
-    { id: 'CONSENT_NO', title: clip(t(farmer, 'BTN_NO'), LIMITS.buttonTitleMax) },
+  sendButtons(farmer.phone, tb(farmer, 'ASK_CONSENT'), [
+    { id: 'CONSENT_YES', title: title(farmer, 'BTN_YES', LIMITS.buttonTitleMax) },
+    { id: 'CONSENT_NO', title: title(farmer, 'BTN_NO', LIMITS.buttonTitleMax) },
   ]);
 
 export const askAnimal = (farmer) =>
   sendList(
     farmer.phone,
-    t(farmer, 'ASK_ANIMAL'),
+    tb(farmer, 'ASK_ANIMAL'),
     t(farmer, 'BTN_CHOOSE'),
-    ANIMALS.map((a) => ({ id: `ANIMAL_${a}`, title: clip(t(farmer, `ANIMAL_${a}`), LIMITS.listRowTitleMax) })),
+    ANIMALS.map((a) => ({ id: `ANIMAL_${a}`, title: title(farmer, `ANIMAL_${a}`, LIMITS.listRowTitleMax) })),
     { key: 'ASK_ANIMAL' },
   );
 
 export const askProblem = (farmer) =>
   sendList(
     farmer.phone,
-    t(farmer, 'ASK_PROBLEM'),
+    tb(farmer, 'ASK_PROBLEM'),
     t(farmer, 'BTN_CHOOSE'),
-    SIGN_CATEGORIES.map((s) => ({ id: `SIGN_${s}`, title: clip(t(farmer, `SIGN_${s}`), LIMITS.listRowTitleMax) })),
+    MAIN_PROBLEMS.map((s) => ({ id: `SIGN_${s}`, title: title(farmer, `SIGN_${s}`, LIMITS.listRowTitleMax) })),
     { key: 'ASK_PROBLEM' },
+  );
+
+/** "Emergency" was tapped: the emergency signs. Every one of them escalates. */
+export const askEmergency = (farmer) =>
+  sendList(
+    farmer.phone,
+    tb(farmer, 'ASK_EMERGENCY'),
+    t(farmer, 'BTN_CHOOSE'),
+    EMERGENCY_SIGNS.map((s) => ({ id: `SIGN_${s}`, title: title(farmer, `SIGN_${s}`, LIMITS.listRowTitleMax) })),
+    { key: 'ASK_EMERGENCY' },
   );
 
 /**
@@ -206,28 +242,40 @@ export const askProblem = (farmer) =>
 export const sendListQuestion = (farmer, questionKey, rows) =>
   sendList(
     farmer.phone,
-    t(farmer, questionKey),
+    tb(farmer, questionKey),
     t(farmer, 'BTN_CHOOSE'),
-    rows.map((r) => ({ id: r.id, title: clip(r.title ?? t(farmer, r.key), LIMITS.listRowTitleMax) })),
+    rows.map((r) => ({ id: r.id, title: r.title ? clip(r.title, LIMITS.listRowTitleMax) : title(farmer, r.key, LIMITS.listRowTitleMax) })),
+    { key: questionKey },
+  );
+
+/**
+ * A question with up to 3 buttons whose titles are sentence keys:
+ * sendButtonQuestion(farmer, 'TRIAGE_EATING', [{ id, key }, ...]). Titles come from sentences.json.
+ */
+export const sendButtonQuestion = (farmer, questionKey, rows) =>
+  sendButtons(
+    farmer.phone,
+    tb(farmer, questionKey),
+    rows.map((r) => ({ id: r.id, title: r.title ? clip(r.title, LIMITS.buttonTitleMax) : title(farmer, r.key, LIMITS.buttonTitleMax) })),
     { key: questionKey },
   );
 
 /** Assisted mode: the para-vet confirms the farmer agreed to share (recorded on the farmer, not the para-vet). */
 export const askProxyConsent = (paravet, farmerPhone) =>
   sendButtons(paravet.phone, t(paravet, 'PROXY_ASK_CONSENT', { phone: String(farmerPhone).slice(-4) }), [
-    { id: 'PROXY_CONSENT_YES', title: clip(t(paravet, 'BTN_YES'), LIMITS.buttonTitleMax) },
-    { id: 'PROXY_CONSENT_NO', title: clip(t(paravet, 'BTN_NO'), LIMITS.buttonTitleMax) },
+    { id: 'PROXY_CONSENT_YES', title: title(paravet, 'BTN_YES', LIMITS.buttonTitleMax) },
+    { id: 'PROXY_CONSENT_NO', title: title(paravet, 'BTN_NO', LIMITS.buttonTitleMax) },
   ]);
 
 export const askOthersSick = (farmer) =>
-  sendButtons(farmer.phone, t(farmer, 'ASK_OTHERS_SICK'), [
-    { id: 'OTHERS_SICK', title: clip(t(farmer, 'BTN_OTHERS_SICK'), LIMITS.buttonTitleMax) },
+  sendButtons(farmer.phone, tb(farmer, 'ASK_OTHERS_SICK'), [
+    { id: 'OTHERS_SICK', title: title(farmer, 'BTN_OTHERS_SICK', LIMITS.buttonTitleMax) },
   ], { key: 'ASK_OTHERS_SICK' });
 
 const betterSameWorse = (farmer) => [
-  { id: 'CHECKIN_BETTER', title: clip(t(farmer, 'BTN_BETTER'), LIMITS.buttonTitleMax) },
-  { id: 'CHECKIN_SAME', title: clip(t(farmer, 'BTN_SAME'), LIMITS.buttonTitleMax) },
-  { id: 'CHECKIN_WORSE', title: clip(t(farmer, 'BTN_WORSE'), LIMITS.buttonTitleMax) },
+  { id: 'CHECKIN_BETTER', title: title(farmer, 'BTN_BETTER', LIMITS.buttonTitleMax) },
+  { id: 'CHECKIN_SAME', title: title(farmer, 'BTN_SAME', LIMITS.buttonTitleMax) },
+  { id: 'CHECKIN_WORSE', title: title(farmer, 'BTN_WORSE', LIMITS.buttonTitleMax) },
 ];
 
 /** Sends the question for a CheckIn kind, as text + voice + buttons. */
@@ -236,18 +284,18 @@ export async function sendCheckInQuestion(farmer, kind, vars = {}) {
   if (kind === 'DAY1' || kind === 'DAY3') {
     const key = kind === 'DAY1' ? 'CHECKIN_DAY1' : 'CHECKIN_DAY3';
     await voiceOnly(farmer, key, vars);
-    return sendButtons(farmer.phone, getSentence(key, lang, vars), betterSameWorse(farmer), { key, vars });
+    return sendButtons(farmer.phone, bilingual(key, lang, vars), betterSameWorse(farmer), { key, vars });
   }
   if (kind === 'DAY7') {
     await voiceOnly(farmer, 'CHECKIN_DAY7', vars);
-    return sendButtons(farmer.phone, getSentence('CHECKIN_DAY7', lang, vars), [
-      { id: 'DAY7_YES', title: clip(t(farmer, 'BTN_YES'), LIMITS.buttonTitleMax) },
-      { id: 'DAY7_NO', title: clip(t(farmer, 'BTN_NO'), LIMITS.buttonTitleMax) },
+    return sendButtons(farmer.phone, bilingual('CHECKIN_DAY7', lang, vars), [
+      { id: 'DAY7_YES', title: title(farmer, 'BTN_YES', LIMITS.buttonTitleMax) },
+      { id: 'DAY7_NO', title: title(farmer, 'BTN_NO', LIMITS.buttonTitleMax) },
     ], { key: 'CHECKIN_DAY7', vars });
   }
   if (kind === 'DOSE') {
-    return sendButtons(farmer.phone, getSentence('DOSE_REMINDER', lang, vars), [
-      { id: 'DOSE_GIVEN', title: clip(t(farmer, 'BTN_DOSE_GIVEN'), LIMITS.buttonTitleMax) },
+    return sendButtons(farmer.phone, bilingual('DOSE_REMINDER', lang, vars), [
+      { id: 'DOSE_GIVEN', title: title(farmer, 'BTN_DOSE_GIVEN', LIMITS.buttonTitleMax) },
     ], { key: 'DOSE_REMINDER', vars });
   }
   throw new Error(`No question for check-in kind ${kind}`);

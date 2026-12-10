@@ -1,23 +1,28 @@
-// Owned by B. The treatment check: photo -> label -> match -> animal -> verdict (PRD section 18).
-// Also the voice-first start: problem first, then animal, then photo.
+// Owned by B. The treatment check: photo -> label -> match -> animal -> what is wrong -> symptom
+// questions -> verdict -> first aid (PRD section 18; the questions and verdict are in triage.js).
+// Also the voice-first start: problem first, then animal, then symptom questions, then photo.
 import mongoose from 'mongoose';
 import { Case, Treatment, Farmer, Animal } from '../../db/models.js';
-import { ANIMALS, VERDICTS, LIMITS } from '../../../shared/constants.js';
+import { ANIMALS, LIMITS } from '../../../shared/constants.js';
 import { downloadMedia, readLabel, matchProduct, checkVillageAlert } from '../../../integration/personA.js';
-import { checkMedicine } from '../../safety/checkMedicine.js';
-import { createCase, addTreatment } from '../../db/helpers.js';
-import { scheduleCaseFollowUps, scheduleWaitingPeriodEnd } from '../../scheduler/jobs.js';
-import { say, askAnimal, askProblem, sendListQuestion } from '../messages.js';
+import { createCase } from '../../db/helpers.js';
+import { scheduleCaseFollowUps } from '../../scheduler/jobs.js';
+import { say, askAnimal, askProblem, sendListQuestion, sendButtonQuestion } from '../messages.js';
 import { getSentence } from '../../safety/sentences.js';
 import { setState, ctxOf } from '../state.js';
-import { signFromText } from '../keywords.js';
+import { signFromText, mentionsMedicine } from '../keywords.js';
+import { afterProblem } from './triage.js';
+import { askDoses } from './followup.js';
+import { giveVerdict } from './verdict.js';
 
-const MILK_ANIMALS = ['cattle', 'buffalo', 'goat', 'sheep'];
+export { giveVerdict };
+
 const t = (farmer, key, vars) => getSentence(key, farmer.language || 'hi', vars);
 
 /** An open case from a voice-first start that is still waiting for its medicine photo. */
 async function pendingVoiceCase(ctx) {
-  if (!ctx.caseId) return null;
+  // A photo case still in its questions (ctx.pending) is not a voice case: a new photo starts afresh.
+  if (!ctx.caseId || ctx.pending) return null;
   const c = await Case.findById(ctx.caseId);
   if (!c || c.status !== 'OPEN') return null;
   if (await Treatment.exists({ case: c._id })) return null;
@@ -42,7 +47,9 @@ export async function onPhoto(farmer, msg) {
     return setState(farmer, 'AWAITING_PHOTO_RETRY', { ...ctx, lastRefusal: match.reason });
   }
 
-  return continueWithMedicine(farmer, ctx, { label: read.label, match, photoPath });
+  // The photo's caption ("fever since yesterday") is kept: it can answer "what is wrong?" later.
+  const caption = String(msg.text ?? '').trim() || undefined;
+  return continueWithMedicine(farmer, ctx, { label: read.label, match, photoPath, caption });
 }
 
 /**
@@ -67,22 +74,51 @@ export async function onMedicineName(farmer, said) {
 
 /** After a medicine is identified: a waiting voice-first case gets the verdict now; otherwise ask the animal. */
 async function continueWithMedicine(farmer, ctx, pending) {
+  // The farmer told the problem first and said a medicine was given: we asked for it before the
+  // questions. Now: what is wrong (if not known) -> questions -> verdict -> first aid.
+  if (ctx.medicineFirst && ctx.caseId) {
+    const c = await Case.findOne({ _id: ctx.caseId, status: 'OPEN' });
+    if (c) return problemThenQuestions(farmer, c, { pending });
+  }
   const voiceCase = await pendingVoiceCase(ctx);
   if (voiceCase) {
     // Voice-first case already knows the animal and the problem.
     await voiceCase.populate('animal');
     await giveVerdict(farmer, voiceCase, voiceCase.animal.type, pending);
+    await askDoses(farmer); // the symptom questions were already asked; now the dose plan
     return setState(farmer, 'IDLE', { caseId: String(voiceCase._id) });
   }
   await askAnimal(farmer);
   return setState(farmer, 'AWAITING_ANIMAL', { ...(ctx.caseId ? { caseId: ctx.caseId } : {}), pending });
 }
 
-/** IDLE + text or audio: open a voice-first case. Ask the animal now, the photo after. */
+/** IDLE + text or audio: open a voice-first case. Ask the animal now. */
 export async function onVoiceStart(farmer, text) {
   if (!String(text ?? '').trim()) return say(farmer, 'ASK_PHOTO');
   await askAnimal(farmer);
-  return setState(farmer, 'AWAITING_ANIMAL', { voice: { problemText: text } });
+  return setState(farmer, 'AWAITING_ANIMAL', { voice: { problemText: text, medicine: mentionsMedicine(text) } });
+}
+
+/**
+ * The problem is known from the words or the case: the questions start. Not known (words like
+ * "hurting" that match no problem): the problem list is shown, never a guess.
+ * pending = a medicine waiting for its verdict; noMedicine = the farmer said none was given.
+ */
+async function problemThenQuestions(farmer, c, { pending, noMedicine } = {}) {
+  if (c.signCategory) return afterProblem(farmer, c, c.signCategory, { pending, noMedicine });
+  await askProblem(farmer);
+  return setState(farmer, 'AWAITING_PROBLEM', { caseId: String(c._id), pending, noMedicine });
+}
+
+/** AWAITING_PHOTO_RETRY after "which medicine did you give?" + NO_MEDICINE (or "no"): go on without one. */
+export async function onNoMedicine(farmer) {
+  const ctx = ctxOf(farmer);
+  const c = ctx.caseId ? await Case.findOne({ _id: ctx.caseId, status: 'OPEN' }) : null;
+  if (!c) {
+    await say(farmer, 'ASK_PHOTO');
+    return setState(farmer, 'IDLE', {});
+  }
+  return problemThenQuestions(farmer, c, { noMedicine: true });
 }
 
 // Assisted mode: a para-vet reporting for a farmer without a smartphone. The case belongs to the farmer
@@ -135,58 +171,38 @@ async function proceedWithAnimal(farmer, animalType, animalName) {
   if (ctx.pending) {
     const { case: c } = await createCase({ farmer: owner, animalType, animalName, reportedBy });
     await scheduleCaseFollowUps(c);
-    await giveVerdict(farmer, c, animalType, ctx.pending);
+    // The medicine verdict waits: first what is wrong and the symptom questions (triage.js gives the
+    // verdict at the end). A caption that names the problem answers "what is wrong?"; otherwise ask.
+    const captionSign = ctx.pending.caption ? signFromText(ctx.pending.caption) : 'OTHER';
+    if (captionSign !== 'OTHER') {
+      c.signCategory = captionSign;
+      c.problemText = ctx.pending.caption;
+      await c.save();
+      if (c.village) await checkVillageAlert({ village: c.village, signCategory: captionSign });
+      return afterProblem(farmer, c, captionSign, { pending: ctx.pending });
+    }
     await askProblem(farmer);
-    return setState(farmer, 'AWAITING_PROBLEM', { caseId: String(c._id) });
+    return setState(farmer, 'AWAITING_PROBLEM', { caseId: String(c._id), pending: ctx.pending });
   }
 
   if (ctx.voice) {
-    const signCategory = signFromText(ctx.voice.problemText);
+    // Words that match no problem leave it unknown (the list is shown), never "Other" by guess.
+    const said = signFromText(ctx.voice.problemText);
+    const signCategory = said === 'OTHER' ? undefined : said;
     const { case: c } = await createCase({ farmer: owner, animalType, animalName, problemText: ctx.voice.problemText, signCategory, reportedBy });
     await scheduleCaseFollowUps(c);
-    if (owner.village) await checkVillageAlert({ village: owner.village, signCategory });
-    await say(farmer, 'ASK_PHOTO');
-    return setState(farmer, 'IDLE', { caseId: String(c._id) });
+    if (signCategory && owner.village) await checkVillageAlert({ village: owner.village, signCategory });
+    if (ctx.voice.medicine) {
+      // A medicine was mentioned: its photo (or name) first, so the verdict comes before first aid.
+      await sendButtonQuestion(farmer, 'ASK_MEDICINE_PHOTO', [{ id: 'NO_MEDICINE', key: 'BTN_NO_MEDICINE' }]);
+      return setState(farmer, 'AWAITING_PHOTO_RETRY', { caseId: String(c._id), medicineFirst: true });
+    }
+    // No medicine mentioned: questions + first aid now; the photo is asked for at the end (it joins this case).
+    return problemThenQuestions(farmer, c);
   }
 
   await say(farmer, 'ASK_PHOTO');
   return setState(farmer, 'IDLE', {});
-}
-
-/** checkMedicine -> Treatment -> vet-reviewed VERDICT_* line as text + voice -> schedule MILK_SAFE. */
-export async function giveVerdict(farmer, caseDoc, animalType, { label, match, photoPath }) {
-  const v = await checkMedicine(match.saltIds, animalType, match.expiry ?? null);
-  const tr = await addTreatment(caseDoc._id, {
-    productId: match.productId,
-    saltIds: match.saltIds,
-    label,
-    photoPath,
-    verdict: v.verdict,
-    reasons: v.reasons,
-    waitingDays: v.waitingDays,
-  });
-
-  const brand = label?.brand || label?.salt || '';
-  const milkDays = v.waitingDays?.milk;
-  const eggDays = v.waitingDays?.egg;
-  let key = `VERDICT_${v.verdict}`;
-  if (v.verdict === VERDICTS.SAFE) {
-    // Poultry: tell the egg waiting days when the vet-checked list knows them.
-    if (animalType === 'poultry' && typeof eggDays === 'number') key = 'VERDICT_SAFE_EGG';
-    else if (!MILK_ANIMALS.includes(animalType)) key = 'VERDICT_SAFE_PLAIN';
-    else if (typeof milkDays !== 'number') key = 'VERDICT_SAFE_NO_MILK_DAYS';
-  }
-  await say(farmer, key, { brand, milkDays, eggDays }, { voice: true });
-  if (v.reasons.includes('EXPIRY_UNKNOWN')) await say(farmer, 'EXPIRY_UNKNOWN', {}, { voice: true });
-
-  // Reported by a para-vet: the farmer also gets the verdict on their own phone (SMS / call), in their language.
-  if (String(caseDoc.farmer) !== String(farmer._id)) {
-    const owner = await Farmer.findById(caseDoc.farmer);
-    if (owner) await say(owner, key, { brand, milkDays, eggDays }, { voice: true });
-  }
-
-  if (MILK_ANIMALS.includes(animalType)) await scheduleWaitingPeriodEnd(tr);
-  return { verdict: v, treatment: tr };
 }
 
 /** AWAITING_PROBLEM + SIGN_x (or voice / text mapped to a sign). Returns the sign set. */

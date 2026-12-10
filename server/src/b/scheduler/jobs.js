@@ -5,6 +5,7 @@ import { config } from '../../shared/config.js';
 import { scheduler } from './agenda.js';
 import { say, sendCheckInQuestion } from '../receptionist/messages.js';
 import { markNoResponse } from '../receptionist/escalate.js';
+import { callbackTimeout } from '../receptionist/flows/callback.js';
 import { makeProofCode } from '../db/helpers.js';
 
 const MIN_MS = 60 * 1000;
@@ -12,6 +13,7 @@ const HOUR_MS = 60 * MIN_MS;
 
 export const JOB_NAMES = Object.freeze([
   'dose-reminder', 'checkin-day1', 'checkin-day3', 'checkin-day7', 'no-reply-retry', 'waiting-period-end',
+  'vet-callback-timeout',
 ]);
 export const JOB_BY_KIND = Object.freeze({
   DOSE: 'dose-reminder', DAY1: 'checkin-day1', DAY3: 'checkin-day3', DAY7: 'checkin-day7', WAITING_END: 'waiting-period-end',
@@ -89,9 +91,13 @@ async function sendCheckIn({ checkInId }) {
   checkIn.sentAt = new Date();
   await checkIn.save();
   // Point the chat at this check-in. A farmer mid-photo keeps their state; the buttons still work.
+  // Symptom questions left unanswered are stale by now (a check-in comes a day later): the check-in wins.
   const ctx = { ...(farmer.convContext ?? {}), checkInId: String(checkIn._id) };
   const update = { convContext: ctx };
-  if (['IDLE', 'AWAITING_CHECKIN'].includes(farmer.convState)) update.convState = 'AWAITING_CHECKIN';
+  if (['IDLE', 'AWAITING_CHECKIN', 'AWAITING_TRIAGE'].includes(farmer.convState)) {
+    update.convState = 'AWAITING_CHECKIN';
+    delete ctx.triage;
+  }
   await Farmer.updateOne({ _id: farmer._id }, { $set: update });
   const retryAt = new Date(Date.now() + config.checkinDelaysMin.noReplyRetry * MIN_MS);
   await scheduler.schedule(retryAt, 'no-reply-retry', jobData(checkIn));
@@ -157,6 +163,7 @@ const HANDLERS = {
   'no-reply-retry': noReplyRetry,
   'waiting-period-end': waitingPeriodEnd,
   'dose-reminder': doseReminder,
+  'vet-callback-timeout': callbackTimeout,
 };
 
 /** Agenda calls this; tests and the demo can call it directly too. */

@@ -2,7 +2,7 @@
 // Registered with mongoose.models.X || mongoose.model(...) so a second import never throws.
 import mongoose from 'mongoose';
 import {
-  ANIMALS, LANGS, ROLES, CONV_STATES, SIGN_CATEGORIES, CASE_STATUS, CASE_OUTCOMES, VERDICTS,
+  ANIMALS, LANGS, ROLES, CONV_STATES, SIGN_CATEGORIES, CASE_STATUS, CASE_OUTCOMES, VERDICTS, TRIAGE_LEVELS, AGE_GROUPS,
 } from '../../shared/constants.js';
 
 const { Schema } = mongoose;
@@ -52,6 +52,10 @@ const animalSchema = new Schema({
   tag: String,
   producesMilk: Boolean,
   producesEggs: Boolean,
+  // Age group from the symptom questions (young / adult / pregnant) and when it was given:
+  // reused for 30 days, then asked again (young animals grow, pregnancies end).
+  ageGroup: { type: String, enum: [...AGE_GROUPS, null] },
+  ageGroupAt: Date,
 }, opts);
 
 const caseSchema = new Schema({
@@ -61,6 +65,27 @@ const caseSchema = new Schema({
   location, // copied from the farmer when the case opens: where the query came from
   problemText: String,
   signCategory: { type: String, enum: [...SIGN_CATEGORIES, null] },
+  // Symptom questions asked after the problem (flows/triage.js): what was asked and what the farmer said.
+  triage: { type: [{ _id: false, question: String, answer: String, answeredAt: Date }], default: undefined },
+  triageLevel: { type: String, enum: [...TRIAGE_LEVELS, null] },
+  ageGroup: { type: String, enum: [...AGE_GROUPS, null] }, // the animal's age group for this case
+  // First aid sent: which library entry (data/firstaid.json) and how it was chosen (TREE / SEARCH / GENERAL).
+  firstAid: { type: { _id: false, entryId: String, how: String, score: Number }, default: undefined },
+  // Things a vet should look at, e.g. NO_FIRST_AID_MATCH (nothing in the library fitted).
+  flags: { type: [String], default: undefined },
+  // Vet call-back (flows/callback.js): WAITING for a tap, ACCEPTED by a vet, or GAVE_UP after 2 vets.
+  callback: {
+    type: {
+      _id: false,
+      status: { type: String, enum: ['WAITING', 'ACCEPTED', 'GAVE_UP'] },
+      urgent: Boolean,
+      asked: [{ type: Schema.Types.ObjectId, ref: 'Farmer' }],
+      askedAt: Date,
+      by: { type: Schema.Types.ObjectId, ref: 'Farmer' },
+      at: Date,
+    },
+    default: undefined,
+  },
   openedAt: { type: Date, default: () => new Date() },
   status: { type: String, enum: CASE_STATUS, default: 'OPEN' },
   outcome: { type: String, enum: [...CASE_OUTCOMES, null] },
@@ -139,6 +164,7 @@ const saltSchema = new Schema({
 const alertSchema = new Schema({
   village: String,
   signCategory: { type: String, enum: SIGN_CATEGORIES },
+  villages: [String], // every village within LIMITS.alertRadiusKm that was told (the cluster)
   caseCount: Number,
   caseIds: [ref('Case')],
   windowStart: Date,

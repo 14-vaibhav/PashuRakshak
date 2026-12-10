@@ -4,6 +4,88 @@ Show the medicine, hear if it's right. A voice-first WhatsApp assistant that che
 
 Tech4Bharat, GAVS 2026, problem statement 6.2.
 
+## How it works
+
+A farmer sends a **photo of the medicine** given to a sick animal, or just **says or types the problem**
+(Hindi, Kannada or English; voice notes work). Then the bot:
+
+1. Asks **which animal**, and **what is wrong** (a list; "🚨 Emergency" opens the emergency signs).
+2. Asks a few **symptom questions**: the animal's age group (once per animal), since when, eating,
+   standing, plus one more for some problems. The vet's rules sort the answers into GREEN / AMBER / RED.
+3. Gives the **medicine verdict**: safe / banned / expired / not for this animal / not in our list,
+   with the milk waiting days.
+4. Sends **first aid** from a sourced library, word for word, with its source, ending with
+   "This is first aid only. Contact a vet." (text + voice note).
+5. **RED**: first aid, the verdict, then "call 1962 now". **AMBER**: "see a vet within a day".
+   In both cases the para-vet gets the case summary and is asked **"📞 Can you call this farmer?"**.
+   No answer in 15 minutes: the next vet within 5 km is asked; after 2 the case is flagged and the
+   farmer is told to call 1962.
+6. Logs the case, sends **dose reminders** and **day 1 / 3 / 7 check-ins**, and a **clean-milk proof
+   code** when the waiting period ends.
+7. **Watchtower**: 3 cases of the same problem within 5 km in 7 days warn nearby farmers and vets.
+
+## Safety by design
+
+- The bot never names a disease and never suggests a medicine or a dose.
+- Verdicts come only from rows of `data/salts.json` that a vet has confirmed. Anything else is
+  "not in our vet-checked list: show it to a vet".
+- Danger words and danger answers always escalate first, whatever the chat is doing.
+- First aid is never written by AI: it is a library entry, shown word for word, from a trusted
+  source. AI only *chooses* among entries, and an unclear choice falls back to general first aid,
+  a "see a vet" message and a flag for the para-vet. No live web search reaches farmers.
+- Case details reach a para-vet only with the farmer's recorded consent.
+
+## Try it: demo medicines
+
+Buy one of these in any veterinary medical shop and send a photo of its label (or type the name when
+the bot asks for it). Each row matches the company's own product page.
+
+| Medicine (brand) | Company | Salt | Form |
+|---|---|---|---|
+| ALBENTAS 600 | Intas Animal Health | Albendazole | bolus |
+| ANALGON | Vetoquinol | Albendazole | bolus |
+| FENTAS | Intas Animal Health | Fenbendazole | bolus |
+| PANACUR VET | MSD Animal Health | Fenbendazole | suspension or powder |
+| INTAOXY 500 | Intas Animal Health | Oxytetracycline | bolus |
+| MELONEX | Intas Animal Health | Meloxicam | injection |
+| NEOMEC 1% | Intas Animal Health | Ivermectin | injection |
+| TOLFINE 8% | Vetoquinol | Tolfenamic acid | injection |
+| BLOATOSIL | Vetoquinol | Simethicone | liquid |
+| BUTOX VET | MSD Animal Health | Deltamethrin | spray |
+
+**What you will see:** until the vet confirms a salt's row in `data/salts.json`, every verdict is
+"⚠️ … is not in our vet-checked list yet. Show it to a vet before giving more.". That is the safe answer by design. Once the
+vet confirms the row (allowed animals, milk waiting days), the same photo gives "✅ safe for this
+animal, don't sell its milk for N days" and a clean-milk proof at the end.
+Not for the demo: ALBENTAS 2500 and SULFTRIM 240 (their company pages contradict themselves).
+
+**First aid and danger: try typing these** (no photo needed):
+
+| Type | What happens |
+|---|---|
+| `meri gaay ka pet phool gaya hai` | Emergency: bloat first aid (with source), then "call 1962" |
+| `bakri ko saanp ne kaata` | Emergency: snake-bite first aid, then "call 1962" |
+| `gaay ko bukhar hai` | Which animal, then the symptom questions, then fever first aid |
+| `seeng toot gaya khoon aa raha` | Bleeding: broken-horn first aid, then "call 1962" |
+| `naya` | Starts over at any point |
+
+## First-aid library (RAG)
+
+`data/firstaid.json` holds 34 first-aid entries (3-4 steps each), every one taken from a trusted
+source with a quote that is checked **word for word** against the source text:
+
+- [FAO, *A manual for the primary animal health care worker*](https://www.fao.org/4/t0690e/t0690e00.htm)
+  (ruminants, pigs, poultry, treating sick animals)
+- [FAO, *Small-Scale Dairy Farming Manual*, Vol. 5](https://www.fao.org/docrep/pdf/011/t1265e/t1285e.pdf)
+  (farmer's first aid, downer cow, poisoning, wounds)
+- [ICAR-IVRI, *First Aid and Management of Bloat and Ruminal Acidosis*](https://ivri.nic.in/Extension/Download/Literature_2025_1.pdf)
+- [TNAU Agritech, cattle and buffalo problems](https://agritech.tnau.ac.in/expert_system/cattlebuffalo/general%20problems_disease.html)
+  and [cattle diseases](https://agritech.tnau.ac.in/animal_husbandry/animhus_cattle%20_diseases.html)
+
+Steps that need a trained person (drenches, kerosene, tourniquets, cutting, piercing) and herbal
+remedies were left out. A vet must still review every entry (`reviewed: false`). How to rebuild the
+index: see `rag/README.md`.
+
 ## Run it locally
 
 Needs Node.js 22 LTS, MongoDB 7+ running locally, and ffmpeg on your PATH.
@@ -67,4 +149,5 @@ sending `VERIFY PR-XXXX-XXXX` from any phone, or on the Verify page.
 - `server/src/b/` - safety rules, database, conversation, scheduler, dashboard API
 - `server/src/shared/` - constants and config shared by both
 - `dashboard/` - React dashboard
-- `data/` - salts, products, sentences and villages datasets
+- `data/` - salts, products, sentences, villages and the first-aid library (`firstaid.json` + its search index)
+- `rag/` - Python tools that download the first-aid sources, check every quote and build the search index

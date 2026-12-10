@@ -18,6 +18,12 @@ export { readLabel } from './vision/readLabel.js';
 export { transcribe } from './speech/transcribe.js';
 export { speak } from './speech/speak.js';
 
+// Free-text answer -> one of B's options (AI; B calls it only after its keywords fail).
+export { interpretReply } from './nlu/interpretReply.js';
+
+// Sourced first aid (RAG): picks one entry of data/firstaid.json; AI only chooses, never writes.
+export { findFirstAid } from './firstaid/findFirstAid.js';
+
 // A8 Watchtower
 export { checkVillageAlert } from './watchtower/checkVillageAlert.js';
 

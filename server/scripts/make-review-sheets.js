@@ -61,7 +61,7 @@ write('vet-medicine-review.csv', vetHeaders, salts.map((s) => ({
 // ---------- translation worksheet ----------
 // Safety lines: anything that tells a farmer what to do about a medicine, milk or a sick animal.
 // They need the vet's review after translation (PRD: fixed, vet-reviewed lines; no AI translation).
-const SAFETY = /^(VERDICT_|EXPIRY_UNKNOWN|LABEL_UNREADABLE|NO_MATCH|DANGER_|DOSE_REMINDER|CHECKIN_DAY|SEE_VET|CASE_SUMMARY|MILK_SAFE|ALERT_|PARAVET_|VERIFY_|CASE_RECOVERED)/;
+const SAFETY = /^(VERDICT_|GUIDE_|TRIAGE_|EXPIRY_UNKNOWN|LABEL_UNREADABLE|NO_MATCH|DANGER_|DOSE_REMINDER|CHECKIN_DAY|SEE_VET|CASE_SUMMARY|MILK_SAFE|ALERT_|PARAVET_|VERIFY_|CASE_RECOVERED)/;
 const maxChars = (k) => (k.startsWith('BTN_') ? 20 : k.startsWith('ANIMAL_') || k.startsWith('SIGN_') ? 24 : 1024);
 const sentences = readJson('sentences.json');
 const trHeaders = [
@@ -69,7 +69,7 @@ const trHeaders = [
   'hindi', 'kannada', 'translator_name', 'vet_reviewed', 'notes',
 ];
 write('translations.csv', trHeaders, Object.entries(sentences).filter(([k]) => !k.startsWith('_')).map(([key, v]) => {
-  const english = v.hi; // the hi/kn values are English placeholders until translated
+  const english = v.en ?? v.hi; // 'en' is the English meaning (older files: hi held the English placeholder)
   const translated = (lang) => (v[lang] && v[lang] !== english ? v[lang] : '');
   return {
     key,

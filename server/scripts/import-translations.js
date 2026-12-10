@@ -24,7 +24,7 @@ export function applyTranslations(sentences, sheetRows) {
     const where = `row ${i + 2} (${r.key})`;
     const cur = next[r.key];
     if (!cur || r.key.startsWith('_')) { problems.push(`${where}: unknown key`); continue; }
-    const english = r.english_meaning || cur.hi;
+    const english = r.english_meaning || cur.en || cur.hi;
     const max = Number(r.max_chars) || 1024;
     let rowOk = true;
     for (const [col, lang] of [['hindi', 'hi'], ['kannada', 'kn']]) {

@@ -26,11 +26,23 @@ export const MATCH_FAILURES = Object.freeze(['NO_MATCH', 'LOW_SCORE']);
 export const SIGN_CATEGORIES = Object.freeze([
   'NOT_EATING', 'FEVER', 'LOOSE_DUNG', 'SWELLING', 'BREATHING',
   'SKIN', 'UDDER', 'LAMENESS', 'BLEEDING', 'OTHER',
+  // Emergencies (always escalate): bloated belly, difficult calving, poisoning, fits, can't stand / collapsed.
+  'BLOAT', 'CALVING', 'POISONING', 'FITS', 'COLLAPSE',
 ]);
 
+// The problem list the farmer sees (WhatsApp allows 10 rows): "Emergency" opens EMERGENCY_SIGNS.
+export const MAIN_PROBLEMS = Object.freeze(['NOT_EATING', 'FEVER', 'LOOSE_DUNG', 'SKIN', 'UDDER', 'LAMENESS', 'SWELLING', 'EMERGENCY', 'OTHER']);
+export const EMERGENCY_SIGNS = Object.freeze(['BLEEDING', 'BREATHING', 'BLOAT', 'COLLAPSE', 'CALVING', 'POISONING', 'FITS']);
+
+// Age group, asked once per animal (first symptom question).
+export const AGE_GROUPS = Object.freeze(['YOUNG', 'ADULT', 'PREGNANT']);
+
 export const CONV_STATES = Object.freeze([
-  'IDLE', 'AWAITING_ANIMAL', 'AWAITING_PROBLEM', 'AWAITING_PHOTO_RETRY', 'AWAITING_CHECKIN',
+  'IDLE', 'AWAITING_ANIMAL', 'AWAITING_PROBLEM', 'AWAITING_PHOTO_RETRY', 'AWAITING_CHECKIN', 'AWAITING_TRIAGE',
 ]);
+
+// Triage result after the symptom questions. RED escalates (1962 + para-vet); AMBER: see a vet within a day.
+export const TRIAGE_LEVELS = Object.freeze(['GREEN', 'AMBER', 'RED']);
 
 export const CHECKIN_ANSWERS = Object.freeze({ BETTER: 'BETTER', SAME: 'SAME', WORSE: 'WORSE' });
 
@@ -57,4 +69,5 @@ export const LIMITS = Object.freeze({
   matchScoreMin: 0.6,
   alertCaseThreshold: 3,
   alertWindowDays: 7,
+  alertRadiusKm: 5, // a cluster: every village within this distance of the reporting village
 });

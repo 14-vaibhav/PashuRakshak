@@ -23,3 +23,8 @@ CLAUDE.local.md
 *claude*
 *Claude*
 *CLAUDE*
+
+# First-aid RAG (Python): local virtual environment and downloaded sources
+rag/.venv/
+rag/sources/
+__pycache__/
