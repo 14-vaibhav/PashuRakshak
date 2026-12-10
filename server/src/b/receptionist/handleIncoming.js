@@ -101,7 +101,16 @@ async function route(farmer, msg, { isNew, logged }) {
   if (id.startsWith('LANG_')) return onLanguage(farmer, id);
   if (id.startsWith('VILLAGE_')) return onVillage(farmer, id);
   if (id.startsWith('CONSENT_')) return onConsent(farmer, id);
-  if (isNew) return startOnboarding(farmer);
+  if (isNew) {
+    // An emergency in the very first message is never held up by sign-up: help first, then the language.
+    const first = msg.type === 'text' || msg.type === 'image' ? findDangerWords(msg.text) : [];
+    if (first.length) {
+      const sign = first.map((g) => DANGER_GROUP_SIGN[g]).find(Boolean) ?? 'OTHER';
+      await firstAid(farmer, sign, { text: msg.text, level: 'RED' });
+      await escalate(farmer);
+    }
+    return startOnboarding(farmer);
+  }
 
   // 1a. A para-vet / vet answering "can you call this farmer?" (flows/callback.js), in any state.
   if (id.startsWith('VETCALL_')) return onVetCallbackButton(farmer, id);
