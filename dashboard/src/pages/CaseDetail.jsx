@@ -1,6 +1,6 @@
 import { Link, useParams } from 'react-router-dom';
 import { usePoll, fmtDate, fmtDateTime, titleCase } from '../api.js';
-import { VerdictBadge, StatusBadge, SampleTag, Card, Loading, Field } from '../components/ui.jsx';
+import { TriageBadge, flagText, VerdictBadge, StatusBadge, SampleTag, Card, Loading, Field } from '../components/ui.jsx';
 import CaseStory from '../components/CaseStory.jsx';
 import DemoBar from '../components/DemoBar.jsx';
 
@@ -25,11 +25,18 @@ export default function CaseDetail({ demoMode }) {
           <h1 className="mt-1 flex items-center gap-3 text-2xl font-bold text-slate-900">
             {titleCase(animal?.type)} {animal?.name && <span className="text-slate-500">“{animal.name}”</span>}
             <StatusBadge status={c.status} outcome={c.outcome} />
+            {c.triageLevel && <TriageBadge level={c.triageLevel} />}
             {c.isSample && <SampleTag />}
           </h1>
         </div>
         {animal && <Link to={`/animals/${animal._id}`} className="rounded-lg bg-emerald-700 px-3 py-2 text-sm font-semibold text-white hover:bg-emerald-800">Open passbook</Link>}
       </div>
+
+      {c.flags?.length > 0 && (
+        <div className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+          <span className="font-semibold">Needs attention:</span> {c.flags.map(flagText).join(' · ')}
+        </div>
+      )}
 
       {demoMode && <DemoBar caseId={c._id} open={c.status === 'OPEN'} hasMilk={Boolean(milkTreatment)} onDone={reload} />}
 
@@ -50,6 +57,7 @@ export default function CaseDetail({ demoMode }) {
               )}
               <Field label="Village">{c.village ?? '—'}</Field>
               <Field label="Problem">{titleCase(c.signCategory)}</Field>
+              <Field label="Age group">{titleCase(c.ageGroup)}</Field>
               <Field label="Opened">{fmtDateTime(c.openedAt)}</Field>
               <Field label="Consent">{c.consentRecordedAt ? `Yes, ${fmtDate(c.consentRecordedAt)}` : 'Not given'}</Field>
               <Field label="Closed">{c.closedAt ? fmtDateTime(c.closedAt) : '—'}</Field>

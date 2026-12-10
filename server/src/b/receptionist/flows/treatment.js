@@ -4,7 +4,7 @@
 import mongoose from 'mongoose';
 import { Case, Treatment, Farmer, Animal } from '../../db/models.js';
 import { ANIMALS, LIMITS } from '../../../shared/constants.js';
-import { downloadMedia, readLabel, matchProduct, checkVillageAlert } from '../../../integration/personA.js';
+import { downloadMedia, readLabel, matchProduct } from '../../../integration/personA.js';
 import { createCase } from '../../db/helpers.js';
 import { scheduleCaseFollowUps } from '../../scheduler/jobs.js';
 import { say, askAnimal, askProblem, sendListQuestion, sendButtonQuestion } from '../messages.js';
@@ -12,6 +12,7 @@ import { getSentence } from '../../safety/sentences.js';
 import { setState, ctxOf } from '../state.js';
 import { signFromText, mentionsMedicine } from '../keywords.js';
 import { afterProblem } from './triage.js';
+import { raiseVillageAlert } from './villageAlert.js';
 import { askDoses } from './followup.js';
 import { giveVerdict } from './verdict.js';
 
@@ -178,7 +179,7 @@ async function proceedWithAnimal(farmer, animalType, animalName) {
       c.signCategory = captionSign;
       c.problemText = ctx.pending.caption;
       await c.save();
-      if (c.village) await checkVillageAlert({ village: c.village, signCategory: captionSign });
+      if (c.village) await raiseVillageAlert({ village: c.village, signCategory: captionSign });
       return afterProblem(farmer, c, captionSign, { pending: ctx.pending });
     }
     await askProblem(farmer);
@@ -191,7 +192,7 @@ async function proceedWithAnimal(farmer, animalType, animalName) {
     const signCategory = said === 'OTHER' ? undefined : said;
     const { case: c } = await createCase({ farmer: owner, animalType, animalName, problemText: ctx.voice.problemText, signCategory, reportedBy });
     await scheduleCaseFollowUps(c);
-    if (signCategory && owner.village) await checkVillageAlert({ village: owner.village, signCategory });
+    if (signCategory && owner.village) await raiseVillageAlert({ village: owner.village, signCategory });
     if (ctx.voice.medicine) {
       // A medicine was mentioned: its photo (or name) first, so the verdict comes before first aid.
       await sendButtonQuestion(farmer, 'ASK_MEDICINE_PHOTO', [{ id: 'NO_MEDICINE', key: 'BTN_NO_MEDICINE' }]);
@@ -217,6 +218,6 @@ export async function setProblem(farmer, signCategory, problemText) {
   c.signCategory = signCategory;
   if (problemText) c.problemText = problemText;
   await c.save();
-  if (c.village) await checkVillageAlert({ village: c.village, signCategory });
+  if (c.village) await raiseVillageAlert({ village: c.village, signCategory });
   return c;
 }

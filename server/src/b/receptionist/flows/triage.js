@@ -13,7 +13,7 @@ import { getSentence } from '../../safety/sentences.js';
 import { DANGER_SIGN_CATEGORIES } from '../../safety/dangerWords.js';
 import { SIGN_CATEGORIES } from '../../../shared/constants.js';
 import { say, sayFirstAid, sendButtonQuestion, askOthersSick } from '../messages.js';
-import { escalate } from '../escalate.js';
+import { escalate, sayToOwner } from '../escalate.js';
 import { requestCallback } from './callback.js';
 import { setState, ctxOf } from '../state.js';
 import { triageAnswerFromText } from '../keywords.js';
@@ -185,6 +185,7 @@ async function finishTriage(farmer, c, sign, level, { pending, noMedicine } = {}
   // AMBER, or no first-aid entry fits this problem: "see a vet within a day" + the para-vet is told.
   if (level === 'AMBER' || aid?.how === 'GENERAL') {
     await say(farmer, 'SEE_VET_SOON', {}, { voice: true });
+    await sayToOwner(farmer, c._id, 'SEE_VET_SOON');
     await requestCallback(farmer, c._id, { urgent: false }); // summary + "can you call?" (with consent)
   }
   const caseId = String(c._id);
@@ -222,7 +223,7 @@ export async function firstAid(farmer, sign, { caseId, level, text } = {}) {
       await sayFirstAid(farmer, aid);
       if (c) {
         await Case.updateOne({ _id: c._id }, {
-          $set: { firstAid: { entryId: aid.id, how: aid.how, score: aid.score } },
+          $set: { firstAid: { entryId: aid.id, how: aid.how, score: aid.score }, firstAidAt: new Date() },
           ...(aid.how === 'GENERAL' ? { $addToSet: { flags: 'NO_FIRST_AID_MATCH' } } : {}),
         });
       }

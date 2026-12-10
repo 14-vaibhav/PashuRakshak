@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { usePoll, titleCase } from '../api.js';
-import { Card, StatusBadge, SampleTag } from '../components/ui.jsx';
+import { Card, StatusBadge, TriageBadge, SampleTag } from '../components/ui.jsx';
 import CaseStory from '../components/CaseStory.jsx';
 import DemoBar from '../components/DemoBar.jsx';
 
@@ -77,7 +77,7 @@ function Phone({ chat }) {
           <div className="flex h-9 w-9 items-center justify-center rounded-full bg-white/20 text-lg" aria-hidden>{basicPhone ? '📟' : '🐄'}</div>
           <div>
             <div className="text-sm font-semibold">{basicPhone ? (channel === 'ivr' ? 'Voice calls + SMS' : 'SMS on a basic phone') : 'PashuRakshak'}</div>
-            <div className="text-[11px] text-emerald-100">farmer {chat?.farmer?.phone ?? ''}{basicPhone ? ' · no smartphone' : ' · WhatsApp'}</div>
+            <div className="text-[11px] text-emerald-100">{chat?.farmer?.role ?? 'farmer'} {chat?.farmer?.phone ?? ''}{basicPhone ? ' · no smartphone' : ' · WhatsApp'}</div>
           </div>
         </div>
         <div className={`h-[560px] space-y-2 overflow-y-auto px-3 py-3 ${basicPhone ? 'bg-slate-100' : 'bg-[#efeae2]'}`}>
@@ -93,7 +93,7 @@ function Phone({ chat }) {
 export default function LiveDemo({ demoMode }) {
   const { data: chats } = usePoll('/api/chats', 3000);
   const [picked, setPicked] = useState('');
-  const farmerId = picked || chats?.[0]?.farmerId || null; // default: the most recent conversation
+  const farmerId = picked || (chats?.find((c) => c.role === 'farmer') ?? chats?.[0])?.farmerId || null; // default: the most recent farmer
   const { data: chat } = usePoll(farmerId ? `/api/chats/${farmerId}` : null, 2000);
   const caseId = chat?.latestCaseId;
   const { data: detail, reload } = usePoll(caseId ? `/api/cases/${caseId}` : null, 2000);
@@ -114,7 +114,7 @@ export default function LiveDemo({ demoMode }) {
         >
           {!chats?.length && <option value="">No conversations yet</option>}
           {chats?.map((c) => (
-            <option key={c.farmerId} value={c.farmerId}>Farmer {c.phone} · {c.village ?? 'no village'} · {c.messages} messages</option>
+            <option key={c.farmerId} value={c.farmerId}>{c.role === 'farmer' ? 'Farmer' : titleCase(c.role)} {c.phone} · {c.village ?? 'no village'} · {c.messages} messages</option>
           ))}
         </select>
       </div>
@@ -130,6 +130,7 @@ export default function LiveDemo({ demoMode }) {
                 <h2 className="flex items-center gap-2 text-xl font-bold text-slate-900">
                   {titleCase(detail.animal?.type)} · {titleCase(detail.case.signCategory)}
                   <StatusBadge status={detail.case.status} outcome={detail.case.outcome} />
+                  {detail.case.triageLevel && <TriageBadge level={detail.case.triageLevel} />}
                   {detail.case.isSample && <SampleTag />}
                 </h2>
                 <Link to={`/cases/${detail.case._id}`} className="text-sm font-medium text-emerald-700 hover:underline">Full case →</Link>

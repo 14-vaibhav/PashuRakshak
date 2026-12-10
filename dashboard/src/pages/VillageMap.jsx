@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { MapContainer, TileLayer, CircleMarker, Circle, Tooltip, Popup, useMap } from 'react-leaflet';
 import { Link, useSearchParams } from 'react-router-dom';
 import { usePoll, fmtDate, titleCase } from '../api.js';
-import { Card, Loading, SampleTag, VerdictBadge, StatusBadge } from '../components/ui.jsx';
+import { Card, Loading, SampleTag, VerdictBadge, StatusBadge, TriageBadge } from '../components/ui.jsx';
 import { useRisingVillages, RISING_LEVEL, risingWhat, risingChange } from '../components/RisingAlerts.jsx';
 
 // Case dot colours. Red = part of a possible-outbreak alert, amber = open, grey = closed.
@@ -94,7 +94,7 @@ export default function VillageMap({ canOpenCases = true }) {
           <p className="text-sm text-slate-500">
             {showing
               ? 'Each dot is a case, placed where the farmer shared their location. The red ring is a possible outbreak area.'
-              : 'Click a village to zoom in. A village turns red when similar cases cluster within 7 days. Alerts always say “possible”, never a disease.'}
+              : 'Click a village to zoom in. A village turns red when similar cases cluster within 5 km in 7 days. Alerts always say “possible”, never a disease.'}
           </p>
         </div>
         <span className="rounded-lg bg-violet-100 px-3 py-1.5 text-sm font-semibold text-violet-800">Map shows sample data</span>
@@ -172,7 +172,7 @@ export default function VillageMap({ canOpenCases = true }) {
                   <div className="space-y-1 text-sm">
                     <div className="font-semibold">{titleCase(c.animal?.type)} · {titleCase(c.signCategory)}</div>
                     <div>Opened {fmtDate(c.openedAt)} · farmer {c.farmerPhone}</div>
-                    <div className="flex gap-1"><VerdictBadge verdict={c.latestVerdict} /> <StatusBadge status={c.status} outcome={c.outcome} /></div>
+                    <div className="flex gap-1"><VerdictBadge verdict={c.latestVerdict} /> {c.triageLevel && <TriageBadge level={c.triageLevel} />} <StatusBadge status={c.status} outcome={c.outcome} /></div>
                     <div className="text-xs text-slate-500">
                       {c.location.source === 'sample' ? 'Sample location (made up, near the village)' : 'Location shared by the farmer on WhatsApp'}
                     </div>
@@ -279,6 +279,8 @@ function VillagePanel({ village, cases, unmapped, colorOf, onBack, onFocus, canO
               <li key={a._id} className="rounded-lg bg-red-50 p-2 text-red-800">
                 <div className="flex items-center gap-2 font-semibold">{titleCase(a.signCategory)} · {a.caseCount} cases {a.isSample && <SampleTag />}</div>
                 <div className="text-red-700">{fmtDate(a.windowStart)} – {fmtDate(a.windowEnd)}</div>
+                {a.village !== village.name && <div className="text-xs text-red-700">Started in {a.village}, within 5 km</div>}
+                {a.village === village.name && a.villages?.length > 1 && <div className="text-xs text-red-700">Also covers {a.villages.filter((x) => x !== village.name).join(', ')}</div>}
               </li>
             ))}
           </ul>

@@ -71,6 +71,7 @@ const caseSchema = new Schema({
   ageGroup: { type: String, enum: [...AGE_GROUPS, null] }, // the animal's age group for this case
   // First aid sent: which library entry (data/firstaid.json) and how it was chosen (TREE / SEARCH / GENERAL).
   firstAid: { type: { _id: false, entryId: String, how: String, score: Number }, default: undefined },
+  firstAidAt: Date, // when it was sent (the dashboard's timeline)
   // Things a vet should look at, e.g. NO_FIRST_AID_MATCH (nothing in the library fitted).
   flags: { type: [String], default: undefined },
   // Vet call-back (flows/callback.js): WAITING for a tap, ACCEPTED by a vet, or GAVE_UP after 2 vets.

@@ -58,6 +58,16 @@ export async function tellParavet(farmer, caseId, { urgent }) {
   if (!paravet) return null;
   const lang = paravet.language || 'hi';
   const village = farmer.village ?? '-';
+  try {
+    await sendToParavet(paravet, farmer, caseId, { urgent, lang, village });
+  } catch (err) {
+    // A para-vet who cannot be reached must never stop the farmer's flow (the case still closes, etc.).
+    console.error(`[paravet] could not tell ${paravet.phone}`, err.message);
+  }
+  return paravet;
+}
+
+async function sendToParavet(paravet, farmer, caseId, { urgent, lang, village }) {
   if (farmer.consentToShare && caseId) {
     await sendRaw(paravet.phone, await caseSummaryText(caseId, lang));
   } else if (urgent && farmer.consentToShare) {
@@ -66,7 +76,19 @@ export async function tellParavet(farmer, caseId, { urgent }) {
   } else if (urgent) {
     await sendRaw(paravet.phone, getSentence('PARAVET_URGENT_NO_CONSENT', lang, { village }));
   }
-  return paravet;
+}
+
+/** Reported by a para-vet (assisted mode): the farmer who owns the case hears this line too, on their own phone. */
+export async function sayToOwner(chatting, caseId, key) {
+  const c = caseId ? await Case.findById(caseId, 'farmer').lean() : null;
+  if (!c || String(c.farmer) === String(chatting._id)) return;
+  const owner = await Farmer.findById(c.farmer);
+  if (!owner) return;
+  try {
+    await say(owner, key, {}, { voice: true });
+  } catch (err) {
+    console.error(`[owner] could not send ${key} to ${owner.phone}`, err.message);
+  }
 }
 
 /** The farmer's most recent OPEN case, if any. */
@@ -81,6 +103,7 @@ export async function escalate(farmer, caseId) {
   // Use the given case only while it is still open; a closed case keeps its recorded outcome.
   const given = caseId ? await Case.findOne({ _id: caseId, status: 'OPEN' }) : null;
   const c = (given ?? (await latestOpenCase(farmer._id)))?._id;
+  await sayToOwner(farmer, c, 'DANGER_CALL_1962');
   await requestCallback(farmer, c, { urgent: true }); // summary + "can you call?" (with consent)
   if (c) {
     await closeCase(c, 'ESCALATED');
@@ -103,10 +126,14 @@ export async function refer(farmer, caseId) {
 export async function markNoResponse(farmer, caseId) {
   const paravet = await findParavet(farmer);
   if (paravet) {
-    await sendRaw(paravet.phone, getSentence('PARAVET_NO_RESPONSE', paravet.language || 'hi', {
-      phone: farmer.consentToShare ? farmer.phone : maskPhone(farmer.phone),
-      village: farmer.village ?? '-',
-    }));
+    try {
+      await sendRaw(paravet.phone, getSentence('PARAVET_NO_RESPONSE', paravet.language || 'hi', {
+        phone: farmer.consentToShare ? farmer.phone : maskPhone(farmer.phone),
+        village: farmer.village ?? '-',
+      }));
+    } catch (err) {
+      console.error(`[paravet] could not tell ${paravet.phone}`, err.message); // the case still closes
+    }
   }
   await closeCase(caseId, 'NO_RESPONSE');
   await cancelCaseCheckIns(caseId);

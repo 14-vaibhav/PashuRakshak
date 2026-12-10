@@ -140,7 +140,7 @@ function App() {
         <Suspense fallback={<p className="p-4 text-sm text-slate-500">Loading…</p>}>
         <Routes>
           <Route path="/login" element={user ? <Navigate to={HOME[user.role]} replace /> : <Login onSignedIn={setUser} />} />
-          <Route path="/" element={user && !can(user, 'overview') ? <Navigate to={HOME[user.role]} replace /> : guard('overview', <Overview />)} />
+          <Route path="/" element={user && !can(user, 'overview') ? <Navigate to={HOME[user.role]} replace /> : guard('overview', <Overview canOpenCases={can(user, 'cases')} />)} />
           <Route path="/cases" element={guard('cases', <Cases />)} />
           <Route path="/cases/:id" element={guard('cases', <CaseDetail demoMode={demoControls} />)} />
           <Route path="/animals/:id" element={guard('cases', <Passbook />)} />

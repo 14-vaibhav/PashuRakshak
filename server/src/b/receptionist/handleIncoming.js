@@ -2,7 +2,7 @@
 // Order: load farmer -> onboarding taps -> danger words (always first) -> global buttons -> state switch.
 import { Farmer, Case, Message } from '../db/models.js';
 import { findOrCreateFarmer, saveFarmerLocation } from '../db/helpers.js';
-import { downloadMedia, transcribe, checkVillageAlert } from '../../integration/personA.js';
+import { downloadMedia, transcribe } from '../../integration/personA.js';
 import { findDangerWords, DANGER_GROUP_SIGN } from '../safety/dangerWords.js';
 import { SIGN_CATEGORIES } from '../../shared/constants.js';
 import { say, askAnimal, askProblem, askEmergency } from './messages.js';
@@ -13,6 +13,7 @@ import { startOnboarding, onLanguage, onVillage, onConsent } from './flows/onboa
 import { onPhoto, onVoiceStart, onAnimal, onAnimalPick, onMedicineName, onNoMedicine, setProblem } from './flows/treatment.js';
 import { onDoses, onDoseGap } from './flows/followup.js';
 import { afterProblem, onTriageReply, dangerStop, firstAid } from './flows/triage.js';
+import { raiseVillageAlert } from './flows/villageAlert.js';
 import { onVetCallbackButton } from './flows/callback.js';
 import { CHECKIN_BUTTONS, onCheckInButton, onCheckInText } from './flows/checkin.js';
 import { isParavet, parseAssistedCommand, onRegisterFarmer, onProxyConsent, onDone, findRelayedFarmer } from './flows/assisted.js';
@@ -148,8 +149,11 @@ async function route(farmer, msg, { isNew, logged }) {
     const dangerSign = danger.map((g) => DANGER_GROUP_SIGN[g]).find(Boolean);
     const open = ctx.pending && ctx.caseId ? await Case.findOne({ _id: ctx.caseId, status: 'OPEN' }) : null;
     if (open) return dangerStop(farmer, open, dangerSign ?? open.signCategory ?? 'OTHER', ctx.pending);
-    // No medicine waiting: first aid for what was said, then 1962 + para-vet.
-    await firstAid(farmer, dangerSign ?? 'OTHER', { text: said, level: 'RED' });
+    // No medicine waiting: first aid for what was said, then 1962 + para-vet. Recorded on the open case
+    // of this chat, if there is one (escalate closes it), so the dashboard shows what was sent.
+    const inChat = ctx.caseId ? await Case.findOne({ _id: ctx.caseId, status: 'OPEN' }, '_id').lean() : null;
+    if (inChat) await Case.updateOne({ _id: inChat._id }, { $set: { triageLevel: 'RED' } });
+    await firstAid(farmer, dangerSign ?? 'OTHER', { caseId: inChat?._id, text: said, level: 'RED' });
     await escalate(farmer, ctx.caseId);
     return setState(farmer, 'IDLE', {});
   }
@@ -217,7 +221,7 @@ async function onOthersSick(farmer) {
   const c = (ctx.caseId && (await Case.findById(ctx.caseId))) || (await latestOpenCase(farmer._id));
   const village = c?.village ?? farmer.village;
   if (village) {
-    await checkVillageAlert({ village, signCategory: c?.signCategory ?? 'OTHER', force: true });
+    await raiseVillageAlert({ village, signCategory: c?.signCategory ?? 'OTHER', force: true });
   }
   return say(farmer, 'OTHERS_SICK_NOTED');
 }

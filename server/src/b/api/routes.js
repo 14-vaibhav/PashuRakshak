@@ -1,4 +1,5 @@
 // Owned by B. Dashboard API, mounted at /api (PRD section 20).
+import fs from 'node:fs';
 import path from 'node:path';
 import express from 'express';
 import mongoose from 'mongoose';
@@ -21,6 +22,27 @@ const STAFF = ['admin', 'vet', 'department']; // the dashboard; dairies only use
 const DAY_MS = 24 * 60 * 60 * 1000;
 const isId = (id) => mongoose.isValidObjectId(id);
 const photoUrl = (p) => (p ? `/uploads/${path.basename(p)}` : null);
+// Cases a person should look at: no vet answered the call-back, or no first-aid entry fitted.
+const ATTENTION_DAYS = 14;
+const attentionQuery = () => ({ flags: { $exists: true, $ne: [] }, openedAt: { $gte: new Date(Date.now() - ATTENTION_DAYS * DAY_MS) } });
+
+// data/firstaid.json (Person A's sourced library): shown on the case page word for word, with its source.
+let firstAidById = null;
+function firstAidEntry(id) {
+  if (!firstAidById) {
+    const read = (f) => (fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : null);
+    const sources = new Map((read(path.join(config.paths.repoRoot, 'rag', 'sources.json')) ?? []).map((s) => [s.id, s.short ?? s.id]));
+    firstAidById = new Map((read(path.join(config.paths.data, 'firstaid.json'))?.entries ?? []).map((e) => [e.id, {
+      title: e.title?.en ?? null, steps: e.steps?.en ?? [],
+      source: e.sources?.[0] ? `${sources.get(e.sources[0].id) ?? e.sources[0].id}, ${e.sources[0].at}` : null,
+    }]));
+  }
+  return firstAidById.get(id) ?? null;
+}
+
+// Para-vets receive farmers' numbers in their chat; on the dashboard (and the projector) they are masked.
+const maskPhonesIn = (text) => text?.replace(/(?<!\d)(?:91)?[6-9]\d{9}(?!\d)/g, (p) => maskPhone(p));
+
 const publicFarmer = (f) => (f ? {
   _id: f._id, phone: maskPhone(f.phone), name: f.name, language: f.language, village: f.village,
   role: f.role, consentToShare: f.consentToShare ?? null, channel: f.channel ?? 'whatsapp',
@@ -34,6 +56,7 @@ apiRouter.get('/cases', requireRole(...STAFF), async (req, res) => {
   if (req.query.village) q.village = String(req.query.village);
   if (villageScope(req)) q.village = villageScope(req); // a vet sees only their village
   if (req.query.status) q.status = String(req.query.status);
+  if (req.query.attention) Object.assign(q, attentionQuery());
   const cases = await Case.find(q).sort({ openedAt: -1 }).limit(200)
     .populate('farmer', 'phone village channel').populate('animal', 'type name tag').lean();
   const latest = await Treatment.aggregate([
@@ -54,6 +77,10 @@ apiRouter.get('/cases', requireRole(...STAFF), async (req, res) => {
     farmerPhone: req.user.role === 'department' ? null : maskPhone(c.farmer?.phone),
     farmerChannel: c.farmer?.channel ?? 'whatsapp',
     reportedByParavet: Boolean(c.reportedBy),
+    triageLevel: c.triageLevel ?? null,
+    ageGroup: c.ageGroup ?? null,
+    flags: c.flags ?? [],
+    callback: c.callback?.status ?? null,
     // Where the query came from: only when the farmer shared a location (or sample data). Never guessed.
     location: hasPoint(c.location) ? { lat: c.location.lat, lng: c.location.lng, source: c.location.source } : null,
     animal: c.animal,
@@ -68,15 +95,22 @@ apiRouter.get('/cases/:id', requireRole('admin', 'vet'), async (req, res) => {
   const c = await Case.findById(req.params.id).lean();
   // Another village's case looks exactly like a missing one to a vet.
   if (!c || (villageScope(req) && c.village !== villageScope(req))) return res.status(404).json({ error: 'case not found' });
-  const [farmer, animal, treatments, checkIns, reporter] = await Promise.all([
+  const [farmer, animal, treatments, checkIns, reporter, caller] = await Promise.all([
     Farmer.findById(c.farmer).lean(),
     Animal.findById(c.animal).lean(),
     Treatment.find({ case: c._id }).sort({ givenAt: 1 }).lean(),
     CheckIn.find({ case: c._id }).sort({ dueAt: 1 }).lean(),
     c.reportedBy ? Farmer.findById(c.reportedBy).lean() : null,
+    c.callback?.by ? Farmer.findById(c.callback.by).lean() : null,
   ]);
   res.json({
-    case: c,
+    case: { ...c, callback: undefined, firstAid: undefined },
+    firstAid: c.firstAid ? { ...c.firstAid, at: c.firstAidAt ?? null, ...(firstAidEntry(c.firstAid.entryId) ?? {}) } : null,
+    callback: c.callback ? {
+      status: c.callback.status, urgent: Boolean(c.callback.urgent), askedCount: c.callback.asked?.length ?? 0,
+      askedAt: c.callback.askedAt ?? null, at: c.callback.at ?? null,
+      by: caller ? { name: caller.name ?? null, role: caller.role, phone: maskPhone(caller.phone) } : null,
+    } : null,
     farmer: publicFarmer(farmer),
     reportedBy: reporter ? { phone: maskPhone(reporter.phone), role: reporter.role, name: reporter.name ?? null } : null,
     animal,
@@ -108,7 +142,8 @@ apiRouter.get('/villages', requireRole(...STAFF), async (req, res) => {
   ]);
   const openBy = new Map(open.map((o) => [o._id, o.n]));
   res.json(loadVillages().map((v) => {
-    const va = alerts.filter((a) => a.village === v.name);
+    // An alert covers every village within 5 km of where it started (Alert.villages).
+    const va = alerts.filter((a) => a.village === v.name || a.villages?.includes(v.name));
     return {
       ...v,
       openCases: openBy.get(v.name) ?? 0,
@@ -126,7 +161,7 @@ apiRouter.get('/villages/:name', requireRole(...STAFF), async (req, res) => {
   if (!v) return res.status(404).json({ error: 'village not found' });
   const since = new Date(Date.now() - LIMITS.alertWindowDays * DAY_MS);
   const [alerts, open, closed, withLocation] = await Promise.all([
-    Alert.find({ village: v.name, $or: [{ windowEnd: { $gte: since } }, { createdAt: { $gte: since } }] })
+    Alert.find({ $and: [{ $or: [{ village: v.name }, { villages: v.name }] }, { $or: [{ windowEnd: { $gte: since } }, { createdAt: { $gte: since } }] }] })
       .sort({ createdAt: -1 }).lean(),
     Case.countDocuments({ village: v.name, status: 'OPEN' }),
     Case.countDocuments({ village: v.name, status: 'CLOSED' }),
@@ -138,7 +173,7 @@ apiRouter.get('/villages/:name', requireRole(...STAFF), async (req, res) => {
     closedCases: closed,
     casesWithLocation: withLocation,
     alerts: alerts.map((a) => ({
-      _id: a._id, signCategory: a.signCategory, caseCount: a.caseCount, caseIds: a.caseIds.map(String),
+      _id: a._id, village: a.village, villages: a.villages ?? [], signCategory: a.signCategory, caseCount: a.caseCount, caseIds: a.caseIds.map(String),
       windowStart: a.windowStart, windowEnd: a.windowEnd, isSample: a.isSample,
     })),
   });
@@ -155,7 +190,7 @@ apiRouter.get('/stats', requireRole('admin', 'department'), async (req, res) => 
   const since = new Date(todayStart.getTime() - (days - 1) * DAY_MS);
   const count = (arr) => Object.fromEntries(arr.map((x) => [x._id ?? 'NONE', x.n]));
 
-  const [verdicts, outcomes, open, total, sample, signs, perDay, sent, answered, proofs, waiting, villages, alerts7d] =
+  const [verdicts, outcomes, open, total, sample, signs, perDay, sent, answered, proofs, waiting, villages, alerts7d, triage, callbacks, firstAids, attention] =
     await Promise.all([
       Treatment.aggregate([{ $group: { _id: '$verdict', n: { $sum: 1 } } }]),
       Case.aggregate([{ $match: { status: 'CLOSED' } }, { $group: { _id: '$outcome', n: { $sum: 1 } } }]),
@@ -173,11 +208,17 @@ apiRouter.get('/stats', requireRole('admin', 'department'), async (req, res) => 
       Treatment.countDocuments({ withdrawalEndsAt: { $gt: now }, cleanMilkIssuedAt: null }),
       Case.aggregate([{ $group: { _id: '$village', total: { $sum: 1 }, open: { $sum: { $cond: [{ $eq: ['$status', 'OPEN'] }, 1, 0] } } } }]),
       Alert.countDocuments({ $or: [{ windowEnd: { $gte: new Date(now.getTime() - 7 * DAY_MS) } }, { createdAt: { $gte: new Date(now.getTime() - 7 * DAY_MS) } }] }),
+      Case.aggregate([{ $match: { triageLevel: { $ne: null } } }, { $group: { _id: '$triageLevel', n: { $sum: 1 } } }]),
+      Case.aggregate([{ $match: { 'callback.status': { $exists: true } } }, { $group: { _id: '$callback.status', n: { $sum: 1 } } }]),
+      Case.countDocuments({ firstAid: { $exists: true } }),
+      Case.countDocuments(attentionQuery()),
     ]);
 
   const v = count(verdicts);
   const o = count(outcomes);
   const byDay = count(perDay);
+  const tl = count(triage);
+  const cb = count(callbacks);
   const series = [];
   for (let i = 0; i < days; i++) {
     const d = fmt.format(new Date(since.getTime() + i * DAY_MS + 12 * 60 * 60 * 1000));
@@ -200,6 +241,10 @@ apiRouter.get('/stats', requireRole('admin', 'department'), async (req, res) => 
     perDay: series,
     villages: villages.filter((x) => x._id).map((x) => ({ name: x._id, total: x.total, open: x.open })).sort((a, b) => b.total - a.total),
     alertsLast7Days: alerts7d,
+    triage: { RED: tl.RED ?? 0, AMBER: tl.AMBER ?? 0, GREEN: tl.GREEN ?? 0 },
+    callbacks: { accepted: cb.ACCEPTED ?? 0, waiting: cb.WAITING ?? 0, gaveUp: cb.GAVE_UP ?? 0 },
+    firstAidSent: firstAids,
+    needsAttention: attention,
   });
 });
 
@@ -223,7 +268,7 @@ apiRouter.get('/chats', requireRole('admin'), async (req, res) => {
   const byPhone = new Map(farmers.map((f) => [f.phone, f]));
   res.json(recent.filter((r) => byPhone.has(r._id)).map((r) => {
     const f = byPhone.get(r._id);
-    return { farmerId: f._id, phone: maskPhone(f.phone), village: f.village ?? null, lastAt: r.lastAt, messages: r.n };
+    return { farmerId: f._id, phone: maskPhone(f.phone), village: f.village ?? null, role: f.role, lastAt: r.lastAt, messages: r.n };
   }));
 });
 
@@ -239,7 +284,7 @@ apiRouter.get('/chats/:farmerId', requireRole('admin'), async (req, res) => {
   res.json({
     farmer: publicFarmer(f),
     latestCaseId: latestCase?._id ?? null,
-    messages: messages.reverse().map((m) => ({ _id: m._id, direction: m.direction, kind: m.kind, text: m.text, options: m.options, at: m.at })),
+    messages: messages.reverse().map((m) => ({ _id: m._id, direction: m.direction, kind: m.kind, text: maskPhonesIn(m.text), options: m.options, at: m.at })),
   });
 });
 
