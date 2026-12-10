@@ -1,441 +1,852 @@
 {
   "_meta": {
-    "status": "DRAFT. Every hi/kn value below is an English placeholder. Replace each one with the vet-reviewed Hindi / Kannada line, then set reviewed: true. No AI writes or translates these lines.",
+    "status": "DRAFT. 'en' is the English meaning. hi/kn hold English placeholders until translated (scripts/translate-sentences.js, run with --run, or a translator via the review sheets). No AI writes the English lines.",
     "placeholders": "{brand} {milkDays} {village} {count} {doseNumber} {dosesTotal} {phone} {animal} {problem} {medicine} {verdict} {openedOn} {checkins}"
   },
   "VERDICT_SAFE": {
     "reviewed": false,
-    "hi": "{brand} is on the vet-checked list for this animal. Do not sell its milk for {milkDays} days after the last dose.",
-    "kn": "{brand} is on the vet-checked list for this animal. Do not sell its milk for {milkDays} days after the last dose."
+    "en": "✅ {brand} is safe for this animal.\n🥛 Don't sell its milk for {milkDays} days after the last dose.",
+    "hi": "✅ {brand} is safe for this animal.\n🥛 Don't sell its milk for {milkDays} days after the last dose.",
+    "kn": "✅ {brand} is safe for this animal.\n🥛 Don't sell its milk for {milkDays} days after the last dose."
   },
   "VERDICT_SAFE_NO_MILK_DAYS": {
     "reviewed": false,
-    "hi": "{brand} is on the vet-checked list for this animal. The milk waiting time is not known: ask a vet before selling milk.",
-    "kn": "{brand} is on the vet-checked list for this animal. The milk waiting time is not known: ask a vet before selling milk."
+    "en": "✅ {brand} is safe for this animal.\n🥛 Milk waiting time unknown: ask a vet before selling milk.",
+    "hi": "✅ {brand} is safe for this animal.\n🥛 Milk waiting time unknown: ask a vet before selling milk.",
+    "kn": "✅ {brand} is safe for this animal.\n🥛 Milk waiting time unknown: ask a vet before selling milk."
   },
   "VERDICT_SAFE_PLAIN": {
     "reviewed": false,
-    "hi": "{brand} is on the vet-checked list for this animal.",
-    "kn": "{brand} is on the vet-checked list for this animal."
+    "en": "✅ {brand} is safe for this animal.",
+    "hi": "✅ {brand} is safe for this animal.",
+    "kn": "✅ {brand} is safe for this animal."
   },
   "VERDICT_BANNED": {
     "reviewed": false,
-    "hi": "STOP. {brand} contains a medicine that is banned for animals. Do not give any more. Call 1962 or your vet now.",
-    "kn": "STOP. {brand} contains a medicine that is banned for animals. Do not give any more. Call 1962 or your vet now."
+    "en": "⛔ STOP. {brand} is banned for animals.\nDon't give any more. Call 1962 now.",
+    "hi": "⛔ STOP. {brand} is banned for animals.\nDon't give any more. Call 1962 now.",
+    "kn": "⛔ STOP. {brand} is banned for animals.\nDon't give any more. Call 1962 now."
   },
   "VERDICT_EXPIRED": {
     "reviewed": false,
-    "hi": "{brand} is past its expiry date. Do not give any more. Show it to your vet.",
-    "kn": "{brand} is past its expiry date. Do not give any more. Show it to your vet."
+    "en": "⛔ {brand} has expired.\nDon't give any more. Show it to a vet.",
+    "hi": "⛔ {brand} has expired.\nDon't give any more. Show it to a vet.",
+    "kn": "⛔ {brand} has expired.\nDon't give any more. Show it to a vet."
   },
   "VERDICT_WRONG_ANIMAL": {
     "reviewed": false,
-    "hi": "{brand} is not meant for this animal. Do not give any more. Talk to your vet.",
-    "kn": "{brand} is not meant for this animal. Do not give any more. Talk to your vet."
+    "en": "⛔ {brand} is not for this animal.\nDon't give any more. Ask a vet.",
+    "hi": "⛔ {brand} is not for this animal.\nDon't give any more. Ask a vet.",
+    "kn": "⛔ {brand} is not for this animal.\nDon't give any more. Ask a vet."
   },
   "VERDICT_NOT_IN_LIST": {
     "reviewed": false,
-    "hi": "{brand} is not in our vet-checked list, so we cannot say if it is right. Please show it to a vet.",
-    "kn": "{brand} is not in our vet-checked list, so we cannot say if it is right. Please show it to a vet."
+    "en": "⚠️ {brand} is not in our vet-checked list yet.\nShow it to a vet before giving more.",
+    "hi": "⚠️ {brand} is not in our vet-checked list yet.\nShow it to a vet before giving more.",
+    "kn": "⚠️ {brand} is not in our vet-checked list yet.\nShow it to a vet before giving more."
   },
   "EXPIRY_UNKNOWN": {
     "reviewed": false,
-    "hi": "We could not read the expiry date. Please check the date on the pack.",
-    "kn": "We could not read the expiry date. Please check the date on the pack."
+    "en": "⚠️ Couldn't read the expiry date. Check it on the pack.",
+    "hi": "⚠️ Couldn't read the expiry date. Check it on the pack.",
+    "kn": "⚠️ Couldn't read the expiry date. Check it on the pack."
   },
   "LABEL_UNREADABLE": {
     "reviewed": false,
-    "hi": "I can't read this. Please send a clearer photo of the label, or say the medicine name.",
-    "kn": "I can't read this. Please send a clearer photo of the label, or say the medicine name."
+    "en": "📷 Can't read this label.\nSend a clearer photo, or type the medicine name.",
+    "hi": "📷 Can't read this label.\nSend a clearer photo, or type the medicine name.",
+    "kn": "📷 Can't read this label.\nSend a clearer photo, or type the medicine name."
   },
   "NO_MATCH": {
     "reviewed": false,
-    "hi": "I read the label but this medicine is not in our list. Please show it to a vet.",
-    "kn": "I read the label but this medicine is not in our list. Please show it to a vet."
+    "en": "⚠️ This medicine is not in our list.\nShow it to a vet.",
+    "hi": "⚠️ This medicine is not in our list.\nShow it to a vet.",
+    "kn": "⚠️ This medicine is not in our list.\nShow it to a vet."
   },
   "ASK_LANGUAGE": {
     "reviewed": false,
-    "hi": "Namaste! Please choose your language.",
-    "kn": "Namaste! Please choose your language."
+    "en": "🙏 Namaste! Choose your language.",
+    "hi": "🙏 Namaste! Choose your language.",
+    "kn": "🙏 Namaste! Choose your language."
   },
   "ASK_VILLAGE": {
     "reviewed": false,
+    "en": "Which village are you in?",
     "hi": "Which village are you in?",
     "kn": "Which village are you in?"
   },
   "ASK_CONSENT": {
     "reviewed": false,
-    "hi": "If your animal needs help, may we share its case summary with your para-vet or vet?",
-    "kn": "If your animal needs help, may we share its case summary with your para-vet or vet?"
+    "en": "If your animal needs help, can we share its details with your para-vet or vet?",
+    "hi": "If your animal needs help, can we share its details with your para-vet or vet?",
+    "kn": "If your animal needs help, can we share its details with your para-vet or vet?"
   },
   "ASK_ANIMAL": {
     "reviewed": false,
-    "hi": "Which animal is this for?",
-    "kn": "Which animal is this for?"
+    "en": "Which animal is it?",
+    "hi": "Which animal is it?",
+    "kn": "Which animal is it?"
   },
   "ASK_PROBLEM": {
     "reviewed": false,
-    "hi": "What is wrong with the animal? Choose the closest one.",
-    "kn": "What is wrong with the animal? Choose the closest one."
+    "en": "What is wrong? Choose the closest.",
+    "hi": "What is wrong? Choose the closest.",
+    "kn": "What is wrong? Choose the closest."
   },
   "ASK_PHOTO": {
     "reviewed": false,
-    "hi": "Please send a photo of the medicine label: the strip, bottle or vial.",
-    "kn": "Please send a photo of the medicine label: the strip, bottle or vial."
+    "en": "📷 Send a photo of the medicine label (strip, bottle or vial).",
+    "hi": "📷 Send a photo of the medicine label (strip, bottle or vial).",
+    "kn": "📷 Send a photo of the medicine label (strip, bottle or vial)."
   },
   "ASK_OTHERS_SICK": {
     "reviewed": false,
-    "hi": "Thank you, this is saved. Are other animals sick with the same signs?",
-    "kn": "Thank you, this is saved. Are other animals sick with the same signs?"
+    "en": "Saved. Are other animals sick with the same signs?",
+    "hi": "Saved. Are other animals sick with the same signs?",
+    "kn": "Saved. Are other animals sick with the same signs?"
   },
   "LOCATION_SAVED": {
     "reviewed": false,
-    "hi": "Thank you, your location is saved. It helps us warn nearby farmers.",
-    "kn": "Thank you, your location is saved. It helps us warn nearby farmers."
+    "en": "📍 Location saved. It helps us warn nearby farmers.",
+    "hi": "📍 Location saved. It helps us warn nearby farmers.",
+    "kn": "📍 Location saved. It helps us warn nearby farmers."
   },
   "OTHERS_SICK_NOTED": {
     "reviewed": false,
-    "hi": "Thank you. We have told the village health team.",
-    "kn": "Thank you. We have told the village health team."
+    "en": "Noted. We have told the village health team.",
+    "hi": "Noted. We have told the village health team.",
+    "kn": "Noted. We have told the village health team."
   },
   "DANGER_CALL_1962": {
     "reviewed": false,
-    "hi": "This sounds urgent. Call 1962 now for a vet. We have also told your para-vet.",
-    "kn": "This sounds urgent. Call 1962 now for a vet. We have also told your para-vet."
+    "en": "🚨 This is urgent. Call 1962 now for a vet.\nWe have told your para-vet.",
+    "hi": "🚨 This is urgent. Call 1962 now for a vet.\nWe have told your para-vet.",
+    "kn": "🚨 This is urgent. Call 1962 now for a vet.\nWe have told your para-vet."
   },
   "DOSE_REMINDER": {
     "reviewed": false,
-    "hi": "Time for dose {doseNumber} of {dosesTotal} of {brand}. Press the button when it is given.",
-    "kn": "Time for dose {doseNumber} of {dosesTotal} of {brand}. Press the button when it is given."
+    "en": "💊 Time for dose {doseNumber} of {dosesTotal}: {brand}.\nTap the button when it is given.",
+    "hi": "💊 Time for dose {doseNumber} of {dosesTotal}: {brand}.\nTap the button when it is given.",
+    "kn": "💊 Time for dose {doseNumber} of {dosesTotal}: {brand}.\nTap the button when it is given."
   },
   "CHECKIN_DAY1": {
     "reviewed": false,
-    "hi": "Day 1 check: is the animal eating and standing? Is it better, the same, or worse?",
-    "kn": "Day 1 check: is the animal eating and standing? Is it better, the same, or worse?"
+    "en": "Day 1 check: is the animal eating and standing?\nBetter, same or worse?",
+    "hi": "Day 1 check: is the animal eating and standing?\nBetter, same or worse?",
+    "kn": "Day 1 check: is the animal eating and standing?\nBetter, same or worse?"
   },
   "CHECKIN_DAY3": {
     "reviewed": false,
-    "hi": "Day 3 check: is the animal better, the same, or worse than before?",
-    "kn": "Day 3 check: is the animal better, the same, or worse than before?"
+    "en": "Day 3 check: better, same or worse?",
+    "hi": "Day 3 check: better, same or worse?",
+    "kn": "Day 3 check: better, same or worse?"
   },
   "CHECKIN_DAY7": {
     "reviewed": false,
+    "en": "Day 7 check: has the animal fully recovered?",
     "hi": "Day 7 check: has the animal fully recovered?",
     "kn": "Day 7 check: has the animal fully recovered?"
   },
   "CHECKIN_THANKS": {
     "reviewed": false,
-    "hi": "Thank you. We will check again soon.",
-    "kn": "Thank you. We will check again soon."
+    "en": "Thanks. We will check again soon.",
+    "hi": "Thanks. We will check again soon.",
+    "kn": "Thanks. We will check again soon."
   },
   "CASE_RECOVERED": {
     "reviewed": false,
-    "hi": "Good to hear the animal has recovered. The case is closed and saved in its passbook.",
-    "kn": "Good to hear the animal has recovered. The case is closed and saved in its passbook."
+    "en": "🎉 Glad it has recovered. Case closed and saved in its passbook.",
+    "hi": "🎉 Glad it has recovered. Case closed and saved in its passbook.",
+    "kn": "🎉 Glad it has recovered. Case closed and saved in its passbook."
   },
   "SEE_VET": {
     "reviewed": false,
-    "hi": "The animal is not improving. Please show it to a vet. Here is a summary to show them.",
-    "kn": "The animal is not improving. Please show it to a vet. Here is a summary to show them."
+    "en": "🩺 Not improving. Show the animal to a vet.\nShow them this summary:",
+    "hi": "🩺 Not improving. Show the animal to a vet.\nShow them this summary:",
+    "kn": "🩺 Not improving. Show the animal to a vet.\nShow them this summary:"
   },
   "CASE_SUMMARY": {
     "reviewed": false,
+    "en": "PashuRakshak case summary. Farmer: {phone}. Village: {village}. Animal: {animal}. Problem: {problem}. Medicine: {medicine}. Verdict: {verdict}. Opened: {openedOn}. Check-ins: {checkins}.",
     "hi": "PashuRakshak case summary. Farmer: {phone}. Village: {village}. Animal: {animal}. Problem: {problem}. Medicine: {medicine}. Verdict: {verdict}. Opened: {openedOn}. Check-ins: {checkins}.",
     "kn": "PashuRakshak case summary. Farmer: {phone}. Village: {village}. Animal: {animal}. Problem: {problem}. Medicine: {medicine}. Verdict: {verdict}. Opened: {openedOn}. Check-ins: {checkins}."
   },
   "PARAVET_NO_RESPONSE": {
     "reviewed": false,
+    "en": "No reply from farmer {phone} in {village} to the follow-up questions. Please check on the animal.",
     "hi": "No reply from farmer {phone} in {village} to the follow-up questions. Please check on the animal.",
     "kn": "No reply from farmer {phone} in {village} to the follow-up questions. Please check on the animal."
   },
   "PARAVET_URGENT": {
     "reviewed": false,
+    "en": "Urgent: farmer {phone} in {village} reported a danger sign and was told to call 1962. Please call them.",
     "hi": "Urgent: farmer {phone} in {village} reported a danger sign and was told to call 1962. Please call them.",
     "kn": "Urgent: farmer {phone} in {village} reported a danger sign and was told to call 1962. Please call them."
   },
   "PARAVET_URGENT_NO_CONSENT": {
     "reviewed": false,
+    "en": "A farmer in {village} reported an urgent sign. They have not agreed to share details. Please be ready if they call.",
     "hi": "A farmer in {village} reported an urgent sign. They have not agreed to share details. Please be ready if they call.",
     "kn": "A farmer in {village} reported an urgent sign. They have not agreed to share details. Please be ready if they call."
   },
   "MILK_SAFE": {
     "reviewed": false,
+    "en": "Good news: the waiting period for {brand} is over. Milk from this animal can be sold from today. Proof code: {code}. Show or read this code to the dairy.",
     "hi": "Good news: the waiting period for {brand} is over. Milk from this animal can be sold from today. Proof code: {code}. Show or read this code to the dairy.",
     "kn": "Good news: the waiting period for {brand} is over. Milk from this animal can be sold from today. Proof code: {code}. Show or read this code to the dairy."
   },
   "NO_REPLY_RETRY": {
     "reviewed": false,
-    "hi": "We did not hear back. Please answer the last question about your animal.",
-    "kn": "We did not hear back. Please answer the last question about your animal."
+    "en": "We didn't hear back. Please answer the last question about your animal.",
+    "hi": "We didn't hear back. Please answer the last question about your animal.",
+    "kn": "We didn't hear back. Please answer the last question about your animal."
   },
   "TRY_AGAIN": {
     "reviewed": false,
+    "en": "Sorry, something went wrong. Please try again.",
     "hi": "Sorry, something went wrong. Please try again.",
     "kn": "Sorry, something went wrong. Please try again."
   },
   "ALERT_NEIGHBOUR": {
     "reviewed": false,
-    "hi": "Possible outbreak: several animals in {village} have similar signs this week. Watch your animals and call 1962 if one falls sick.",
-    "kn": "Possible outbreak: several animals in {village} have similar signs this week. Watch your animals and call 1962 if one falls sick."
+    "en": "⚠️ Possible outbreak: several animals in {village} have similar signs this week.\nWatch your animals. Call 1962 if one falls sick.",
+    "hi": "⚠️ Possible outbreak: several animals in {village} have similar signs this week.\nWatch your animals. Call 1962 if one falls sick.",
+    "kn": "⚠️ Possible outbreak: several animals in {village} have similar signs this week.\nWatch your animals. Call 1962 if one falls sick."
   },
   "ALERT_VET": {
     "reviewed": false,
-    "hi": "Possible outbreak in {village}: {count} similar cases this week. Please visit.",
-    "kn": "Possible outbreak in {village}: {count} similar cases this week. Please visit."
+    "en": "⚠️ Possible outbreak in {village}: {count} similar cases this week. Please visit.",
+    "hi": "⚠️ Possible outbreak in {village}: {count} similar cases this week. Please visit.",
+    "kn": "⚠️ Possible outbreak in {village}: {count} similar cases this week. Please visit."
   },
   "BTN_CHOOSE": {
     "reviewed": false,
+    "en": "Choose",
     "hi": "Choose",
     "kn": "Choose"
   },
   "BTN_BETTER": {
     "reviewed": false,
+    "en": "1 Better",
     "hi": "1 Better",
     "kn": "1 Better"
   },
   "BTN_SAME": {
     "reviewed": false,
+    "en": "2 Same",
     "hi": "2 Same",
     "kn": "2 Same"
   },
   "BTN_WORSE": {
     "reviewed": false,
+    "en": "3 Worse",
     "hi": "3 Worse",
     "kn": "3 Worse"
   },
   "BTN_YES": {
     "reviewed": false,
+    "en": "Yes",
     "hi": "Yes",
     "kn": "Yes"
   },
   "BTN_NO": {
     "reviewed": false,
+    "en": "No",
     "hi": "No",
     "kn": "No"
   },
   "BTN_DOSE_GIVEN": {
     "reviewed": false,
+    "en": "Dose given",
     "hi": "Dose given",
     "kn": "Dose given"
   },
   "BTN_OTHERS_SICK": {
     "reviewed": false,
+    "en": "Others sick too",
     "hi": "Others sick too",
     "kn": "Others sick too"
   },
   "ANIMAL_cattle": {
     "reviewed": false,
+    "en": "Cow",
     "hi": "Cow",
     "kn": "Cow"
   },
   "ANIMAL_buffalo": {
     "reviewed": false,
+    "en": "Buffalo",
     "hi": "Buffalo",
     "kn": "Buffalo"
   },
   "ANIMAL_goat": {
     "reviewed": false,
+    "en": "Goat",
     "hi": "Goat",
     "kn": "Goat"
   },
   "ANIMAL_sheep": {
     "reviewed": false,
+    "en": "Sheep",
     "hi": "Sheep",
     "kn": "Sheep"
   },
   "ANIMAL_pig": {
     "reviewed": false,
+    "en": "Pig",
     "hi": "Pig",
     "kn": "Pig"
   },
   "ANIMAL_poultry": {
     "reviewed": false,
+    "en": "Hen / poultry",
     "hi": "Hen / poultry",
     "kn": "Hen / poultry"
   },
   "SIGN_NOT_EATING": {
     "reviewed": false,
+    "en": "Not eating",
     "hi": "Not eating",
     "kn": "Not eating"
   },
   "SIGN_FEVER": {
     "reviewed": false,
+    "en": "Fever / hot body",
     "hi": "Fever / hot body",
     "kn": "Fever / hot body"
   },
   "SIGN_LOOSE_DUNG": {
     "reviewed": false,
+    "en": "Loose dung",
     "hi": "Loose dung",
     "kn": "Loose dung"
   },
   "SIGN_SWELLING": {
     "reviewed": false,
+    "en": "Swelling",
     "hi": "Swelling",
     "kn": "Swelling"
   },
   "SIGN_BREATHING": {
     "reviewed": false,
+    "en": "Breathing trouble",
     "hi": "Breathing trouble",
     "kn": "Breathing trouble"
   },
   "SIGN_SKIN": {
     "reviewed": false,
+    "en": "Skin problem",
     "hi": "Skin problem",
     "kn": "Skin problem"
   },
   "SIGN_UDDER": {
     "reviewed": false,
+    "en": "Udder / milk problem",
     "hi": "Udder / milk problem",
     "kn": "Udder / milk problem"
   },
   "SIGN_LAMENESS": {
     "reviewed": false,
+    "en": "Limping",
     "hi": "Limping",
     "kn": "Limping"
   },
   "SIGN_BLEEDING": {
     "reviewed": false,
+    "en": "Bleeding",
     "hi": "Bleeding",
     "kn": "Bleeding"
   },
   "SIGN_OTHER": {
     "reviewed": false,
+    "en": "Something else",
     "hi": "Something else",
     "kn": "Something else"
   },
   "REPLY_WITH_NUMBER": {
     "reviewed": false,
+    "en": "Reply with the number.",
     "hi": "Reply with the number.",
     "kn": "Reply with the number."
   },
   "RELAY_FOR_FARMER": {
     "reviewed": false,
+    "en": "For farmer ****{phone} (basic phone): {text}\nPlease tell them. To answer for them, reply: FOR {phone} <number>",
     "hi": "For farmer ****{phone} (basic phone): {text}\nPlease tell them. To answer for them, reply: FOR {phone} <number>",
     "kn": "For farmer ****{phone} (basic phone): {text}\nPlease tell them. To answer for them, reply: FOR {phone} <number>"
   },
   "PROXY_ASK_CONSENT": {
     "reviewed": false,
+    "en": "Reporting for farmer ****{phone}. Has the farmer agreed to share the case summary with the para-vet or vet?",
     "hi": "Reporting for farmer ****{phone}. Has the farmer agreed to share the case summary with the para-vet or vet?",
     "kn": "Reporting for farmer ****{phone}. Has the farmer agreed to share the case summary with the para-vet or vet?"
   },
   "PROXY_READY": {
     "reviewed": false,
+    "en": "Ready. Send the medicine photo (or describe the problem) for farmer ****{phone}. Send DONE when finished.",
     "hi": "Ready. Send the medicine photo (or describe the problem) for farmer ****{phone}. Send DONE when finished.",
     "kn": "Ready. Send the medicine photo (or describe the problem) for farmer ****{phone}. Send DONE when finished."
   },
   "PROXY_DONE": {
     "reviewed": false,
+    "en": "Done. You are now back to your own chat.",
     "hi": "Done. You are now back to your own chat.",
     "kn": "Done. You are now back to your own chat."
   },
   "PROXY_BAD_PHONE": {
     "reviewed": false,
+    "en": "Please send the farmer's 10-digit mobile number, like: FARMER 98765 43210",
     "hi": "Please send the farmer's 10-digit mobile number, like: FARMER 98765 43210",
     "kn": "Please send the farmer's 10-digit mobile number, like: FARMER 98765 43210"
   },
   "PROXY_NOT_FOUND": {
     "reviewed": false,
+    "en": "No farmer linked to you ends with {digits}. Use the last 4 digits shown in the message.",
     "hi": "No farmer linked to you ends with {digits}. Use the last 4 digits shown in the message.",
     "kn": "No farmer linked to you ends with {digits}. Use the last 4 digits shown in the message."
   },
   "PROXY_HELP": {
     "reviewed": false,
+    "en": "To report for a farmer without a smartphone, send: FARMER <their mobile number>",
     "hi": "To report for a farmer without a smartphone, send: FARMER <their mobile number>",
     "kn": "To report for a farmer without a smartphone, send: FARMER <their mobile number>"
   },
   "VERIFY_CLEAN": {
     "reviewed": false,
+    "en": "PashuRakshak proof {code} is VALID. {animal} from {village}: the milk waiting period for {medicine} ended on {date}. Milk can be sold.",
     "hi": "PashuRakshak proof {code} is VALID. {animal} from {village}: the milk waiting period for {medicine} ended on {date}. Milk can be sold.",
     "kn": "PashuRakshak proof {code} is VALID. {animal} from {village}: the milk waiting period for {medicine} ended on {date}. Milk can be sold."
   },
   "VERIFY_WAITING": {
     "reviewed": false,
+    "en": "PashuRakshak proof {code}: the milk waiting period for {medicine} is still running until {date}. Do not accept this milk yet.",
     "hi": "PashuRakshak proof {code}: the milk waiting period for {medicine} is still running until {date}. Do not accept this milk yet.",
     "kn": "PashuRakshak proof {code}: the milk waiting period for {medicine} is still running until {date}. Do not accept this milk yet."
   },
   "VERIFY_NOT_FOUND": {
     "reviewed": false,
+    "en": "No PashuRakshak proof found for {code}. Please check the code. Do not accept the milk on this proof.",
     "hi": "No PashuRakshak proof found for {code}. Please check the code. Do not accept the milk on this proof.",
     "kn": "No PashuRakshak proof found for {code}. Please check the code. Do not accept the milk on this proof."
   },
   "ASK_DOSES": {
     "reviewed": false,
-    "hi": "How many doses did the person who treated the animal say to give? If you do not know, choose Don't know.",
-    "kn": "How many doses did the person who treated the animal say to give? If you do not know, choose Don't know."
+    "en": "How many doses did the treater say to give?",
+    "hi": "How many doses did the treater say to give?",
+    "kn": "How many doses did the treater say to give?"
   },
   "ASK_DOSE_GAP": {
     "reviewed": false,
-    "hi": "How often did they say to give it?",
-    "kn": "How often did they say to give it?"
+    "en": "How often?",
+    "hi": "How often?",
+    "kn": "How often?"
   },
   "DOSES_1": {
     "reviewed": false,
+    "en": "1 dose",
     "hi": "1 dose",
     "kn": "1 dose"
   },
   "DOSES_2": {
     "reviewed": false,
+    "en": "2 doses",
     "hi": "2 doses",
     "kn": "2 doses"
   },
   "DOSES_3": {
     "reviewed": false,
+    "en": "3 doses",
     "hi": "3 doses",
     "kn": "3 doses"
   },
   "DOSES_4": {
     "reviewed": false,
+    "en": "4 doses",
     "hi": "4 doses",
     "kn": "4 doses"
   },
   "DOSES_5": {
     "reviewed": false,
+    "en": "5 doses",
     "hi": "5 doses",
     "kn": "5 doses"
   },
   "DONT_KNOW": {
     "reviewed": false,
+    "en": "Don't know",
     "hi": "Don't know",
     "kn": "Don't know"
   },
   "DOSEGAP_8": {
     "reviewed": false,
+    "en": "Every 8 hours",
     "hi": "Every 8 hours",
     "kn": "Every 8 hours"
   },
   "DOSEGAP_12": {
     "reviewed": false,
+    "en": "Every 12 hours",
     "hi": "Every 12 hours",
     "kn": "Every 12 hours"
   },
   "DOSEGAP_24": {
     "reviewed": false,
+    "en": "Once a day",
     "hi": "Once a day",
     "kn": "Once a day"
   },
   "DOSEGAP_48": {
     "reviewed": false,
+    "en": "Every 2 days",
     "hi": "Every 2 days",
     "kn": "Every 2 days"
   },
   "DOSE_PLAN_SAVED": {
     "reviewed": false,
-    "hi": "Okay. We will remind you for the next {count} doses.",
-    "kn": "Okay. We will remind you for the next {count} doses."
+    "en": "👍 We will remind you for the next {count} doses.",
+    "hi": "👍 We will remind you for the next {count} doses.",
+    "kn": "👍 We will remind you for the next {count} doses."
   },
   "ASK_WHICH_ANIMAL": {
     "reviewed": false,
-    "hi": "Which of your animals is it?",
-    "kn": "Which of your animals is it?"
+    "en": "Which of your animals?",
+    "hi": "Which of your animals?",
+    "kn": "Which of your animals?"
   },
   "PICK_NEW_ANIMAL": {
     "reviewed": false,
+    "en": "A different one",
     "hi": "A different one",
     "kn": "A different one"
   },
   "VERDICT_SAFE_EGG": {
     "reviewed": false,
-    "hi": "{brand} is on the vet-checked list for this animal. Do not sell its eggs for {eggDays} days after the last dose.",
-    "kn": "{brand} is on the vet-checked list for this animal. Do not sell its eggs for {eggDays} days after the last dose."
+    "en": "✅ {brand} is safe for this animal.\n🥚 Don't sell eggs for {eggDays} days after the last dose.",
+    "hi": "✅ {brand} is safe for this animal.\n🥚 Don't sell eggs for {eggDays} days after the last dose.",
+    "kn": "✅ {brand} is safe for this animal.\n🥚 Don't sell eggs for {eggDays} days after the last dose."
+  },
+  "ALERT_NEARBY": {
+    "reviewed": false,
+    "en": "⚠️ Possible outbreak near you, around {village}, this week.\nWatch your animals. Call 1962 if one falls sick.",
+    "hi": "⚠️ Possible outbreak near you, around {village}, this week.\nWatch your animals. Call 1962 if one falls sick.",
+    "kn": "⚠️ Possible outbreak near you, around {village}, this week.\nWatch your animals. Call 1962 if one falls sick."
+  },
+  "TRIAGE_SINCE": {
+    "reviewed": false,
+    "en": "Since when?",
+    "hi": "Since when?",
+    "kn": "Since when?"
+  },
+  "TRIAGE_EATING": {
+    "reviewed": false,
+    "en": "Is it eating?",
+    "hi": "Is it eating?",
+    "kn": "Is it eating?"
+  },
+  "TRIAGE_STANDING": {
+    "reviewed": false,
+    "en": "Can it stand and walk?",
+    "hi": "Can it stand and walk?",
+    "kn": "Can it stand and walk?"
+  },
+  "TRIAGE_SHIVERING": {
+    "reviewed": false,
+    "en": "Is it shivering?",
+    "hi": "Is it shivering?",
+    "kn": "Is it shivering?"
+  },
+  "TRIAGE_DUNG_BLOOD": {
+    "reviewed": false,
+    "en": "Any blood in the dung?",
+    "hi": "Any blood in the dung?",
+    "kn": "Any blood in the dung?"
+  },
+  "TRIAGE_MILK_CLOTS": {
+    "reviewed": false,
+    "en": "Clots, flakes or blood in the milk?",
+    "hi": "Clots, flakes or blood in the milk?",
+    "kn": "Clots, flakes or blood in the milk?"
+  },
+  "TRIAGE_LEG_WEIGHT": {
+    "reviewed": false,
+    "en": "Can it put weight on the sore leg?",
+    "hi": "Can it put weight on the sore leg?",
+    "kn": "Can it put weight on the sore leg?"
+  },
+  "BTN_SINCE_TODAY": {
+    "reviewed": false,
+    "en": "Today",
+    "hi": "Today",
+    "kn": "Today"
+  },
+  "BTN_SINCE_FEW_DAYS": {
+    "reviewed": false,
+    "en": "2-3 days",
+    "hi": "2-3 days",
+    "kn": "2-3 days"
+  },
+  "BTN_SINCE_LONG": {
+    "reviewed": false,
+    "en": "More than 3 days",
+    "hi": "More than 3 days",
+    "kn": "More than 3 days"
+  },
+  "BTN_LITTLE": {
+    "reviewed": false,
+    "en": "A little",
+    "hi": "A little",
+    "kn": "A little"
+  },
+  "BTN_DIFFICULT": {
+    "reviewed": false,
+    "en": "With difficulty",
+    "hi": "With difficulty",
+    "kn": "With difficulty"
+  },
+  "SEE_VET_SOON": {
+    "reviewed": false,
+    "en": "🩺 Show the animal to a para-vet or vet within a day.\nIf it gets worse, call 1962 at once.",
+    "hi": "🩺 Show the animal to a para-vet or vet within a day.\nIf it gets worse, call 1962 at once.",
+    "kn": "🩺 Show the animal to a para-vet or vet within a day.\nIf it gets worse, call 1962 at once."
+  },
+  "GUIDE_NOT_EATING": {
+    "reviewed": false,
+    "en": "Until a vet sees it: give clean fresh water and soft green fodder, keep the animal in shade and let it rest. Do not force-feed. Do not give any medicine without asking a vet.",
+    "hi": "Until a vet sees it: give clean fresh water and soft green fodder, keep the animal in shade and let it rest. Do not force-feed. Do not give any medicine without asking a vet.",
+    "kn": "Until a vet sees it: give clean fresh water and soft green fodder, keep the animal in shade and let it rest. Do not force-feed. Do not give any medicine without asking a vet."
+  },
+  "GUIDE_FEVER": {
+    "reviewed": false,
+    "en": "Keep the animal in shade with clean drinking water. Wipe its body with a wet cloth. Keep it away from the other animals. Do not give any medicine without asking a vet.",
+    "hi": "Keep the animal in shade with clean drinking water. Wipe its body with a wet cloth. Keep it away from the other animals. Do not give any medicine without asking a vet.",
+    "kn": "Keep the animal in shade with clean drinking water. Wipe its body with a wet cloth. Keep it away from the other animals. Do not give any medicine without asking a vet."
+  },
+  "GUIDE_LOOSE_DUNG": {
+    "reviewed": false,
+    "en": "Give plenty of clean drinking water. Keep the animal and its shed clean and dry, away from the other animals. Do not give any medicine without asking a vet.",
+    "hi": "Give plenty of clean drinking water. Keep the animal and its shed clean and dry, away from the other animals. Do not give any medicine without asking a vet.",
+    "kn": "Give plenty of clean drinking water. Keep the animal and its shed clean and dry, away from the other animals. Do not give any medicine without asking a vet."
+  },
+  "GUIDE_SWELLING": {
+    "reviewed": false,
+    "en": "Keep the animal calm and in shade. Do not cut, press or burn the swelling. Wait for the vet.",
+    "hi": "Keep the animal calm and in shade. Do not cut, press or burn the swelling. Wait for the vet.",
+    "kn": "Keep the animal calm and in shade. Do not cut, press or burn the swelling. Wait for the vet."
+  },
+  "GUIDE_BREATHING": {
+    "reviewed": false,
+    "en": "Move the animal to fresh air and shade. Do not make it walk or run. Keep it calm until the vet comes.",
+    "hi": "Move the animal to fresh air and shade. Do not make it walk or run. Keep it calm until the vet comes.",
+    "kn": "Move the animal to fresh air and shade. Do not make it walk or run. Keep it calm until the vet comes."
+  },
+  "GUIDE_SKIN": {
+    "reviewed": false,
+    "en": "Wash the place gently with clean water and keep it dry. Keep flies away and keep the animal away from the others. Do not put anything else on it without asking a vet.",
+    "hi": "Wash the place gently with clean water and keep it dry. Keep flies away and keep the animal away from the others. Do not put anything else on it without asking a vet.",
+    "kn": "Wash the place gently with clean water and keep it dry. Keep flies away and keep the animal away from the others. Do not put anything else on it without asking a vet."
+  },
+  "GUIDE_UDDER": {
+    "reviewed": false,
+    "en": "Milk the sore quarter out fully and throw that milk away: do not drink or sell it. Keep the shed floor clean and dry. Wash your hands before and after milking.",
+    "hi": "Milk the sore quarter out fully and throw that milk away: do not drink or sell it. Keep the shed floor clean and dry. Wash your hands before and after milking.",
+    "kn": "Milk the sore quarter out fully and throw that milk away: do not drink or sell it. Keep the shed floor clean and dry. Wash your hands before and after milking."
+  },
+  "GUIDE_LAMENESS": {
+    "reviewed": false,
+    "en": "Let the animal rest on soft, dry ground. Look for a stone or thorn in the hoof and wash the hoof with clean water. Do not make it walk far.",
+    "hi": "Let the animal rest on soft, dry ground. Look for a stone or thorn in the hoof and wash the hoof with clean water. Do not make it walk far.",
+    "kn": "Let the animal rest on soft, dry ground. Look for a stone or thorn in the hoof and wash the hoof with clean water. Do not make it walk far."
+  },
+  "GUIDE_BLEEDING": {
+    "reviewed": false,
+    "en": "Press a clean cloth firmly on the wound and hold it there. Keep the animal calm and still until help comes.",
+    "hi": "Press a clean cloth firmly on the wound and hold it there. Keep the animal calm and still until help comes.",
+    "kn": "Press a clean cloth firmly on the wound and hold it there. Keep the animal calm and still until help comes."
+  },
+  "GUIDE_OTHER": {
+    "reviewed": false,
+    "en": "Keep the animal in shade with clean water and fodder, away from the other animals, and watch it closely. Do not give any medicine without asking a vet.",
+    "hi": "Keep the animal in shade with clean water and fodder, away from the other animals, and watch it closely. Do not give any medicine without asking a vet.",
+    "kn": "Keep the animal in shade with clean water and fodder, away from the other animals, and watch it closely. Do not give any medicine without asking a vet."
+  },
+  "ASK_MEDICINE_PHOTO": {
+    "reviewed": false,
+    "en": "📷 You said a medicine was given. Send a photo of its label, or type its name.\nNo medicine given? Tap No medicine.",
+    "hi": "📷 You said a medicine was given. Send a photo of its label, or type its name.\nNo medicine given? Tap No medicine.",
+    "kn": "📷 You said a medicine was given. Send a photo of its label, or type its name.\nNo medicine given? Tap No medicine."
+  },
+  "BTN_NO_MEDICINE": {
+    "reviewed": false,
+    "en": "No medicine",
+    "hi": "No medicine",
+    "kn": "No medicine"
+  },
+  "RESTARTED": {
+    "reviewed": false,
+    "en": "👍 Starting fresh. Send a medicine photo, or tell me what is wrong with your animal.",
+    "hi": "👍 Starting fresh. Send a medicine photo, or tell me what is wrong with your animal.",
+    "kn": "👍 Starting fresh. Send a medicine photo, or tell me what is wrong with your animal."
+  },
+  "FIRST_AID_ONLY": {
+    "reviewed": false,
+    "en": "⚠️ This is first aid only. Contact a vet.",
+    "hi": "⚠️ This is first aid only. Contact a vet.",
+    "kn": "⚠️ This is first aid only. Contact a vet."
+  },
+  "FIRST_AID_TITLE": {
+    "reviewed": false,
+    "en": "🩺 First aid: {title}",
+    "hi": "🩺 First aid: {title}",
+    "kn": "🩺 First aid: {title}"
+  },
+  "FIRST_AID_SOURCE": {
+    "reviewed": false,
+    "en": "📖 Source: {source}",
+    "hi": "📖 Source: {source}",
+    "kn": "📖 Source: {source}"
+  },
+  "ASK_EMERGENCY": {
+    "reviewed": false,
+    "en": "🚨 Which emergency?",
+    "hi": "🚨 Which emergency?",
+    "kn": "🚨 Which emergency?"
+  },
+  "SIGN_EMERGENCY": {
+    "reviewed": false,
+    "en": "🚨 Emergency",
+    "hi": "🚨 Emergency",
+    "kn": "🚨 Emergency"
+  },
+  "SIGN_BLOAT": {
+    "reviewed": false,
+    "en": "Bloated belly",
+    "hi": "Bloated belly",
+    "kn": "Bloated belly"
+  },
+  "SIGN_CALVING": {
+    "reviewed": false,
+    "en": "Difficult calving",
+    "hi": "Difficult calving",
+    "kn": "Difficult calving"
+  },
+  "SIGN_POISONING": {
+    "reviewed": false,
+    "en": "Poisoning",
+    "hi": "Poisoning",
+    "kn": "Poisoning"
+  },
+  "SIGN_FITS": {
+    "reviewed": false,
+    "en": "Fits / shaking",
+    "hi": "Fits / shaking",
+    "kn": "Fits / shaking"
+  },
+  "SIGN_COLLAPSE": {
+    "reviewed": false,
+    "en": "Can't stand / collapsed",
+    "hi": "Can't stand / collapsed",
+    "kn": "Can't stand / collapsed"
+  },
+  "TRIAGE_AGE": {
+    "reviewed": false,
+    "en": "How old is the animal?",
+    "hi": "How old is the animal?",
+    "kn": "How old is the animal?"
+  },
+  "BTN_AGE_YOUNG": {
+    "reviewed": false,
+    "en": "Under 6 months",
+    "hi": "Under 6 months",
+    "kn": "Under 6 months"
+  },
+  "BTN_AGE_ADULT": {
+    "reviewed": false,
+    "en": "Adult",
+    "hi": "Adult",
+    "kn": "Adult"
+  },
+  "BTN_AGE_PREGNANT": {
+    "reviewed": false,
+    "en": "Pregnant",
+    "hi": "Pregnant",
+    "kn": "Pregnant"
+  },
+  "GUIDE_BLOAT": {
+    "reviewed": false,
+    "en": "Keep the animal standing, front feet higher than back. Do not let it lie down. Stop all feed until the vet comes.",
+    "hi": "Keep the animal standing, front feet higher than back. Do not let it lie down. Stop all feed until the vet comes.",
+    "kn": "Keep the animal standing, front feet higher than back. Do not let it lie down. Stop all feed until the vet comes."
+  },
+  "GUIDE_CALVING": {
+    "reviewed": false,
+    "en": "Keep the animal calm in a clean, dry place. Do not pull the calf. Wait for the vet.",
+    "hi": "Keep the animal calm in a clean, dry place. Do not pull the calf. Wait for the vet.",
+    "kn": "Keep the animal calm in a clean, dry place. Do not pull the calf. Wait for the vet."
+  },
+  "GUIDE_POISONING": {
+    "reviewed": false,
+    "en": "Move the animal away from the feed, water or plants it ate. Keep a sample to show the vet. Do not give anything by mouth.",
+    "hi": "Move the animal away from the feed, water or plants it ate. Keep a sample to show the vet. Do not give anything by mouth.",
+    "kn": "Move the animal away from the feed, water or plants it ate. Keep a sample to show the vet. Do not give anything by mouth."
+  },
+  "GUIDE_FITS": {
+    "reviewed": false,
+    "en": "Keep people and other animals away. Move hard objects out of the way. Do not put anything in its mouth.",
+    "hi": "Keep people and other animals away. Move hard objects out of the way. Do not put anything in its mouth.",
+    "kn": "Keep people and other animals away. Move hard objects out of the way. Do not put anything in its mouth."
+  },
+  "GUIDE_COLLAPSE": {
+    "reviewed": false,
+    "en": "Keep the animal on its chest, not on its side, on soft dry ground with shade. Do not force it to stand.",
+    "hi": "Keep the animal on its chest, not on its side, on soft dry ground with shade. Do not force it to stand.",
+    "kn": "Keep the animal on its chest, not on its side, on soft dry ground with shade. Do not force it to stand."
+  },
+  "VETCALL_ASK": {
+    "reviewed": false,
+    "en": "📞 Can you call this farmer today?",
+    "hi": "📞 Can you call this farmer today?",
+    "kn": "📞 Can you call this farmer today?"
+  },
+  "BTN_VETCALL_YES": {
+    "reviewed": false,
+    "en": "📞 I'll call",
+    "hi": "📞 I'll call",
+    "kn": "📞 I'll call"
+  },
+  "BTN_VETCALL_NO": {
+    "reviewed": false,
+    "en": "Can't now",
+    "hi": "Can't now",
+    "kn": "Can't now"
+  },
+  "VETCALL_THANKS": {
+    "reviewed": false,
+    "en": "Thank you. Please call the farmer now: {phone}",
+    "hi": "Thank you. Please call the farmer now: {phone}",
+    "kn": "Thank you. Please call the farmer now: {phone}"
+  },
+  "VETCALL_TAKEN": {
+    "reviewed": false,
+    "en": "Thanks. This farmer is already being helped.",
+    "hi": "Thanks. This farmer is already being helped.",
+    "kn": "Thanks. This farmer is already being helped."
+  },
+  "VET_WILL_CALL": {
+    "reviewed": false,
+    "en": "✅ A para-vet will call you soon. Keep your phone near you.",
+    "hi": "✅ A para-vet will call you soon. Keep your phone near you.",
+    "kn": "✅ A para-vet will call you soon. Keep your phone near you."
+  },
+  "VETCALL_NONE_URGENT": {
+    "reviewed": false,
+    "en": "🚨 No vet could answer yet. Call 1962 now.",
+    "hi": "🚨 No vet could answer yet. Call 1962 now.",
+    "kn": "🚨 No vet could answer yet. Call 1962 now."
+  },
+  "VETCALL_NONE_SOON": {
+    "reviewed": false,
+    "en": "No para-vet could answer yet. Take the animal to a vet within a day. If it gets worse, call 1962.",
+    "hi": "No para-vet could answer yet. Take the animal to a vet within a day. If it gets worse, call 1962.",
+    "kn": "No para-vet could answer yet. Take the animal to a vet within a day. If it gets worse, call 1962."
   }
 }

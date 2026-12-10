@@ -156,3 +156,27 @@ export async function checkVillageAlert({ village, signCategory, force = false }
   log(`[fake checkVillageAlert] ${village} ${signCategory}${force ? ' (force)' : ''}`);
   return { alert: null, count: 0 };
 }
+
+// Free-text answer -> option id. Fake: understands only the word "fakeword" as the FIRST option;
+// everything else is "unsure" (null), like the real one below its confidence threshold.
+export const interpretCalls = [];
+export async function interpretReply({ text, lang, options }) {
+  interpretCalls.push({ text, lang, ids: options.map((o) => o.id) });
+  if (/fakeword/i.test(String(text))) return { optionId: options[0].id, confidence: 0.9 };
+  return { optionId: null, confidence: 0 };
+}
+
+// Sourced first aid. Fake: a fixed entry per sign; sign OTHER / none -> the GENERAL entry,
+// unless the text contains "fakeword" (then a search hit). Real one: src/a/firstaid/findFirstAid.js.
+export const firstAidCalls = [];
+export async function findFirstAid({ sign, animal, age, level, text, lang }) {
+  firstAidCalls.push({ sign, animal, age, level, text, lang });
+  if (/fakeword/i.test(String(text ?? ''))) {
+    return { id: 'FAKE_SEARCH', how: 'SEARCH', score: 0.8, title: 'Fake search hit', steps: ['Search step 1', 'Search step 2', 'Search step 3'], source: 'Fake Source, p. 2' };
+  }
+  if (!sign || sign === 'OTHER') {
+    return { id: 'GENERAL', how: 'GENERAL', score: 0, title: 'Basic care', steps: ['General step 1', 'General step 2', 'General step 3'], source: 'Fake Source, p. 9' };
+  }
+  return { id: `FAKE_${sign}`, how: 'TREE', score: 1, title: `Fake ${sign}`, steps: [`${sign} step 1`, `${sign} step 2`, `${sign} step 3`], source: 'Fake Source, p. 1' };
+}
+
