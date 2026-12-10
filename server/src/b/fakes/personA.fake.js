@@ -124,9 +124,12 @@ export async function sendAudio(to, filePath) {
   return fakeId();
 }
 
-// Put "blur" in the file name to test the refusal path.
+// Put "blur" in the file name to test the refusal path. "PACK" adds a printed milk waiting period
+// ("Milk: 72 hours" -> 3 days); "PACKNODAYS" a printed one without a clear number.
 export async function readLabel(photoPath) {
   if (/blur/i.test(photoPath)) return { ok: false, reason: 'UNREADABLE' };
+  const pack = /PACKNODAYS/.test(photoPath) ? { milkWithdrawal: 'see leaflet', milkWithdrawalDays: null }
+    : /PACK/.test(photoPath) ? { milkWithdrawal: 'Milk: 72 hours', milkWithdrawalDays: 3 } : {};
   return {
     ok: true,
     label: {
@@ -137,6 +140,7 @@ export async function readLabel(photoPath) {
       expiry: '03/2027',
       forVeterinaryUse: true,
       targetAnimals: ['cattle', 'buffalo'],
+      ...pack,
       unreadableFields: [],
       confidence: 0.92,
     },

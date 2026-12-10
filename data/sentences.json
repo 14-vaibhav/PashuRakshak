@@ -848,5 +848,47 @@
     "en": "No para-vet could answer yet. Take the animal to a vet within a day. If it gets worse, call 1962.",
     "hi": "No para-vet could answer yet. Take the animal to a vet within a day. If it gets worse, call 1962.",
     "kn": "No para-vet could answer yet. Take the animal to a vet within a day. If it gets worse, call 1962."
+  },
+  "PACK_SAYS_TITLE": {
+    "reviewed": false,
+    "en": "📦 What the pack says (our vet has not checked this):",
+    "hi": "📦 What the pack says (our vet has not checked this):",
+    "kn": "📦 What the pack says (our vet has not checked this):"
+  },
+  "PACK_ANIMALS": {
+    "reviewed": false,
+    "en": "• For: {animals}",
+    "hi": "• For: {animals}",
+    "kn": "• For: {animals}"
+  },
+  "PACK_ANIMALS_NONE": {
+    "reviewed": false,
+    "en": "• The pack lists no animals.",
+    "hi": "• The pack lists no animals.",
+    "kn": "• The pack lists no animals."
+  },
+  "PACK_MILK_DAYS": {
+    "reviewed": false,
+    "en": "• Milk: wait {milkDays} days after the last dose (printed: \"{printed}\").",
+    "hi": "• Milk: wait {milkDays} days after the last dose (printed: \"{printed}\").",
+    "kn": "• Milk: wait {milkDays} days after the last dose (printed: \"{printed}\")."
+  },
+  "PACK_MILK_UNCLEAR": {
+    "reviewed": false,
+    "en": "• Milk: the pack says \"{printed}\", but we could not read a clear number of days.",
+    "hi": "• Milk: the pack says \"{printed}\", but we could not read a clear number of days.",
+    "kn": "• Milk: the pack says \"{printed}\", but we could not read a clear number of days."
+  },
+  "PACK_MILK_UNREADABLE": {
+    "reviewed": false,
+    "en": "• Milk waiting period: we could not read it on the pack.",
+    "hi": "• Milk waiting period: we could not read it on the pack.",
+    "kn": "• Milk waiting period: we could not read it on the pack."
+  },
+  "PACK_CONFIRM_VET": {
+    "reviewed": false,
+    "en": "Confirm with a vet.",
+    "hi": "Confirm with a vet.",
+    "kn": "Confirm with a vet."
   }
 }

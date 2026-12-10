@@ -10,7 +10,7 @@ import axios from 'axios';
 process.env.VISION_API_KEY = 'test-vision-key';
 process.env.VISION_MODEL = 'gemini-test-model';
 
-const { readLabel, parseReply, PROMPT } = await import('../../src/a/vision/readLabel.js');
+const { readLabel, parseReply, PROMPT, milkDaysFromText } = await import('../../src/a/vision/readLabel.js');
 const A = await import('../../src/a/index.js');
 
 // ---- fake Gemini ----
@@ -50,7 +50,8 @@ test('good photo: request is right and the label comes back', async () => {
     ok: true,
     label: {
       brand: 'Ivomec', salt: 'Ivermectin', strength: '1% w/v', form: 'injection', expiry: 'EXP 03/27',
-      forVeterinaryUse: true, targetAnimals: ['cattle'], unreadableFields: [], confidence: 0.93,
+      forVeterinaryUse: true, targetAnimals: ['cattle'], milkWithdrawal: null, milkWithdrawalDays: null,
+      unreadableFields: [], confidence: 0.93,
     },
   });
   const c = calls[0];
@@ -177,4 +178,28 @@ test('missing VISION_API_KEY / VISION_MODEL gives a clear error', async () => {
     env: { ...process.env, VISION_API_KEY: '', VISION_MODEL: '' },
   });
   assert.match(stdout, /VISION_API_KEY and VISION_MODEL not set/);
+});
+
+test('the printed milk waiting period is kept exactly, and its days are read without guessing', async () => {
+  set(() => answer({ milkWithdrawal: 'Milk: 72 hours', targetAnimals: ['cattle', 'buffalo'] }));
+  const r = await readLabel(photo);
+  assert.equal(r.label.milkWithdrawal, 'Milk: 72 hours');
+  assert.equal(r.label.milkWithdrawalDays, 3);
+  assert.match(PROMPT, /milkWithdrawal/);
+  assert.match(PROMPT, /Never fill it in/);
+});
+
+test('milkDaysFromText: hours round UP to days; unclear text gives null', () => {
+  const cases = {
+    'Milk: 72 hours': 3, '36 hrs': 2, 'Milk withdrawal period: 3 days': 3, '4 Days': 4, '96h': 4, '1.5 days': 2,
+    'Nil': 0, 'Milk - NIL': 0,
+    '3-5 days': null, 'Milk 3 days, meat 28 days': null, 'see leaflet': null, '': null, null: null, 'Milk: 3': null,
+  };
+  for (const [text, want] of Object.entries(cases)) assert.equal(milkDaysFromText(text === 'null' ? null : text), want, text);
+});
+
+test('an older reply without milkWithdrawal still parses (null)', () => {
+  const raw = parseReply(JSON.stringify({ isMedicine: true, brand: 'A', salt: 'B', strength: null, form: null, expiry: null,
+    forVeterinaryUse: null, targetAnimals: [], unreadableFields: [], confidence: 0.9 }));
+  assert.equal(raw.milkWithdrawal, null);
 });

@@ -174,6 +174,27 @@ export async function sayFirstAid(farmer, aid) {
 /** Sends already-built text (e.g. a case summary) to any phone. meta = { key, vars } when it is a sentence. */
 export const sendRaw = (phone, text, meta) => sendText(phone, text, meta);
 
+/**
+ * NOT_IN_LIST only: what the medicine's own pack says (animals, milk wait after the last dose), read by
+ * A's label reader exactly as printed. Never a verdict, never "safe", never a milk record: it ends
+ * "Confirm with a vet". Unreadable milk days are said plainly.
+ */
+export async function sayPackInfo(farmer, label) {
+  const animals = (label.targetAnimals ?? []).map((a) => t(farmer, `ANIMAL_${a}`)).join(', ');
+  const printed = label.milkWithdrawal ?? '';
+  const milkLine = typeof label.milkWithdrawalDays === 'number'
+    ? tb(farmer, 'PACK_MILK_DAYS', { milkDays: label.milkWithdrawalDays, printed })
+    : printed ? tb(farmer, 'PACK_MILK_UNCLEAR', { printed }) : tb(farmer, 'PACK_MILK_UNREADABLE');
+  const text = [
+    tb(farmer, 'PACK_SAYS_TITLE'),
+    animals ? tb(farmer, 'PACK_ANIMALS', { animals }) : tb(farmer, 'PACK_ANIMALS_NONE'),
+    milkLine,
+    tb(farmer, 'PACK_CONFIRM_VET'),
+  ].join('\n');
+  await sendText(farmer.phone, text, { key: 'PACK_SAYS_TITLE' });
+  return text;
+}
+
 export const askLanguage = (farmer) =>
   sendButtons(farmer.phone, getSentence('ASK_LANGUAGE', 'hi'), [
     { id: 'LANG_hi', title: 'हिन्दी' },

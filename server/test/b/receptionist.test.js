@@ -481,3 +481,45 @@ test('dose taps, gaps, reminders and reminder jobs do nothing for BANNED / EXPIR
     assert.equal(sent().length, 0, `${verdict}: an old reminder job sends nothing`);
   }
 });
+
+// ---- NOT_IN_LIST: what the pack says (A's label reader), never a verdict -------------------------
+async function photoFlow(mediaId) {
+  await photo(mediaId);
+  await tap('ANIMAL_cattle', 'list');
+  await tap('SIGN_SKIN', 'list');
+  await answerTriage();
+  return Case.findOne().sort({ openedAt: -1 });
+}
+
+test('NOT_IN_LIST + a readable pack: the verdict stays, then the pack\'s animals and milk wait, "Confirm with a vet"', async () => {
+  await useTestSalts([testSalt({ vetChecked: false })]);
+  await onboard();
+  const c = await photoFlow('PACK1');
+  const all = sentTexts();
+  const i = all.indexOf(hi('VERDICT_NOT_IN_LIST', { brand: 'Fakecillin' }));
+  assert.ok(i > -1, 'the NOT_IN_LIST message is kept');
+  const pack = all.find((x) => x.startsWith(hi('PACK_SAYS_TITLE').split('\n')[0]));
+  assert.ok(all.indexOf(pack) > i, 'after the verdict');
+  assert.ok(pack.includes(hi('PACK_ANIMALS', { animals: `${getSentence('ANIMAL_cattle', 'hi')}, ${getSentence('ANIMAL_buffalo', 'hi')}` })));
+  assert.ok(pack.includes(hi('PACK_MILK_DAYS', { milkDays: 3, printed: 'Milk: 72 hours' })));
+  assert.ok(pack.trim().endsWith(hi('PACK_CONFIRM_VET')), 'ends with "Confirm with a vet"');
+  assert.doesNotMatch(pack, /safe|allowed/i, 'never called safe');
+  const t = await Treatment.findOne({ case: c._id });
+  assert.equal(t.verdict, 'NOT_IN_LIST');
+  assert.equal(t.waitingDays.milk, null, 'the pack\'s days are never stored as our waiting days');
+  assert.equal(await CheckIn.countDocuments({ case: c._id, kind: 'WAITING_END' }), 0, 'no milk record can come from it');
+});
+
+test('NOT_IN_LIST + a pack whose milk days cannot be read: says so', async () => {
+  await useTestSalts([testSalt({ vetChecked: false })]);
+  await onboard();
+  await photoFlow('PACKNODAYS1');
+  const pack = sentTexts().find((x) => x.startsWith(hi('PACK_SAYS_TITLE').split('\n')[0]));
+  assert.ok(pack.includes(hi('PACK_MILK_UNCLEAR', { printed: 'see leaflet' })));
+});
+
+test('a SAFE verdict never adds the pack text', async () => {
+  await onboard();
+  await photoFlow('PACK2');
+  assert.ok(!sentTexts().some((x) => x.startsWith(hi('PACK_SAYS_TITLE').split('\n')[0])));
+});

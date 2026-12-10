@@ -6,7 +6,7 @@ import { VERDICTS } from '../../../shared/constants.js';
 import { checkMedicine } from '../../safety/checkMedicine.js';
 import { addTreatment } from '../../db/helpers.js';
 import { scheduleWaitingPeriodEnd } from '../../scheduler/jobs.js';
-import { say } from '../messages.js';
+import { say, sayPackInfo } from '../messages.js';
 
 export const MILK_ANIMALS = ['cattle', 'buffalo', 'goat', 'sheep'];
 
@@ -35,6 +35,9 @@ export async function giveVerdict(farmer, caseDoc, animalType, { label, match, p
   }
   await say(farmer, key, { brand, milkDays, eggDays }, { voice: true });
   if (v.reasons.includes('EXPIRY_UNKNOWN')) await say(farmer, 'EXPIRY_UNKNOWN', {}, { voice: true });
+  // Not in our list, but a pack was read: add what the pack itself says. The verdict stays NOT_IN_LIST,
+  // nothing is stored as waiting days, so no milk record can ever come from it.
+  if (v.verdict === VERDICTS.NOT_IN_LIST && label && 'milkWithdrawal' in label) await sayPackInfo(farmer, label);
 
   // Reported by a para-vet: the farmer also gets the verdict on their own phone (SMS / call), in their language.
   if (String(caseDoc.farmer) !== String(farmer._id)) {

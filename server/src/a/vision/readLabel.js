@@ -26,6 +26,7 @@ Return ONLY one JSON object, no prose, no markdown, with exactly these keys:
   "expiry": string|null,         // the expiry text exactly as printed, e.g. "EXP 03/27" (NOT the manufacturing date)
   "forVeterinaryUse": boolean|null, // true if it says "for veterinary use" or similar, false if it says human use, else null
   "targetAnimals": string[],     // only from: ${ANIMALS.join(', ')}. Only animals printed on the label. Use [] if none.
+  "milkWithdrawal": string|null, // the MILK withdrawal / waiting period text exactly as printed (e.g. "Milk: 72 hours"), else null
   "unreadableFields": string[],  // names of the fields above you set to null because you could not read them with certainty
   "confidence": number           // 0 to 1: your honest probability that BOTH brand and salt are exactly correct
 }
@@ -33,6 +34,7 @@ Rules:
 - Copy text exactly as printed. Do not correct spelling, translate, expand abbreviations or fill in from memory.
 - If any part of a field is blurred, cut off, covered or uncertain, set that field to null and list it in unreadableFields. Never guess.
 - Do not infer the salt from the brand name, or the brand from the salt.
+- milkWithdrawal: copy only the part about milk, exactly as printed. Never fill it in from what you know about the medicine; if no milk withdrawal period is printed or readable, use null.
 - If the photo is not a medicine package, set isMedicine to false, every text field to null and confidence to 0.`;
 
 const nullableText = z.preprocess(
@@ -49,6 +51,7 @@ export const LabelSchema = z.object({
   expiry: nullableText,
   forVeterinaryUse: z.boolean().nullable(),
   targetAnimals: z.array(z.string()),
+  milkWithdrawal: nullableText.optional().transform((v) => v ?? null),
   unreadableFields: z.array(z.string()),
   confidence: z.number().min(0).max(1),
 });
@@ -67,6 +70,24 @@ export function parseReply(text) {
   }
   const r = LabelSchema.safeParse(json);
   return r.success ? r.data : null;
+}
+
+/**
+ * The printed milk waiting period -> whole days, or null when there is no single clear number.
+ * Never guessed: "72 hours" -> 3, "3 days" -> 3, "36 hrs" -> 2 (hours are rounded UP), "Nil" -> 0.
+ * Two different numbers ("3-5 days", "milk 3 days, meat 28 days") -> null.
+ */
+export function milkDaysFromText(text) {
+  const s = String(text ?? '').toLowerCase();
+  if (!s.trim()) return null;
+  if (/\b(?:nil|zero|none)\b/.test(s) && !/\d/.test(s)) return 0;
+  const found = [...s.matchAll(/(\d+(?:\.\d+)?)\s*(hours?|hrs?|h|days?|d)\b/g)].map((m) => {
+    const n = Number(m[1]);
+    return m[2].startsWith('h') ? Math.ceil(n / 24) : Math.ceil(n);
+  });
+  const numbers = s.match(/\d+(?:\.\d+)?/g) ?? [];
+  if (found.length !== 1 || numbers.length !== 1) return null;
+  return found[0];
 }
 
 // Validated model output -> LabelResult.
@@ -89,6 +110,8 @@ export function toLabelResult(raw) {
       expiry: raw.expiry,
       forVeterinaryUse: raw.forVeterinaryUse,
       targetAnimals,
+      milkWithdrawal: raw.milkWithdrawal ?? null, // exactly as printed
+      milkWithdrawalDays: milkDaysFromText(raw.milkWithdrawal),
       unreadableFields: [...unreadable],
       confidence: raw.confidence,
     },
