@@ -12,7 +12,7 @@ A farmer sends a **photo of the medicine** given to a sick animal, or just **say
 1. Asks **which animal**, and **what is wrong** (a list; "🚨 Emergency" opens the emergency signs).
 2. Asks a few **symptom questions**: the animal's age group (once per animal), since when, eating,
    standing, plus one more for some problems. The vet's rules sort the answers into GREEN / AMBER / RED.
-3. Gives the **medicine verdict**: safe / banned / expired / not for this animal / not in our list,
+3. Gives the **medicine verdict**: allowed / banned / expired / not for this animal / not in our list,
    with the milk waiting days.
 4. Sends **first aid** from a sourced library, word for word, with its source, ending with
    "This is first aid only. Contact a vet." (text + voice note).
@@ -20,7 +20,7 @@ A farmer sends a **photo of the medicine** given to a sick animal, or just **say
    In both cases the para-vet gets the case summary and is asked **"📞 Can you call this farmer?"**.
    No answer in 15 minutes: the next vet within 5 km is asked; after 2 the case is flagged and the
    farmer is told to call 1962.
-6. Logs the case, sends **dose reminders** and **day 1 / 3 / 7 check-ins**, and a **clean-milk proof
+6. Logs the case, sends **dose reminders** and **day 1 / 3 / 7 check-ins**, and a **waiting-period record
    code** when the waiting period ends.
 7. **Watchtower**: 3 cases of the same problem within 5 km in 7 days warn nearby farmers and vets.
 
@@ -55,8 +55,8 @@ the bot asks for it). Each row matches the company's own product page.
 
 **What you will see:** until the vet confirms a salt's row in `data/salts.json`, every verdict is
 "⚠️ … is not in our vet-checked list yet. Show it to a vet before giving more.". That is the safe answer by design. Once the
-vet confirms the row (allowed animals, milk waiting days), the same photo gives "✅ safe for this
-animal, don't sell its milk for N days" and a clean-milk proof at the end.
+vet confirms the row (allowed animals, milk waiting days), the same photo gives "✅ allowed for this
+animal, don't sell its milk for N days" and a waiting-period record at the end.
 Not for the demo: ALBENTAS 2500 and SULFTRIM 240 (their company pages contradict themselves).
 
 **First aid and danger: try typing these** (no photo needed):
@@ -145,7 +145,7 @@ The importers refuse incomplete rows, changed `{placeholders}` and lines that ar
 A para-vet sends `FARMER 98765 43210` (add `CALL` for voice calls) and reports the case for them; the
 farmer gets follow-ups by SMS and answers with a number. Until SMS is set up (`SMS_PROVIDER`,
 `SMS_API_KEY`, `SMS_TEMPLATES` in `server/.env`; India needs DLT-registered templates), those messages
-are relayed through the para-vet, who answers with `FOR 3210 2`. A dairy checks a clean-milk proof by
+are relayed through the para-vet, who answers with `FOR 3210 2`. A dairy checks a waiting-period record by
 sending `VERIFY PR-XXXX-XXXX` from any phone, or on the Verify page.
 
 ## Layout

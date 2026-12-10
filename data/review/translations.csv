@@ -1,9 +1,9 @@
 ﻿key,safety_line,english_meaning,keep_exactly,max_chars,hindi,kannada,translator_name,vet_reviewed,notes
-VERDICT_SAFE,YES (vet must review),"✅ {brand} is safe for this animal.
+VERDICT_SAFE,YES (vet must review),"✅ {brand} is allowed for this animal.
 🥛 Don't sell its milk for {milkDays} days after the last dose.",{brand} {milkDays},1024,,,,,
-VERDICT_SAFE_NO_MILK_DAYS,YES (vet must review),"✅ {brand} is safe for this animal.
+VERDICT_SAFE_NO_MILK_DAYS,YES (vet must review),"✅ {brand} is allowed for this animal.
 🥛 Milk waiting time unknown: ask a vet before selling milk.",{brand},1024,,,,,
-VERDICT_SAFE_PLAIN,YES (vet must review),✅ {brand} is safe for this animal.,{brand},1024,,,,,
+VERDICT_SAFE_PLAIN,YES (vet must review),✅ {brand} is allowed for this animal.,{brand},1024,,,,,
 VERDICT_BANNED,YES (vet must review),"⛔ STOP. {brand} is banned for animals.
 Don't give any more. Call 1962 now.",{brand},1024,,,,,
 VERDICT_EXPIRED,YES (vet must review),"⛔ {brand} has expired.
@@ -42,7 +42,7 @@ CASE_SUMMARY,YES (vet must review),PashuRakshak case summary. Farmer: {phone}. V
 PARAVET_NO_RESPONSE,YES (vet must review),No reply from farmer {phone} in {village} to the follow-up questions. Please check on the animal.,{phone} {village},1024,,,,,
 PARAVET_URGENT,YES (vet must review),Urgent: farmer {phone} in {village} reported a danger sign and was told to call 1962. Please call them.,{phone} {village},1024,,,,,
 PARAVET_URGENT_NO_CONSENT,YES (vet must review),A farmer in {village} reported an urgent sign. They have not agreed to share details. Please be ready if they call.,{village},1024,,,,,
-MILK_SAFE,YES (vet must review),Good news: the waiting period for {brand} is over. Milk from this animal can be sold from today. Proof code: {code}. Show or read this code to the dairy.,{brand} {code},1024,,,,,
+MILK_SAFE,YES (vet must review),Good news: the waiting period for {brand} is over. Milk from this animal can be sold from today. Waiting-period record: {code}. Show or read this code to the dairy.,{brand} {code},1024,,,,,
 NO_REPLY_RETRY,,We didn't hear back. Please answer the last question about your animal.,,1024,,,,,
 TRY_AGAIN,,"Sorry, something went wrong. Please try again.",,1024,,,,,
 ALERT_NEIGHBOUR,YES (vet must review),"⚠️ Possible outbreak: several animals in {village} have similar signs this week.
@@ -81,9 +81,9 @@ PROXY_DONE,,Done. You are now back to your own chat.,,1024,,,,,
 PROXY_BAD_PHONE,,"Please send the farmer's 10-digit mobile number, like: FARMER 98765 43210",,1024,,,,,
 PROXY_NOT_FOUND,,No farmer linked to you ends with {digits}. Use the last 4 digits shown in the message.,{digits},1024,,,,,
 PROXY_HELP,,"To report for a farmer without a smartphone, send: FARMER <their mobile number>",,1024,,,,,
-VERIFY_CLEAN,YES (vet must review),PashuRakshak proof {code} is VALID. {animal} from {village}: the milk waiting period for {medicine} ended on {date}. Milk can be sold.,{code} {animal} {village} {medicine} {date},1024,,,,,
-VERIFY_WAITING,YES (vet must review),PashuRakshak proof {code}: the milk waiting period for {medicine} is still running until {date}. Do not accept this milk yet.,{code} {medicine} {date},1024,,,,,
-VERIFY_NOT_FOUND,YES (vet must review),No PashuRakshak proof found for {code}. Please check the code. Do not accept the milk on this proof.,{code},1024,,,,,
+VERIFY_CLEAN,YES (vet must review),PashuRakshak waiting-period record {code} is VALID. {animal} from {village}: the milk waiting period for {medicine} ended on {date}. Milk can be sold.,{code} {animal} {village} {medicine} {date},1024,,,,,
+VERIFY_WAITING,YES (vet must review),PashuRakshak waiting-period record {code}: the milk waiting period for {medicine} is still running until {date}. Do not accept this milk yet.,{code} {medicine} {date},1024,,,,,
+VERIFY_NOT_FOUND,YES (vet must review),No PashuRakshak waiting-period record found for {code}. Please check the code. Do not accept the milk on this record.,{code},1024,,,,,
 ASK_DOSES,,How many doses did the treater say to give?,,1024,,,,,
 ASK_DOSE_GAP,,How often?,,1024,,,,,
 DOSES_1,,1 dose,,1024,,,,,
@@ -99,7 +99,7 @@ DOSEGAP_48,,Every 2 days,,1024,,,,,
 DOSE_PLAN_SAVED,,👍 We will remind you for the next {count} doses.,{count},1024,,,,,
 ASK_WHICH_ANIMAL,,Which of your animals?,,1024,,,,,
 PICK_NEW_ANIMAL,,A different one,,1024,,,,,
-VERDICT_SAFE_EGG,YES (vet must review),"✅ {brand} is safe for this animal.
+VERDICT_SAFE_EGG,YES (vet must review),"✅ {brand} is allowed for this animal.
 🥚 Don't sell eggs for {eggDays} days after the last dose.",{brand} {eggDays},1024,,,,,
 ALERT_NEARBY,YES (vet must review),"⚠️ Possible outbreak near you, around {village}, this week.
 Watch your animals. Call 1962 if one falls sick.",{village},1024,,,,,
@@ -158,3 +158,10 @@ VETCALL_TAKEN,,Thanks. This farmer is already being helped.,,1024,,,,,
 VET_WILL_CALL,YES (vet must review),✅ A para-vet will call you soon. Keep your phone near you.,,1024,,,,,
 VETCALL_NONE_URGENT,YES (vet must review),🚨 No vet could answer yet. Call 1962 now.,,1024,,,,,
 VETCALL_NONE_SOON,YES (vet must review),"No para-vet could answer yet. Take the animal to a vet within a day. If it gets worse, call 1962.",,1024,,,,,
+PACK_SAYS_TITLE,,📦 What the pack says (our vet has not checked this):,,1024,,,,,
+PACK_ANIMALS,,• For: {animals},{animals},1024,,,,,
+PACK_ANIMALS_NONE,,• The pack lists no animals.,,1024,,,,,
+PACK_MILK_DAYS,,"• Milk: wait {milkDays} days after the last dose (printed: ""{printed}"").",{milkDays} {printed},1024,,,,,
+PACK_MILK_UNCLEAR,,"• Milk: the pack says ""{printed}"", but we could not read a clear number of days.",{printed},1024,,,,,
+PACK_MILK_UNREADABLE,,• Milk waiting period: we could not read it on the pack.,,1024,,,,,
+PACK_CONFIRM_VET,,Confirm with a vet.,,1024,,,,,

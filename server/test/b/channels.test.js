@@ -198,6 +198,6 @@ test('VERIFY from any phone: no sign-up, no farmer record, the right answer', as
   await dairy.text('VERIFY PR-AAAA-BBBB');
   assert.match(sent(DAIRY).at(-1).text, /still running/);
   await dairy.text('VERIFY PR-2222-3333');
-  assert.match(sent(DAIRY).at(-1).text, /No PashuRakshak proof found/);
+  assert.match(sent(DAIRY).at(-1).text, /No PashuRakshak waiting-period record found/);
   assert.equal(await Farmer.countDocuments({ phone: DAIRY }), 0, 'the dairy was not signed up as a farmer');
 });
