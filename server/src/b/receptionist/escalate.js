@@ -4,7 +4,7 @@ import { Farmer, Animal, Case, Treatment, CheckIn } from '../db/models.js';
 import { closeCase, maskPhone } from '../db/helpers.js';
 import { SAMPLE_PHONE_PREFIX } from '../db/sampleData.js';
 import { getSentence } from '../safety/sentences.js';
-import { say, sendRaw } from './messages.js';
+import { say, sendRaw, withVoiceLast } from './messages.js';
 import { cancelCaseCheckIns } from '../scheduler/jobs.js';
 import { requestCallback } from './flows/callback.js';
 
@@ -52,19 +52,22 @@ export async function caseSummary(caseId, lang, { maskFarmerPhone = false } = {}
   return { text: getSentence('CASE_SUMMARY', lang, vars), vars };
 }
 
-/** Sends the summary to the para-vet if the farmer consented; otherwise a no-details heads-up. */
+/**
+ * Sends the summary to the para-vet if the farmer consented; otherwise a no-details heads-up.
+ * Returns { paravet, told }: told is true only when a message really went out to them.
+ */
 export async function tellParavet(farmer, caseId, { urgent }) {
   const paravet = await findParavet(farmer);
-  if (!paravet) return null;
+  if (!paravet) return { paravet: null, told: false };
   const lang = paravet.language || 'hi';
   const village = farmer.village ?? '-';
   try {
-    await sendToParavet(paravet, farmer, caseId, { urgent, lang, village });
+    return { paravet, told: await sendToParavet(paravet, farmer, caseId, { urgent, lang, village }) };
   } catch (err) {
     // A para-vet who cannot be reached must never stop the farmer's flow (the case still closes, etc.).
     console.error(`[paravet] could not tell ${paravet.phone}`, err.message);
   }
-  return paravet;
+  return { paravet, told: false };
 }
 
 async function sendToParavet(paravet, farmer, caseId, { urgent, lang, village }) {
@@ -75,7 +78,10 @@ async function sendToParavet(paravet, farmer, caseId, { urgent, lang, village })
     await sendRaw(paravet.phone, getSentence('PARAVET_URGENT', lang, { village, phone: farmer.phone }));
   } else if (urgent) {
     await sendRaw(paravet.phone, getSentence('PARAVET_URGENT_NO_CONSENT', lang, { village }));
+  } else {
+    return false;
   }
+  return true;
 }
 
 /** Reported by a para-vet (assisted mode): the farmer who owns the case hears this line too, on their own phone. */
@@ -96,19 +102,35 @@ export const latestOpenCase = (farmerId) => Case.findOne({ farmer: farmerId, sta
 
 /**
  * Danger sign or WORSE: DANGER_CALL_1962 (text + voice), summary to the para-vet,
- * case outcome ESCALATED. Runs whatever else was said.
+ * case outcome ESCALATED. Runs whatever else was said. "We have told your para-vet" is sent only
+ * when one really was told. If the farmer's own message fails, the para-vet is still told first.
  */
-export async function escalate(farmer, caseId) {
-  await say(farmer, 'DANGER_CALL_1962', {}, { voice: true });
+export const escalate = (farmer, caseId) => withVoiceLast(() => doEscalate(farmer, caseId));
+
+async function doEscalate(farmer, caseId) {
+  let sendError = null;
+  try {
+    await say(farmer, 'DANGER_CALL_1962', {}, { voice: true });
+  } catch (err) {
+    sendError = err;
+    console.error(`[escalate] could not tell ${farmer.phone} to call 1962`, err.message);
+  }
   // Use the given case only while it is still open; a closed case keeps its recorded outcome.
   const given = caseId ? await Case.findOne({ _id: caseId, status: 'OPEN' }) : null;
   const c = (given ?? (await latestOpenCase(farmer._id)))?._id;
   await sayToOwner(farmer, c, 'DANGER_CALL_1962');
-  await requestCallback(farmer, c, { urgent: true }); // summary + "can you call?" (with consent)
+  const told = await requestCallback(farmer, c, { urgent: true }); // summary + "can you call?" (with consent)
+  const owner = c ? await Case.findById(c, 'farmer').lean() : null;
+  if (owner && String(owner.farmer) !== String(farmer._id)) {
+    await sayToOwner(farmer, c, 'PARAVET_TOLD'); // a para-vet is reporting this case: they already know
+  } else if (told && !sendError) {
+    await say(farmer, 'PARAVET_TOLD', {}, { voice: true });
+  }
   if (c) {
     await closeCase(c, 'ESCALATED');
     await cancelCaseCheckIns(c);
   }
+  if (sendError) throw sendError; // handleIncoming answers TRY_AGAIN
   return c;
 }
 

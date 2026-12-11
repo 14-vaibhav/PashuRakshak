@@ -1,5 +1,6 @@
 // Owned by B. How B talks to farmers. Every line comes from getSentence (vet-reviewed sentences.json).
 // Every voice reply is also sent as text FIRST, so a failed voice note still leaves the answer on screen.
+import { AsyncLocalStorage } from 'node:async_hooks';
 import fs from 'node:fs';
 import path from 'node:path';
 import * as A from '../../integration/personA.js';
@@ -133,19 +134,39 @@ const tb = (farmer, key, vars) => bilingual(key, farmer.language || 'hi', vars);
 const clip = (s, n) => (s.length > n ? s.slice(0, n) : s);
 const title = (farmer, key, max) => clip(bilingualTitle(key, farmer.language || 'hi', max), max);
 
+// Emergencies: a voice note can take a minute to make, so it must never hold up "call 1962". Inside
+// withVoiceLast(fn) every text goes out at once, and the voice notes follow in order when fn is done.
+const voiceQueue = new AsyncLocalStorage();
+
+export async function withVoiceLast(fn) {
+  if (voiceQueue.getStore()) return fn(); // already inside one
+  const jobs = [];
+  try {
+    return await voiceQueue.run(jobs, fn);
+  } finally {
+    for (const job of jobs) await job();
+  }
+}
+
+/** Speaks a line as a voice note. Failures are logged, never thrown. */
+async function sendVoice(farmer, spoken, label) {
+  const job = async () => {
+    try {
+      await sendAudio(farmer.phone, await speak(spoken, farmer.language || 'hi'), spoken);
+    } catch (err) {
+      console.error(`[voice] ${label} to ${farmer.phone} failed; text was sent`, err.message);
+    }
+  };
+  const queue = voiceQueue.getStore();
+  if (queue) queue.push(job);
+  else await job();
+}
+
 /** Text, then (optionally) the same text as a voice note. Voice failures are logged, never thrown. */
 export async function say(farmer, key, vars = {}, { voice = false } = {}) {
   const text = tb(farmer, key, vars);
   await sendText(farmer.phone, text, { key, vars });
-  if (voice) {
-    try {
-      const spoken = t(farmer, key, vars); // the voice note is in the farmer's language only
-      const file = await speak(spoken, farmer.language || 'hi');
-      await sendAudio(farmer.phone, file, spoken);
-    } catch (err) {
-      console.error(`[voice] ${key} to ${farmer.phone} failed; text was sent`, err.message);
-    }
-  }
+  if (voice) await sendVoice(farmer, t(farmer, key, vars), key); // in the farmer's language only
   return text;
 }
 
@@ -162,12 +183,7 @@ export async function sayFirstAid(farmer, aid) {
   const text = `${body}\n${isKey ? '\n' : ''}${tb(farmer, 'FIRST_AID_ONLY')}`;
   const guideKey = isKey ? aid : `FIRSTAID_${aid.id}`;
   await sendText(farmer.phone, text, { key: guideKey });
-  try {
-    const spoken = isKey ? t(farmer, aid) : [aid.title, ...aid.steps].join('. ');
-    await sendAudio(farmer.phone, await speak(spoken, farmer.language || 'hi'), spoken);
-  } catch (err) {
-    console.error(`[voice] ${guideKey} to ${farmer.phone} failed; text was sent`, err.message);
-  }
+  await sendVoice(farmer, isKey ? t(farmer, aid) : [aid.title, ...aid.steps].join('. '), guideKey);
   return text;
 }
 
