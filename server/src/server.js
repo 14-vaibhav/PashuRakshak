@@ -11,7 +11,7 @@ import { createApp } from './app.js';
 import { DashboardUser } from './b/db/models.js';
 
 assertConfig();
-await connectDb(config.mongoUri);
+await connectDb(config.mongoUri, { retry: true }); // never crashes on a database that is not answering yet
 const salts = loadSalts();
 const checked = [...salts.values()].filter((s) => s.vetChecked === true).length;
 console.log(`Salts loaded: ${salts.size} (${checked} vet-checked)`);
