@@ -1,5 +1,6 @@
 // Relative URLs only: the Vite proxy forwards /api, /demo and /uploads to the server on :3000.
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { translate } from './i18n.js';
 
 // The session cookie is httpOnly and same-origin, so the browser sends it by itself.
 // A 401 means the session ended (expired, signed out elsewhere): tell the app so it shows the sign-in page.
@@ -101,10 +102,29 @@ export const fmtDateTime = (d) =>
   d ? new Date(d).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '—';
 export const timeAgo = (d) => {
   const min = Math.round((Date.now() - new Date(d)) / 60000);
-  if (min < 1) return 'just now';
-  if (min < 60) return `${min} min ago`;
-  if (min < 24 * 60) return `${Math.round(min / 60)} h ago`;
+  if (min < 1) return translate('just now');
+  if (min < 60) return translate('{n} min ago', { n: min });
+  if (min < 24 * 60) return translate('{n} h ago', { n: Math.round(min / 60) });
   const days = Math.round(min / (24 * 60));
-  return days === 1 ? 'yesterday' : `${days} days ago`;
+  return days === 1 ? translate('yesterday') : translate('{n} days ago', { n: days });
 };
 export const titleCase = (s) => (s ? String(s).toLowerCase().replace(/_/g, ' ').replace(/^\w/, (c) => c.toUpperCase()) : '—');
+
+/** Saves rows as a CSV file (opens in Excel; the BOM keeps Hindi / Kannada letters readable). */
+export function downloadCsv(filename, header, rows) {
+  const cell = (v) => {
+    let s = v === null || v === undefined ? '' : String(v);
+    if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`; // never let a spreadsheet run a cell as a formula
+    return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+  };
+  const text = [header, ...rows].map((r) => r.map(cell).join(',')).join('\r\n');
+  const url = URL.createObjectURL(new Blob(['\ufeff', text], { type: 'text/csv;charset=utf-8' }));
+  const a = Object.assign(document.createElement('a'), { href: url, download: filename });
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+/** Today's date as YYYY-MM-DD (India time), for file names. */
+export const todayIst = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());

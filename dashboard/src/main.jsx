@@ -86,7 +86,7 @@ function App() {
           <Route path="/login" element={user ? <Navigate to={HOME[user.role]} replace /> : <Login onSignedIn={setUser} />} />
           <Route path="/" element={user && !can(user, 'overview') ? <Navigate to={HOME[user.role]} replace /> : guard('overview', <Overview user={user} canOpenCases={can(user, 'cases')} />)} />
           <Route path="/cases" element={guard('cases', <Cases />)} />
-          <Route path="/cases/:id" element={guard('cases', <CaseDetail demoMode={demoControls} />)} />
+          <Route path="/cases/:id" element={guard('cases', <CaseDetail demoMode={demoControls} canChat={isAdmin} />)} />
           <Route path="/animals/:id" element={guard('cases', <Passbook />)} />
           <Route path="/map" element={guard('map', <VillageMap canOpenCases={can(user, 'cases')} />)} />
           <Route path="/users" element={guard('users', <Users me={user} />)} />

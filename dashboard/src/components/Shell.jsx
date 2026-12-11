@@ -1,9 +1,10 @@
 // The frame around every page: sidebar, top bar, quick search, live notices.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
-import { ClipboardList, LayoutDashboard, LogOut, Map, Menu, Moon, RotateCcw, Search, ShieldCheck, Sun, TriangleAlert, Users, WifiOff, X } from 'lucide-react';
+import { Bell, BellOff, ClipboardList, Languages, LayoutDashboard, LogOut, Map, Menu, Moon, RotateCcw, Search, ShieldCheck, Siren, Sun, TriangleAlert, Users, WifiOff, X } from 'lucide-react';
 import { getJson, postJson, titleCase, timeAgo, useOnline, usePoll } from '../api.js';
 import { useTheme } from '../theme.js';
+import { LANGS, setLang, translate, useLang, useT } from '../i18n.js';
 import { AnimalIcon, VerdictBadge } from './ui.jsx';
 
 const NAV = [
@@ -25,8 +26,9 @@ export function Logo({ dark = false }) {
 
 /** Switches between light and dark. The choice is remembered on this computer. */
 function ThemeButton({ className = '' }) {
+  const t = useT();
   const [theme, toggle] = useTheme();
-  const text = theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode';
+  const text = theme === 'dark' ? t('Switch to light mode') : t('Switch to dark mode');
   return (
     <button onClick={toggle} aria-label={text} title={text} className={`shrink-0 rounded-xl border border-slate-200 bg-surface p-2 text-slate-600 transition-colors hover:border-emerald-400 hover:text-slate-900 ${className}`}>
       {theme === 'dark' ? <Sun size={18} aria-hidden /> : <Moon size={18} aria-hidden />}
@@ -155,44 +157,121 @@ function QuickSearch({ onClose, pages, can }) {
   );
 }
 
-/** A small notice when a new case arrives while the dashboard is open. */
-function NewCaseNotice() {
-  const { data: cases } = usePoll('/api/cases', 8000);
-  const seen = useRef(null);
-  const [fresh, setFresh] = useState(null);
+// A short two-note chime made in the browser (no sound file). Emergencies play it twice.
+function chime(urgent) {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const notes = urgent ? [880, 660, 880, 660] : [660, 880];
+    notes.forEach((f, i) => {
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      const at = ctx.currentTime + i * 0.18;
+      o.type = 'sine';
+      o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, at);
+      g.gain.exponentialRampToValueAtTime(0.18, at + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, at + 0.16);
+      o.connect(g).connect(ctx.destination);
+      o.start(at);
+      o.stop(at + 0.17);
+    });
+    setTimeout(() => ctx.close(), 1200);
+  } catch { /* no sound on this browser: the notice still shows */ }
+}
+
+const SOUND_KEY = 'pr.sound';
+function useSound() {
+  const [on, setOn] = useState(() => { try { return localStorage.getItem(SOUND_KEY) !== 'off'; } catch { return true; } });
+  const toggle = () => setOn((v) => {
+    try { localStorage.setItem(SOUND_KEY, v ? 'off' : 'on'); } catch { /* private window */ }
+    return !v;
+  });
+  return [on, toggle];
+}
+
+/**
+ * A notice when a case arrives, or a case turns into an emergency, while the dashboard is open.
+ * Emergencies are red, stay longer and chime twice. The sound can be turned off in the top bar.
+ */
+function NewCaseNotice({ sound }) {
+  const t = useT();
+  const { data: cases } = usePoll('/api/cases', 4000);
+  const seen = useRef(null); // case id -> "urgent?" as last seen
+  const [notice, setNotice] = useState(null);
   useEffect(() => {
     if (!cases) return;
-    const isNew = seen.current && cases.find((c) => !seen.current.has(c._id));
-    seen.current = new Set([...(seen.current ?? []), ...cases.map((c) => c._id)]);
-    if (isNew) setFresh(isNew);
-  }, [cases]);
+    const urgent = (c) => c.triageLevel === 'RED' || c.outcome === 'ESCALATED';
+    let next = null;
+    if (seen.current) {
+      for (const c of cases) {
+        const before = seen.current.get(c._id);
+        if (before === undefined) next = next?.urgent ? next : { c, urgent: urgent(c), isNew: true };
+        else if (!before && urgent(c)) next = { c, urgent: true, isNew: false };
+      }
+    }
+    seen.current = new globalThis.Map(cases.map((c) => [c._id, urgent(c)])); // "Map" here is the map icon
+    if (next) {
+      setNotice(next);
+      if (sound) chime(next.urgent);
+    }
+  }, [cases, sound]);
   useEffect(() => {
-    if (!fresh) return undefined;
-    const id = setTimeout(() => setFresh(null), 10000);
+    if (!notice) return undefined;
+    const id = setTimeout(() => setNotice(null), notice.urgent ? 25000 : 10000);
     return () => clearTimeout(id);
-  }, [fresh]);
-  if (!fresh) return null;
+  }, [notice]);
+  if (!notice) return null;
+  const { c, urgent, isNew } = notice;
+  const problem = c.signCategory ? t(titleCase(c.signCategory)) : t(urgent ? 'Emergency' : 'Problem not told yet');
+  const what = `${t(titleCase(c.animal?.type))} · ${problem}`;
+  const title = urgent ? (c.outcome === 'ESCALATED' ? t('Emergency: told to call 1962') : t('Urgent case')) : t('New case from {village}', { village: c.village ?? t('a farmer') });
   return (
-    <div role="status" className="fixed inset-x-0 bottom-5 z-40 mx-auto flex w-[min(92vw,420px)] animate-rise items-center gap-3 on-dark rounded-2xl bg-emerald-950 p-3 pr-4 text-white shadow-lift print:hidden">
-      <AnimalIcon type={fresh.animal?.type} />
-      <Link to={`/cases/${fresh._id}`} onClick={() => setFresh(null)} className="min-w-0 flex-1">
-        <span className="block text-sm font-semibold">New case from {fresh.village ?? 'a farmer'}</span>
-        <span className="block truncate text-xs text-emerald-200">{titleCase(fresh.animal?.type)} · {titleCase(fresh.signCategory)}</span>
+    <div role={urgent ? 'alert' : 'status'} className={`fixed inset-x-0 bottom-5 z-40 mx-auto flex w-[min(92vw,440px)] animate-rise items-center gap-3 rounded-2xl p-3 pr-4 text-white shadow-lift print:hidden
+      ${urgent ? 'bg-[#b42323] ring-4 ring-red-300/60' : 'on-dark bg-emerald-950'}`}>
+      {urgent ? <span className="flex h-9 w-9 shrink-0 animate-pulse items-center justify-center rounded-xl bg-white/20"><Siren size={20} aria-hidden /></span> : <AnimalIcon type={c.animal?.type} />}
+      <Link to={`/cases/${c._id}`} onClick={() => setNotice(null)} className="min-w-0 flex-1">
+        <span className="block text-sm font-semibold">{title}</span>
+        <span className={`block truncate text-xs ${urgent ? 'text-red-100' : 'text-emerald-200'}`}>{what}{urgent && c.village ? ` · ${c.village}` : ''}{!isNew ? '' : ` · ${t('just now')}`}</span>
       </Link>
-      <button onClick={() => setFresh(null)} aria-label="Close"><X size={18} /></button>
+      <button onClick={() => setNotice(null)} aria-label={t('Close')}><X size={18} /></button>
     </div>
   );
 }
 
+function SoundButton({ on, toggle }) {
+  const t = useT();
+  const text = on ? t('Turn off the new-case sound') : t('Turn on the new-case sound');
+  return (
+    <button onClick={toggle} aria-label={text} title={text} aria-pressed={on} className="shrink-0 rounded-xl border border-slate-200 bg-surface p-2 text-slate-600 transition-colors hover:border-emerald-400 hover:text-emerald-700">
+      {on ? <Bell size={18} aria-hidden /> : <BellOff size={18} aria-hidden />}
+    </button>
+  );
+}
+
+/** English / हिन्दी / ಕನ್ನಡ for the dashboard. The choice is remembered on this computer. */
+function LangButton() {
+  const t = useT();
+  const lang = useLang();
+  return (
+    <label className="flex shrink-0 items-center gap-1.5 rounded-xl border border-slate-200 bg-surface py-1 pl-2.5 pr-1 text-slate-600 hover:border-emerald-400" title={lang === 'en' ? 'Language' : t('Draft translation: being checked by a native speaker')}>
+      <Languages size={17} aria-hidden />
+      <select value={lang} onChange={(e) => setLang(e.target.value)} aria-label="Language / भाषा / ಭಾಷೆ" className="bg-transparent py-1 pr-1 text-sm font-semibold outline-none">
+        {LANGS.map(([k, name]) => <option key={k} value={k}>{name}</option>)}
+      </select>
+    </label>
+  );
+}
+
 function LiveStatus({ online }) {
-  if (!online) return <span role="status" className="ml-auto flex shrink-0 items-center gap-2 text-sm font-semibold text-red-700"><WifiOff size={16} aria-hidden />Reconnecting</span>;
+  const t = useT();
+  if (!online) return <span role="status" className="ml-auto flex shrink-0 items-center gap-2 text-sm font-semibold text-red-700"><WifiOff size={16} aria-hidden /><span className="hidden sm:inline">{t('Reconnecting')}</span></span>;
   return (
     <span role="status" className="ml-auto flex shrink-0 items-center gap-2 text-sm font-semibold text-emerald-700">
       <span className="relative flex h-2.5 w-2.5">
         <span className="absolute inset-0 animate-ping rounded-full bg-emerald-400 opacity-60 [animation-duration:2s]" />
         <span className="relative h-2.5 w-2.5 rounded-full bg-emerald-500" />
       </span>
-      Live
+      <span className="hidden sm:inline">{t('Live')}</span>
     </span>
   );
 }
@@ -206,6 +285,8 @@ function ResetRequests() {
 }
 
 export default function Shell({ user, can, home, meta, demoControls, onSignOut, children }) {
+  const t = useT();
+  const [sound, toggleSound] = useSound();
   const [menu, setMenu] = useState(false);
   const [search, setSearch] = useState(false);
   const [resetting, setResetting] = useState(false);
@@ -228,19 +309,19 @@ export default function Shell({ user, can, home, meta, demoControls, onSignOut, 
         {pages.map(({ to, label, icon: Icon }) => (
           <NavLink key={to} to={to} end={to === '/'}
             className={({ isActive }) => `flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition-colors ${isActive ? 'bg-white text-emerald-900' : 'text-emerald-100 hover:bg-white/10 hover:text-white'}`}>
-            <Icon size={19} aria-hidden />{label}{to === '/users' && <ResetRequests />}
+            <Icon size={19} aria-hidden />{t(label)}{to === '/users' && <ResetRequests />}
           </NavLink>
         ))}
       </nav>
       <div className="mt-auto space-y-3">
         {meta?.useFakeA && user.role === 'admin' && (
           <div className="rounded-xl bg-white/10 px-3 py-2.5 text-xs leading-relaxed text-emerald-100">
-            <span className="font-semibold text-marigold">Test mode.</span> WhatsApp and photo reading use stand-ins.
+            <span className="font-semibold text-marigold">{t('Test mode.')}</span> {t('WhatsApp and photo reading use stand-ins.')}
           </div>
         )}
         {demoControls && (
           <button onClick={() => { setMenu(false); setResetting(true); }} className="flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left text-sm font-semibold text-emerald-100 hover:bg-white/10">
-            <RotateCcw size={18} aria-hidden />Reset demo data
+            <RotateCcw size={18} aria-hidden />{t('Reset demo data')}
           </button>
         )}
         <div className="flex items-center gap-2 border-t border-white/10 pt-4">
@@ -248,10 +329,10 @@ export default function Shell({ user, can, home, meta, demoControls, onSignOut, 
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand text-sm font-bold text-white" aria-hidden>{(user.name || user.username)[0].toUpperCase()}</span>
             <span className="min-w-0 leading-tight">
               <span className="block truncate text-sm font-semibold text-white">{user.name || user.username}</span>
-              <span className="block truncate text-xs text-emerald-200">{titleCase(user.role)}{user.village ? ` · ${user.village}` : ''}</span>
+              <span className="block truncate text-xs text-emerald-200">{t(titleCase(user.role))}{user.village ? ` · ${user.village}` : ''}</span>
             </span>
           </Link>
-          <button onClick={onSignOut} aria-label="Sign out" title="Sign out" className="rounded-lg p-2 text-emerald-100 hover:bg-white/10"><LogOut size={18} /></button>
+          <button onClick={onSignOut} aria-label={t('Sign out')} title={t('Sign out')} className="rounded-lg p-2 text-emerald-100 hover:bg-white/10"><LogOut size={18} /></button>
         </div>
       </div>
     </div>
@@ -267,37 +348,41 @@ export default function Shell({ user, can, home, meta, demoControls, onSignOut, 
       )}
 
       <header className="sticky top-0 z-20 flex items-center gap-3 border-b border-slate-200 bg-slate-50 px-4 py-3 lg:px-8 print:hidden">
-        <button onClick={() => setMenu(true)} aria-label="Open menu" className="rounded-lg p-2 hover:bg-slate-200 lg:hidden"><Menu size={20} /></button>
+        <button onClick={() => setMenu(true)} aria-label={t('Open menu')} className="rounded-lg p-2 hover:bg-slate-200 lg:hidden"><Menu size={20} /></button>
         {(can('cases') || can('map')) && (
           <button onClick={() => setSearch(true)} className="flex min-w-0 max-w-md flex-1 items-center gap-3 rounded-xl border border-slate-200 bg-surface px-3.5 py-2 text-left text-sm text-slate-500 transition-colors hover:border-emerald-400">
-            <Search size={17} className="shrink-0" aria-hidden /><span className="flex-1 truncate">Search cases, villages, medicines</span>
+            <Search size={17} className="shrink-0" aria-hidden /><span className="flex-1 truncate">{t('Search cases, villages, medicines')}</span>
             <kbd className="hidden rounded-md bg-slate-100 px-1.5 py-0.5 font-sans text-xs font-semibold sm:block">Ctrl K</kbd>
           </button>
         )}
         <LiveStatus online={online} />
+        {can('cases') && <SoundButton on={sound} toggle={toggleSound} />}
+        <LangButton />
         <ThemeButton />
       </header>
       {!online && (
         <div className="border-b border-red-200 bg-red-50 px-4 py-2.5 text-sm text-red-800 lg:px-8 print:hidden" role="alert">
-          The server or the database is not answering, so this page may be out of date. Trying again by itself.
+          {t('The server or the database is not answering, so this page may be out of date. Trying again by itself.')}
         </div>
       )}
       <main className="mx-auto max-w-[1320px] space-y-5 px-4 py-6 lg:px-8 print:max-w-none print:p-0">{children}</main>
       {search && <QuickSearch onClose={() => setSearch(false)} pages={pages} can={can} />}
       {resetting && <ResetDialog onClose={() => setResetting(false)} />}
-      {can('cases') && <NewCaseNotice />}
+      {can('cases') && <NewCaseNotice sound={sound} />}
     </div>
   );
 }
 
 /** Signed-out frame: sign-in and the public Verify page. */
 export function PublicShell({ children, signIn = false }) {
+  useLang(); // re-draw when the language changes
   return (
     <div className="min-h-screen">
       <header className="flex items-center justify-between border-b border-slate-200 bg-surface px-4 py-3 sm:px-8 print:hidden">
         <Link to="/"><Logo dark /></Link>
         <div className="flex items-center gap-2">
-          {signIn && <Link to="/login" className="btn btn-quiet">Staff sign in</Link>}
+          {signIn && <Link to="/login" className="btn btn-quiet">{translate('Staff sign in')}</Link>}
+          <LangButton />
           <ThemeButton />
         </div>
       </header>
