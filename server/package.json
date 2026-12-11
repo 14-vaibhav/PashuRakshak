@@ -34,5 +34,8 @@
   },
   "devDependencies": {
     "mongodb-memory-server": "11.4.0"
+  },
+  "overrides": {
+    "mongodb": "^7.9.1"
   }
 }
