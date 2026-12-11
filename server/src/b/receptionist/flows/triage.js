@@ -12,7 +12,7 @@ import { interpretReply, findFirstAid } from '../../../integration/personA.js';
 import { getSentence } from '../../safety/sentences.js';
 import { DANGER_SIGN_CATEGORIES } from '../../safety/dangerWords.js';
 import { SIGN_CATEGORIES } from '../../../shared/constants.js';
-import { say, sayFirstAid, sendButtonQuestion, askOthersSick } from '../messages.js';
+import { say, sayFirstAid, withVoiceLast, sendButtonQuestion, askOthersSick } from '../messages.js';
 import { escalate, sayToOwner } from '../escalate.js';
 import { requestCallback } from './callback.js';
 import { setState, ctxOf } from '../state.js';
@@ -115,12 +115,27 @@ async function verdictIfWaiting(farmer, caseDoc, pending) {
  * waiting for help) -> call 1962, para-vet told, case ESCALATED. Used by the questions, a danger
  * problem, and a danger word said while a medicine photo was waiting.
  */
-export async function dangerStop(farmer, caseDoc, sign, pending) {
-  await firstAid(farmer, sign, { caseId: caseDoc._id, level: 'RED' });
-  await verdictIfWaiting(farmer, caseDoc, pending);
-  await escalate(farmer, caseDoc._id);
-  await Case.updateOne({ _id: caseDoc._id }, { $set: { triageLevel: 'RED' } });
-  return setState(farmer, 'IDLE', {});
+export function dangerStop(farmer, caseDoc, sign, pending) {
+  return withVoiceLast(async () => {
+    await emergencyFirstAid(farmer, sign, { caseId: caseDoc._id });
+    try {
+      await verdictIfWaiting(farmer, caseDoc, pending);
+    } catch (err) {
+      console.error('[danger] the medicine verdict failed; still escalating', err.message);
+    }
+    await Case.updateOne({ _id: caseDoc._id }, { $set: { triageLevel: 'RED' } });
+    await setState(farmer, 'IDLE', {});
+    await escalate(farmer, caseDoc._id);
+  });
+}
+
+/** First aid in an emergency: if it cannot be sent, "call 1962" must still go out, so it never throws. */
+export async function emergencyFirstAid(farmer, sign, opts = {}) {
+  try {
+    await firstAid(farmer, sign, { ...opts, level: 'RED' });
+  } catch (err) {
+    console.error('[danger] first aid failed; still escalating', err.message);
+  }
 }
 
 /** Reads one reply in AWAITING_TRIAGE: button id, number (already turned into a button id), or words. */
@@ -151,9 +166,9 @@ export async function onTriageReply(farmer, { id, said }) {
   let answer = await readAnswer(farmer, q, { id, said });
   if (!answer) {
     // A tap on an older question's button, or words we could not read: ask again (then skip, never guess).
-    if (id?.startsWith('TRI_') || tri.unclear + 1 < MAX_UNCLEAR) {
+    if (id || tri.unclear + 1 < MAX_UNCLEAR) {
       await askQuestion(farmer, q);
-      return setState(farmer, 'AWAITING_TRIAGE', { ...ctx, triage: { ...tri, unclear: id?.startsWith('TRI_') ? tri.unclear : tri.unclear + 1 } });
+      return setState(farmer, 'AWAITING_TRIAGE', { ...ctx, triage: { ...tri, unclear: id ? tri.unclear : tri.unclear + 1 } });
     }
     answer = 'UNKNOWN';
   }

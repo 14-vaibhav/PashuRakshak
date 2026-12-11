@@ -26,8 +26,8 @@ ASK_PHOTO,,"📷 Send a photo of the medicine label (strip, bottle or vial).",,1
 ASK_OTHERS_SICK,,Saved. Are other animals sick with the same signs?,,1024,,,,,
 LOCATION_SAVED,,📍 Location saved. It helps us warn nearby farmers.,,1024,,,,,
 OTHERS_SICK_NOTED,,Noted. We have told the village health team.,,1024,,,,,
-DANGER_CALL_1962,YES (vet must review),"🚨 This is urgent. Call 1962 now for a vet.
-We have told your para-vet.",,1024,,,,,
+DANGER_CALL_1962,YES (vet must review),🚨 This is urgent. Call 1962 now for a vet.,,1024,,,,,
+PARAVET_TOLD,YES (vet must review),We have told your para-vet.,,1024,,,,,
 DOSE_REMINDER,YES (vet must review),"💊 Time for dose {doseNumber} of {dosesTotal}: {brand}.
 Tap the button when it is given.",{doseNumber} {dosesTotal} {brand},1024,,,,,
 CHECKIN_DAY1,YES (vet must review),"Day 1 check: is the animal eating and standing?

@@ -2,7 +2,7 @@
 import { Farmer, Case } from '../../db/models.js';
 import { LANGS } from '../../../shared/constants.js';
 import { askLanguage, askVillage, askConsent, say, loadVillages } from '../messages.js';
-import { setState } from '../state.js';
+import { setState, ctxOf } from '../state.js';
 
 export async function startOnboarding(farmer) {
   await askLanguage(farmer);
@@ -13,8 +13,18 @@ export async function startOnboarding(farmer) {
 async function nextStep(farmer) {
   if (!farmer.village) return askVillage(farmer);
   if (farmer.consentToShare === undefined || farmer.consentToShare === null) return askConsent(farmer);
+  // Signed up after a reminder: handleIncoming now answers the message they sent before it.
+  if (farmer.convState === 'IDLE' && ctxOf(farmer).held) return undefined;
   return say(farmer, 'ASK_PHOTO');
 }
+
+/** A farmer using WhatsApp themselves whose village or consent answer is still missing. */
+export const needsSignUp = (f) =>
+  f.role === 'farmer' && !f.onboardedBy && (f.channel ?? 'whatsapp') === 'whatsapp'
+  && (!f.village || f.consentToShare === undefined || f.consentToShare === null);
+
+/** Asks the missing sign-up question again (from the language, when the village is missing too). */
+export const askSignUpAgain = (f) => (f.village ? askConsent(f) : askLanguage(f));
 
 export async function onLanguage(farmer, buttonId) {
   const lang = buttonId.slice('LANG_'.length);

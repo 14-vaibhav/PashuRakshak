@@ -111,6 +111,21 @@ export function triageAnswerFromText(kind, text) {
   return null;
 }
 
+// "No blood" typed or spoken as the answer to a question about blood. The WHOLE reply must be just that:
+// anything more ("no, but blood from the nose") is still treated as danger. DRAFT: review with a native speaker.
+const DENIES_BLOOD = [
+  /^(no[, ]+)?(no|not any|there is no)\s+(blood|bleeding)(\s+in\s+(the\s+)?(dung|milk))?$/,
+  /^(nahin?\s+)?((gobar|doodh|dudh)\s+me(in)?\s+)?(koi\s+)?(khoon|khun|blood)\s+nahin?(\s+hai|\s+aa\s+raha)?$/,
+  /^(नहीं\s+)?((गोबर|दूध)\s+में\s+)?(कोई\s+)?(खून|रक्त)\s+(नहीं|नही)(\s+है|\s+आ\s+रहा)?$/,
+  /^((ಸಗಣಿಯಲ್ಲಿ|ಹಾಲಿನಲ್ಲಿ)\s+)?ರಕ್ತ\s+ಇಲ್ಲ$/,
+];
+
+/** True when the whole reply says there is no blood. */
+export function deniesBlood(text) {
+  const s = String(text ?? '').trim().toLowerCase().replace(/[.!।]+$/, '');
+  return DENIES_BLOOD.some((re) => re.test(s));
+}
+
 // Words that say a medicine was given or is in hand. DRAFT list: review with a native speaker.
 // Only decides whether to ask for the medicine's photo; it never names or picks a medicine.
 const MEDICINE = /medicine|medicin|\bgave\b|\bgiven\b|injection|inject|tablet|bolus|syrup|dawai|dawa\b|davai|दवा|दवाई|इंजेक्शन|गोली|\bgoli\b|\bsui\b|सुई|ಔಷಧ|ಮದ್ದು|ಇಂಜೆಕ್ಷನ್|ಮಾತ್ರೆ/;

@@ -67,7 +67,7 @@ async function ask(vet, caseId) {
 
 /**
  * RED or AMBER: tell the para-vet (summary with consent, heads-up without), and with consent ask for a
- * call-back. Returns the para-vet told, or null. Replaces a plain tellParavet for these cases.
+ * call-back. Returns a para-vet when one was really told, else null. Replaces a plain tellParavet for these cases.
  */
 export async function requestCallback(farmer, caseId, { urgent }) {
   const c = caseId ? await Case.findById(caseId).lean() : null;
@@ -82,14 +82,16 @@ export async function requestCallback(farmer, caseId, { urgent }) {
     return other;
   }
 
-  const paravet = await tellParavet(farmer, caseId, { urgent });
-  if (!paravet || !c || !farmer.consentToShare || alreadyAsked(c)) return paravet;
+  const { paravet, told } = await tellParavet(farmer, caseId, { urgent });
+  if (!paravet || !c || !farmer.consentToShare || alreadyAsked(c)) return told ? paravet : null;
   await Case.updateOne({ _id: caseId }, { $set: { callback: { status: 'WAITING', urgent, asked: [paravet._id], askedAt: new Date() } } });
   try {
     await ask(paravet, caseId);
   } catch (err) {
     console.error(`[callback] could not ask ${paravet.phone}; asking the next vet`, err.message);
     await askNext(await Case.findById(caseId).lean());
+    const after = await Case.findById(caseId, 'callback').lean();
+    if (!told && after?.callback?.status !== 'WAITING') return null; // nobody could be reached
   }
   return paravet;
 }

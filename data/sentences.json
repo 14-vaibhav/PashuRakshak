@@ -119,9 +119,15 @@
   },
   "DANGER_CALL_1962": {
     "reviewed": false,
-    "en": "🚨 This is urgent. Call 1962 now for a vet.\nWe have told your para-vet.",
-    "hi": "🚨 This is urgent. Call 1962 now for a vet.\nWe have told your para-vet.",
-    "kn": "🚨 This is urgent. Call 1962 now for a vet.\nWe have told your para-vet."
+    "en": "🚨 This is urgent. Call 1962 now for a vet.",
+    "hi": "🚨 This is urgent. Call 1962 now for a vet.",
+    "kn": "🚨 This is urgent. Call 1962 now for a vet."
+  },
+  "PARAVET_TOLD": {
+    "reviewed": false,
+    "en": "We have told your para-vet.",
+    "hi": "We have told your para-vet.",
+    "kn": "We have told your para-vet."
   },
   "DOSE_REMINDER": {
     "reviewed": false,

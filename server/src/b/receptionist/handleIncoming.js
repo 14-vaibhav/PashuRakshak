@@ -5,22 +5,35 @@ import { findOrCreateFarmer, saveFarmerLocation } from '../db/helpers.js';
 import { downloadMedia, transcribe } from '../../integration/personA.js';
 import { findDangerWords, DANGER_GROUP_SIGN } from '../safety/dangerWords.js';
 import { SIGN_CATEGORIES } from '../../shared/constants.js';
-import { say, askAnimal, askProblem, askEmergency } from './messages.js';
+import { say, askAnimal, askProblem, askEmergency, withVoiceLast } from './messages.js';
 import { escalate, latestOpenCase } from './escalate.js';
-import { setState, ctxOf, isStale } from './state.js';
-import { signFromText, yesNoFromText, isRestart } from './keywords.js';
-import { startOnboarding, onLanguage, onVillage, onConsent } from './flows/onboarding.js';
+import { setState, ctxOf, isStale, STALE_AFTER_MIN } from './state.js';
+import { signFromText, yesNoFromText, isRestart, deniesBlood } from './keywords.js';
+import { startOnboarding, onLanguage, onVillage, onConsent, needsSignUp, askSignUpAgain } from './flows/onboarding.js';
 import { onPhoto, onVoiceStart, onAnimal, onAnimalPick, onMedicineName, onNoMedicine, setProblem } from './flows/treatment.js';
 import { onDoses, onDoseGap } from './flows/followup.js';
-import { afterProblem, onTriageReply, dangerStop, firstAid } from './flows/triage.js';
+import { afterProblem, onTriageReply, dangerStop, emergencyFirstAid } from './flows/triage.js';
 import { raiseVillageAlert } from './flows/villageAlert.js';
 import { onVetCallbackButton } from './flows/callback.js';
 import { CHECKIN_BUTTONS, onCheckInButton, onCheckInText } from './flows/checkin.js';
 import { isParavet, parseAssistedCommand, onRegisterFarmer, onProxyConsent, onDone, findRelayedFarmer } from './flows/assisted.js';
 import { parseVerify, replyVerify } from './flows/verify.js';
 
+// One message at a time per phone: a button tapped twice quickly must not run twice on the old state
+// (it would open two cases). Other farmers are never held up.
+const busy = new Map(); // phone -> the promise of the last message
+
 /** handleIncoming(msg): sends replies and updates state. Never throws: errors become TRY_AGAIN. */
-export async function handleIncoming(msg) {
+export function handleIncoming(msg) {
+  const phone = String(msg.from);
+  const run = (busy.get(phone) ?? Promise.resolve()).then(() => handleOne(msg));
+  busy.set(phone, run);
+  return run.finally(() => {
+    if (busy.get(phone) === run) busy.delete(phone);
+  });
+}
+
+async function handleOne(msg) {
   let farmer = null;
   try {
     // 0. "VERIFY <code>": a dairy checking a clean-milk proof from any phone. No farmer record, no sign-up.
@@ -106,9 +119,15 @@ async function route(farmer, msg, { isNew, logged }) {
   }
 
   // 1. Onboarding taps work in any state.
-  if (id.startsWith('LANG_')) return onLanguage(farmer, id);
-  if (id.startsWith('VILLAGE_')) return onVillage(farmer, id);
-  if (id.startsWith('CONSENT_')) return onConsent(farmer, id);
+  const signUp = id.startsWith('LANG_') ? onLanguage : id.startsWith('VILLAGE_') ? onVillage : id.startsWith('CONSENT_') ? onConsent : null;
+  if (signUp) {
+    await signUp(farmer, id);
+    const { held, ...ctx } = ctxOf(farmer);
+    if (!held || needsSignUp(farmer) || farmer.convState !== 'IDLE') return undefined;
+    // Sign-up is done: now answer the message they sent before it.
+    await setState(farmer, 'IDLE', ctx);
+    return route(farmer, { ...msg, ...held, buttonId: undefined }, { isNew: false });
+  }
   if (isNew) {
     // An emergency in the very first message is never held up by sign-up: help first, then the language.
     // A first voice note is transcribed (once) and checked too; if that fails, sign-up simply goes on.
@@ -123,8 +142,10 @@ async function route(farmer, msg, { isNew, logged }) {
     const first = firstSaid ? findDangerWords(firstSaid) : [];
     if (first.length) {
       const sign = first.map((g) => DANGER_GROUP_SIGN[g]).find(Boolean) ?? 'OTHER';
-      await firstAid(farmer, sign, { text: firstSaid, level: 'RED' });
-      await escalate(farmer);
+      await withVoiceLast(async () => {
+        await emergencyFirstAid(farmer, sign, { text: firstSaid });
+        await escalate(farmer);
+      });
     }
     return startOnboarding(farmer);
   }
@@ -142,7 +163,8 @@ async function route(farmer, msg, { isNew, logged }) {
       const target = await findRelayedFarmer(farmer, cmd.digits);
       if (!target) return say(farmer, 'PROXY_NOT_FOUND', { digits: cmd.digits });
       // Processed exactly as if the farmer had sent it: danger words, check-in answers, everything.
-      return handleIncoming({ from: target.phone, id: `${msg.id}:for`, timestamp: msg.timestamp, type: 'text', text: cmd.reply, relayedBy: farmer.phone });
+      // handleOne, not handleIncoming: never wait on another phone's queue from inside this one.
+      return handleOne({ from: target.phone, id: `${msg.id}:for`, timestamp: msg.timestamp, type: 'text', text: cmd.reply, relayedBy: farmer.phone });
     }
   }
 
@@ -164,7 +186,10 @@ async function route(farmer, msg, { isNew, logged }) {
   if (msg.type === 'audio') said = await hear(farmer, msg, logged);
 
   // 3. Danger words run BEFORE the state switch, so danger always escalates.
-  const danger = said ? findDangerWords(said) : [];
+  // Only exception: "no blood" as the answer to our own question about blood.
+  let danger = said ? findDangerWords(said) : [];
+  const asked = farmer.convState === 'AWAITING_TRIAGE' ? ctxOf(farmer).triage?.queue?.[0] : null;
+  if (['DUNG_BLOOD', 'MILK_CLOTS'].includes(asked) && deniesBlood(said)) danger = danger.filter((g) => g !== 'BLEEDING');
   if (danger.length) {
     const ctx = ctxOf(farmer);
     // A medicine photo still waiting for its verdict (mid-questions): first aid, the verdict, then 1962.
@@ -175,9 +200,11 @@ async function route(farmer, msg, { isNew, logged }) {
     // of this chat, if there is one (escalate closes it), so the dashboard shows what was sent.
     const inChat = ctx.caseId ? await Case.findOne({ _id: ctx.caseId, status: 'OPEN' }, '_id').lean() : null;
     if (inChat) await Case.updateOne({ _id: inChat._id }, { $set: { triageLevel: 'RED' } });
-    await firstAid(farmer, dangerSign ?? 'OTHER', { caseId: inChat?._id, text: said, level: 'RED' });
-    await escalate(farmer, ctx.caseId);
-    return setState(farmer, 'IDLE', {});
+    return withVoiceLast(async () => {
+      await emergencyFirstAid(farmer, dangerSign ?? 'OTHER', { caseId: inChat?._id, text: said });
+      await setState(farmer, 'IDLE', {});
+      await escalate(farmer, ctx.caseId);
+    });
   }
 
   // 4. Buttons that work in any state.
@@ -186,6 +213,24 @@ async function route(farmer, msg, { isNew, logged }) {
   if (id.startsWith('DOSEGAP_')) return onDoseGap(farmer, id);
   if (CHECKIN_BUTTONS[id]) return onCheckInButton(farmer, msg);
   if (msg.type === 'unsupported') return say(farmer, 'ASK_PHOTO');
+
+  // 4b. Sign-up was skipped (no village / consent answer): ask again and keep this message for after it.
+  // Asked once, never a wall: if they write again instead of answering, they are helped anyway,
+  // with both messages together (a photo and "fever" sent one after the other are one problem).
+  if (!id && farmer.convState === 'IDLE' && needsSignUp(farmer) && (said || msg.type === 'image')) {
+    const { held, ...ctx } = ctxOf(farmer);
+    if (!held) {
+      await setState(farmer, 'IDLE', { ...ctx, held: { ...(msg.type === 'image' ? { type: 'image', mediaId: msg.mediaId, text: msg.text } : { type: 'text', text: said }), at: Date.now() } });
+      return askSignUpAgain(farmer);
+    }
+    await setState(farmer, 'IDLE', ctx);
+    // Only a recent one: an old photo must never be mixed into a new problem.
+    if (Date.now() - held.at <= STALE_AFTER_MIN * 60 * 1000) {
+      said = [held.text, said].filter(Boolean).join('. ');
+      const photo = [msg, held].find((m) => m.type === 'image'); // two photos: the newer one
+      msg = photo ? { ...msg, type: 'image', mediaId: photo.mediaId, text: said } : { ...msg, type: 'text', text: said };
+    }
+  }
 
   // 5. A new photo always starts a treatment check, whatever the state.
   if (msg.type === 'image') return onPhoto(farmer, msg);
