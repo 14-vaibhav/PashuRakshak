@@ -21,13 +21,13 @@ export default function DemoBar({ caseId, open, hasMilk, onDone }) {
   const btn = 'rounded-lg px-3 py-1.5 text-sm font-semibold shadow-sm disabled:opacity-40';
   return (
     <div className="flex flex-wrap items-center gap-2 rounded-xl border border-dashed border-violet-300 bg-violet-50 px-4 py-3">
-      <span className="mr-1 text-xs font-bold uppercase tracking-wide text-violet-700">Demo</span>
+      <span className="mr-1 text-sm font-semibold text-violet-800">Demo</span>
       {[1, 3, 7].map((d) => (
-        <button key={d} disabled={!open || busy} onClick={() => run(d)} className={`${btn} bg-violet-600 text-white hover:bg-violet-700`}>
+        <button key={d} disabled={!open || busy} onClick={() => run(d)} className={`${btn} bg-violet-600 text-white hover:opacity-90`}>
           {busy === d ? '…' : `Jump to day ${d}`}
         </button>
       ))}
-      <button disabled={!hasMilk || busy} onClick={() => run('milk')} className={`${btn} bg-white text-violet-700 ring-1 ring-violet-300 hover:bg-violet-100`}>
+      <button disabled={!hasMilk || busy} onClick={() => run('milk')} className={`${btn} bg-surface text-violet-700 ring-1 ring-violet-300 hover:bg-violet-100`}>
         End milk waiting period
       </button>
       {msg && <span className={`text-sm ${msg.ok ? 'text-violet-800' : 'text-red-700'}`}>{msg.text}</span>}

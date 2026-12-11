@@ -115,7 +115,10 @@ apiRouter.get('/cases/:id', requireRole('admin', 'vet'), async (req, res) => {
     farmer: publicFarmer(farmer),
     reportedBy: reporter ? { phone: maskPhone(reporter.phone), role: reporter.role, name: reporter.name ?? null } : null,
     animal,
-    treatments: treatments.map((t) => ({ ...t, photoPath: undefined, photoUrl: photoUrl(t.photoPath) })),
+    // milk: may this milk be sold yet, and if not, why (the same rule as the job and VERIFY).
+    treatments: await Promise.all(treatments.map(async (t) => ({
+      ...t, photoPath: undefined, photoUrl: photoUrl(t.photoPath), milk: t.withdrawalEndsAt ? await milkStatus(t) : null,
+    }))),
     checkIns,
   });
 });

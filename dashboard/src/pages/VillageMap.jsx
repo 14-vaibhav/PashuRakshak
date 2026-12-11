@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import { MapContainer, TileLayer, CircleMarker, Circle, Tooltip, Popup, useMap } from 'react-leaflet';
 import { Link, useSearchParams } from 'react-router-dom';
+import { ArrowLeft, ChevronRight } from 'lucide-react';
 import { usePoll, fmtDate, titleCase } from '../api.js';
-import { Card, Loading, SampleTag, VerdictBadge, StatusBadge, TriageBadge } from '../components/ui.jsx';
+import { Card, Loading, PageHeader, SampleTag, VerdictBadge, StatusBadge, TriageBadge } from '../components/ui.jsx';
 import { useRisingVillages, RISING_LEVEL, risingWhat, risingChange } from '../components/RisingAlerts.jsx';
 
 // Case dot colours. Red = part of a possible-outbreak alert, amber = open, grey = closed.
@@ -85,24 +86,16 @@ export default function VillageMap({ canOpenCases = true }) {
     : [12.97, 77.59];
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h1 className="text-2xl font-bold text-slate-900">
-            {showing ? <>Village map · {showing.name}</> : 'Village alert map'}
-          </h1>
-          <p className="text-sm text-slate-500">
-            {showing
-              ? 'Each dot is a case, placed where the farmer shared their location. The red ring is a possible outbreak area.'
-              : 'Click a village to zoom in. A village turns red when similar cases cluster within 5 km in 7 days. Alerts always say “possible”, never a disease.'}
-          </p>
-        </div>
-        <span className="rounded-lg bg-violet-100 px-3 py-1.5 text-sm font-semibold text-violet-800">Map shows sample data</span>
-      </div>
+    <div className="space-y-5">
+      <PageHeader title={showing ? showing.name : 'Village map'}>
+        {showing
+          ? 'Each dot is a case, placed where the farmer shared their location. The red ring is a possible outbreak area.'
+          : 'Click a village to zoom in. It turns red when similar cases cluster within 5 km in 7 days. Alerts always say “possible”, never a disease.'}
+      </PageHeader>
 
       <div className="grid gap-4 lg:grid-cols-3">
-        <div className="overflow-hidden rounded-xl border border-slate-200 shadow-sm lg:col-span-2">
-          <MapContainer center={overviewCenter} zoom={OVERVIEW_ZOOM} style={{ height: 540 }} scrollWheelZoom>
+        <div className="panel isolate h-fit overflow-hidden lg:col-span-2">
+          <MapContainer center={overviewCenter} zoom={OVERVIEW_ZOOM} style={{ height: 'min(68vh, 640px)' }} scrollWheelZoom>
             <TileLayer attribution="&copy; OpenStreetMap contributors" url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
             <MapMover overviewCenter={overviewCenter} village={showing} points={mapped.map((c) => c.location)} focus={focus} />
 
@@ -119,11 +112,11 @@ export default function VillageMap({ canOpenCases = true }) {
                   eventHandlers={{ click: () => select(v.name) }}
                   pathOptions={v.alert
                     ? { color: '#b91c1c', fillColor: '#ef4444', fillOpacity: faded ? 0.15 : 0.55, weight: 2, opacity: faded ? 0.4 : 1 }
-                    : { color: '#047857', fillColor: '#10b981', fillOpacity: faded ? 0.1 : 0.35, weight: 2, opacity: faded ? 0.4 : 1 }}
+                    : { color: '#0b9a6a', fillColor: '#10b981', fillOpacity: faded ? 0.15 : 0.55, weight: 2, opacity: faded ? 0.4 : 1 }}
                 >
                   <Tooltip direction="top" permanent={!showing}>
                     <strong>{v.name}</strong> · {v.openCases} open{v.alert ? ` · possible outbreak (${v.alertSigns.map(titleCase).join(', ')})` : ''}
-                    {rising.has(v.name) && <span> · {RISING_LEVEL[rising.get(v.name).level].icon} {RISING_LEVEL[rising.get(v.name).level].label.toLowerCase()}</span>}
+                    {rising.has(v.name) && <span> · {RISING_LEVEL[rising.get(v.name).level].label.toLowerCase()}</span>}
                     {!showing && <div className="text-[10px] text-slate-500">click to zoom in</div>}
                   </Tooltip>
                 </CircleMarker>
@@ -176,7 +169,7 @@ export default function VillageMap({ canOpenCases = true }) {
                     <div className="text-xs text-slate-500">
                       {c.location.source === 'sample' ? 'Sample location (made up, near the village)' : 'Location shared by the farmer on WhatsApp'}
                     </div>
-                    {canOpenCases && <Link to={`/cases/${c._id}`} className="text-emerald-700">Open case timeline →</Link>}
+                    {canOpenCases && <Link to={`/cases/${c._id}`} className="text-emerald-700">Open the case</Link>}
                   </div>
                 </Popup>
               </CircleMarker>
@@ -201,12 +194,12 @@ export default function VillageMap({ canOpenCases = true }) {
               <ul className="divide-y divide-slate-100 text-sm">
                 {villages.map((v) => (
                   <li key={v.name}>
-                    <button onClick={() => select(v.name)} className="flex w-full items-center justify-between py-2 text-left hover:bg-slate-50">
+                    <button onClick={() => select(v.name)} className="flex w-full items-center justify-between py-2.5 text-left hover:text-emerald-700">
                       <span className="font-medium text-slate-800">{v.name} <span className="text-xs text-slate-400">{v.district}</span></span>
                       <span className="flex items-center gap-2">
                         <span className="text-slate-500">{v.openCases} open</span>
                         <span className={`h-3 w-3 rounded-full ${v.alert ? 'bg-red-500' : 'bg-emerald-500'}`} />
-                        <span className="text-slate-400">›</span>
+                        <ChevronRight size={16} className="text-slate-400" aria-hidden />
                       </span>
                     </button>
                   </li>
@@ -249,12 +242,12 @@ function Legend() {
 function VillagePanel({ village, cases, unmapped, colorOf, onBack, onFocus, canOpenCases, risingItems }) {
   return (
     <div className="space-y-4">
-      <button onClick={onBack} className="text-sm font-medium text-emerald-700 hover:underline">← All villages</button>
+      <button onClick={onBack} className="inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-700 hover:underline"><ArrowLeft size={16} aria-hidden />All villages</button>
       <Card title={<span>{village.name} <span className="font-normal text-slate-400">· {village.district}, {village.state}</span></span>}>
         <div className="grid grid-cols-3 gap-2 text-center">
-          <div><div className="text-2xl font-bold text-amber-600">{village.openCases}</div><div className="text-xs text-slate-500">open</div></div>
-          <div><div className="text-2xl font-bold text-slate-600">{village.closedCases}</div><div className="text-xs text-slate-500">closed</div></div>
-          <div><div className="text-2xl font-bold text-emerald-700">{village.casesWithLocation}</div><div className="text-xs text-slate-500">on the map</div></div>
+          <div><div className="font-display text-3xl font-bold text-amber-700">{village.openCases}</div><div className="text-xs text-slate-500">open</div></div>
+          <div><div className="font-display text-3xl font-bold text-slate-600">{village.closedCases}</div><div className="text-xs text-slate-500">closed</div></div>
+          <div><div className="font-display text-3xl font-bold text-emerald-700">{village.casesWithLocation}</div><div className="text-xs text-slate-500">on the map</div></div>
         </div>
         <div className="mt-3"><Legend /></div>
       </Card>
@@ -264,7 +257,7 @@ function VillagePanel({ village, cases, unmapped, colorOf, onBack, onFocus, canO
           <ul className="space-y-2 text-sm">
             {risingItems.map((t) => (
               <li key={t.id} className={`rounded-lg border p-2 ${RISING_LEVEL[t.level].box} ${RISING_LEVEL[t.level].text}`}>
-                <div className="font-semibold"><span aria-hidden>{RISING_LEVEL[t.level].icon}</span> {RISING_LEVEL[t.level].label}: {risingWhat(t)}</div>
+                <div className="font-semibold">{RISING_LEVEL[t.level].label}: {risingWhat(t)}</div>
                 <div className="text-xs">{risingChange(t)}</div>
               </li>
             ))}

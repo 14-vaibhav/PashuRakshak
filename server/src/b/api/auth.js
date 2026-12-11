@@ -174,9 +174,20 @@ authRouter.post('/auth/login', loginLimit, async (req, res) => {
   }
   loginFails.delete(loginKey(req));
   user.lastLoginAt = new Date();
+  user.resetRequestedAt = undefined; // signed in, so no longer stuck
   await user.save();
   res.cookie(COOKIE, await makeToken(user), cookieOptions());
   res.json({ user: publicUser(user) });
+});
+
+// "Forgot password?" on the sign-in page. Accounts have no email or phone, so nothing is sent: the request
+// shows up for the admins on the Accounts page. Same answer whether or not the username exists.
+const forgotLimit = rateLimit({ windowMs: 15 * 60 * 1000, max: 5, key: (req) => req.ip });
+authRouter.post('/auth/forgot', forgotLimit, async (req, res) => {
+  const username = String(req.body?.username ?? '').trim().toLowerCase();
+  if (!username) return res.status(400).json({ error: 'Type your username' });
+  await DashboardUser.updateOne({ username, active: true }, { $set: { resetRequestedAt: new Date() } });
+  res.json({ ok: true });
 });
 
 authRouter.post('/auth/logout', (req, res) => {
@@ -201,7 +212,7 @@ authRouter.post('/auth/password', loginLimit, async (req, res) => {
   }
   if (String(newPassword ?? '').length < MIN_PASSWORD) return res.status(400).json({ error: `New password must be at least ${MIN_PASSWORD} characters` });
   if (newPassword === currentPassword) return res.status(400).json({ error: 'Choose a password different from the current one' });
-  Object.assign(user, await hashPassword(newPassword));
+  Object.assign(user, await hashPassword(newPassword), { resetRequestedAt: undefined });
   await user.save();
   res.json({ ok: true });
 });
@@ -209,7 +220,7 @@ authRouter.post('/auth/password', loginLimit, async (req, res) => {
 // User management (admins only).
 authRouter.get('/users', requireRole('admin'), async (req, res) => {
   const users = await DashboardUser.find().sort({ role: 1, username: 1 }).lean();
-  res.json(users.map((u) => ({ ...publicUser(u), active: u.active, lastLoginAt: u.lastLoginAt ?? null })));
+  res.json(users.map((u) => ({ ...publicUser(u), active: u.active, lastLoginAt: u.lastLoginAt ?? null, resetRequestedAt: u.resetRequestedAt ?? null })));
 });
 
 authRouter.post('/users', requireRole('admin'), async (req, res) => {
@@ -236,7 +247,16 @@ authRouter.post('/users/:id/password', requireRole('admin'), async (req, res) =>
   if (!mongoose.isValidObjectId(req.params.id)) return res.status(400).json({ error: 'bad id' });
   const password = req.body?.password || randomPassword();
   if (password.length < MIN_PASSWORD) return res.status(400).json({ error: `Password must be at least ${MIN_PASSWORD} characters` });
-  const u = await DashboardUser.findByIdAndUpdate(req.params.id, { $set: await hashPassword(password) }, { returnDocument: 'after' });
+  const u = await DashboardUser.findByIdAndUpdate(req.params.id, { $set: await hashPassword(password), $unset: { resetRequestedAt: 1 } }, { returnDocument: 'after' });
   if (!u) return res.status(404).json({ error: 'user not found' });
   res.json({ ok: true, password: req.body?.password ? undefined : password });
+});
+
+// Removes an account for good. Only one that is already switched off, so nobody is removed by a single click.
+authRouter.delete('/users/:id', requireRole('admin'), async (req, res) => {
+  if (!mongoose.isValidObjectId(req.params.id)) return res.status(400).json({ error: 'bad id' });
+  const gone = await DashboardUser.findOneAndDelete({ _id: req.params.id, active: false });
+  if (gone) return res.json({ ok: true });
+  if (await DashboardUser.exists({ _id: req.params.id })) return res.status(409).json({ error: 'Switch the account off first' });
+  res.status(404).json({ error: 'user not found' });
 });

@@ -206,6 +206,7 @@ const dashboardUserSchema = new Schema({
   passwordSalt: { type: String, required: true },
   active: { type: Boolean, default: true },
   lastLoginAt: Date,
+  resetRequestedAt: Date, // pressed "Forgot password?": an admin gives them a new one
 }, opts);
 
 // Small key/value store (e.g. the secret that signs dashboard sessions, created on first use).

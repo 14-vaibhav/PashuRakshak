@@ -1,12 +1,20 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { CircleCheck, HeartPulse, Milk, Pill } from 'lucide-react';
 import { postJson } from '../api.js';
+
+const POINTS = [
+  [Pill, 'Checks the medicine', 'A farmer sends a photo and learns if it is right for the animal.'],
+  [HeartPulse, 'Follows the animal', 'Check-ins on days 1, 3 and 7 until it recovers.'],
+  [Milk, 'Protects the milk', 'A record the dairy can check before buying.'],
+];
 
 export default function Login({ onSignedIn }) {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState(null);
   const [busy, setBusy] = useState(false);
+  const [view, setView] = useState('signin'); // signin, forgot, sent
 
   const submit = async (e) => {
     e.preventDefault();
@@ -23,48 +31,80 @@ export default function Login({ onSignedIn }) {
     }
   };
 
-  return (
-    <div className="flex min-h-[70vh] items-center justify-center">
-      <div className="w-full max-w-sm">
-        <div className="mb-6 text-center">
-          <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-700 text-3xl" aria-hidden>🐄</div>
-          <h1 className="text-2xl font-bold text-slate-900">Sign in to PashuRakshak</h1>
-          <p className="mt-1 text-sm text-slate-500">For vets, para-vets, the department and the team.</p>
-        </div>
+  const askReset = async (e) => {
+    e.preventDefault();
+    setBusy(true);
+    setError(null);
+    try {
+      await postJson('/api/auth/forgot', { username });
+      setView('sent');
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+  const show = (v) => {
+    setError(null);
+    setView(v);
+  };
 
-        <form onSubmit={submit} className="space-y-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-          <label className="block">
-            <span className="text-sm font-medium text-slate-700">Username</span>
-            <input
-              value={username}
-              onChange={(e) => setUsername(e.target.value)}
-              autoComplete="username"
-              autoFocus
-              required
-              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2.5 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-100"
-            />
+  return (
+    <div className="panel mx-auto mt-4 grid max-w-4xl animate-rise overflow-hidden md:grid-cols-2">
+      <div className="hidden flex-col justify-between gap-10 on-dark bg-emerald-900 p-9 text-white md:flex">
+        <h2 className="text-3xl font-bold leading-tight">Show the medicine, hear if it’s right.</h2>
+        <ul className="space-y-6">
+          {POINTS.map(([Icon, title, text]) => (
+            <li key={title} className="flex gap-4">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/10 text-marigold"><Icon size={20} aria-hidden /></span>
+              <span><span className="block font-semibold">{title}</span><span className="block text-sm text-emerald-100">{text}</span></span>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div className="p-7 sm:p-9">
+        {view === 'forgot' && (
+          <>
+            <h1 className="text-2xl font-bold text-slate-900">Forgot your password?</h1>
+            <p className="mt-1 text-sm text-slate-500">Type your username. Your admin will see the request and give you a new password.</p>
+            <form onSubmit={askReset} className="mt-6 space-y-4">
+              <label className="block text-sm font-semibold text-slate-700">Username
+                <input value={username} onChange={(e) => setUsername(e.target.value)} autoComplete="username" autoFocus required className="input mt-1" />
+              </label>
+              {error && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
+              <button disabled={busy} className="btn btn-primary w-full" style={{ padding: 11 }}>{busy ? 'Sending…' : 'Ask for a new password'}</button>
+            </form>
+            <button onClick={() => show('signin')} className="mt-4 text-sm font-semibold text-emerald-700 hover:underline">Back to sign in</button>
+          </>
+        )}
+        {view === 'sent' && (
+          <div role="status">
+            <CircleCheck size={32} className="text-emerald-700" aria-hidden />
+            <h1 className="mt-3 text-2xl font-bold text-slate-900">Request sent</h1>
+            <p className="mt-1 text-sm text-slate-600">If there is an account called <strong>{username.trim()}</strong>, your admin can now see that you need a new password. They will give it to you themselves.</p>
+            <button onClick={() => show('signin')} className="btn btn-primary mt-6">Back to sign in</button>
+          </div>
+        )}
+        {view === 'signin' && (<>
+        <h1 className="text-2xl font-bold text-slate-900">Sign in</h1>
+        <p className="mt-1 text-sm text-slate-500">For vets, para-vets, the department and the team.</p>
+        <form onSubmit={submit} className="mt-6 space-y-4">
+          <label className="block text-sm font-semibold text-slate-700">Username
+            <input value={username} onChange={(e) => setUsername(e.target.value)} autoComplete="username" autoFocus required className="input mt-1" />
           </label>
-          <label className="block">
-            <span className="text-sm font-medium text-slate-700">Password</span>
-            <input
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              autoComplete="current-password"
-              required
-              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2.5 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-100"
-            />
+          <label className="block text-sm font-semibold text-slate-700">Password
+            <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" required className="input mt-1" />
           </label>
           {error && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
-          <button disabled={busy} className="w-full rounded-lg bg-emerald-700 py-2.5 font-semibold text-white hover:bg-emerald-800 disabled:opacity-50">
-            {busy ? 'Signing in…' : 'Sign in'}
-          </button>
-          <p className="text-center text-xs text-slate-500">No account? Ask your PashuRakshak admin to create one.</p>
+          <button disabled={busy} className="btn btn-primary w-full" style={{ padding: 11 }}>{busy ? 'Signing in…' : 'Sign in'}</button>
         </form>
-
-        <div className="mt-4 rounded-xl border border-slate-200 bg-white p-4 text-center text-sm text-slate-600">
-          Dairy or milk buyer? <Link to="/verify" className="font-semibold text-emerald-700 hover:underline">Check a clean-milk proof</Link> without signing in.
-        </div>
+        <button onClick={() => show('forgot')} className="mt-4 text-sm font-semibold text-emerald-700 hover:underline">Forgot password?</button>
+        <p className="mt-2 text-sm text-slate-500">No account? Ask your PashuRakshak admin.</p>
+        </>)}
+        <p className="mt-6 border-t border-slate-200 pt-5 text-sm text-slate-600">
+          Dairy or milk buyer? <Link to="/verify" className="font-semibold text-emerald-700 hover:underline">Check a milk waiting-period record</Link> without signing in.
+        </p>
       </div>
     </div>
   );
