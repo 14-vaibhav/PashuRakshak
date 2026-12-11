@@ -42,16 +42,20 @@ const fitsAge = (e, age) => e.age === 'ANY' || e.age === age;
 /**
  * The tree: entries for this sign, animal and age, best first: an entry for this age, then one made
  * for this one animal only (e.g. poultry), then one whose main problem this is, then one for this
- * triage level, then file order.
+ * triage level, then file order. Entries about one cause (needsWords: grain, choking, snake bite...)
+ * come last: only the farmer's own words (the search) may choose them, never the tree alone.
+ * A calving emergency is about the mother giving birth: it uses the pregnant entries whatever age
+ * was saved for the animal (unless it was saved as young).
  */
 export function treeCandidates(entries, { sign, animal, age, level }) {
+  if (sign === 'CALVING' && age !== 'YOUNG') age = 'PREGNANT';
   const only = (e) => Array.isArray(e.animals) && e.animals.length === 1 && e.animals[0] === animal;
   // The entry's first sign is its main problem: "bloat" picks the bloat entry before "ate too much grain".
   const score = (e) => (e.age !== 'ANY' ? 8 : 0) + (only(e) ? 4 : 0) + (e.signs[0] === sign ? 2 : 0) + (level && e.levels.includes(level) ? 1 : 0);
   return entries
     .map((e, i) => ({ e, i }))
     .filter(({ e }) => e.id !== 'GENERAL' && sign && e.signs.includes(sign) && fitsAnimal(e, animal) && fitsAge(e, age))
-    .sort((a, b) => score(b.e) - score(a.e) || a.i - b.i)
+    .sort((a, b) => !!a.e.needsWords - !!b.e.needsWords || score(b.e) - score(a.e) || a.i - b.i)
     .map(({ e }) => e);
 }
 
@@ -124,6 +128,7 @@ export async function findFirstAid({ sign, animal, age, level, text, lang = 'hi'
       console.error('[firstaid] search failed; using the tree:', err.message);
     }
   }
-  if (tree.length) return view(tree[0], 'TREE', 1, lang, sources);
+  // Without the farmer's words, never send first aid for one particular cause: GENERAL instead.
+  if (tree.length && !tree[0].needsWords) return view(tree[0], 'TREE', 1, lang, sources);
   return general();
 }

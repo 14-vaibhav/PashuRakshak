@@ -77,6 +77,45 @@ test('tree: problem + level + age + animal pick the entry, with no AI call', asy
   assert.match(r.source, /FAO Dairy Manual, PDF page 28/);
 });
 
+test('tree: a calving emergency gets "difficult calving", whatever age was saved for the mother', async () => {
+  fakeAi({});
+  for (const animal of ['cattle', 'buffalo', 'goat', 'sheep']) {
+    for (const age of ['ADULT', 'PREGNANT', undefined]) {
+      const r = await findFirstAid({ sign: 'CALVING', animal, age, level: 'RED', lang: 'en' });
+      assert.equal(r.id, 'CALVING_DIFFICULT', `${animal} ${age}`);
+    }
+  }
+});
+
+test('tree: without the farmer\'s words, never first aid for one particular cause (grain, choking...)', async () => {
+  fakeAi({});
+  const { ANIMALS } = await import('../../src/shared/constants.js');
+  const byWords = new Set(lib().entries.filter((e) => e.needsWords).map((e) => e.id));
+  assert.ok(byWords.has('GRAIN_OVEREATING') && byWords.has('CHOKE') && byWords.has('AFTER_CALVING'));
+  for (const sign of SIGN_CATEGORIES) {
+    for (const animal of ANIMALS) {
+      for (const age of ['YOUNG', 'ADULT', 'PREGNANT', undefined]) {
+        for (const level of ['GREEN', 'AMBER', 'RED']) {
+          const r = await findFirstAid({ sign, animal, age, level, lang: 'en' });
+          assert.ok(!byWords.has(r.id), `${sign} ${animal} ${age} ${level} -> ${r.id}`);
+        }
+      }
+    }
+  }
+  const id = async (q) => (await findFirstAid({ animal: 'cattle', lang: 'en', ...q })).id;
+  assert.equal(await id({ sign: 'LOOSE_DUNG', level: 'RED' }), 'LOOSE_DUNG');
+  assert.equal(await id({ sign: 'NOT_EATING', level: 'RED' }), 'NOT_EATING');
+  assert.equal(await id({ sign: 'COLLAPSE', animal: 'goat', level: 'RED' }), 'GENERAL');
+  assert.equal(calls.embed + calls.ask, 0);
+});
+
+test('search: the farmer\'s words can still choose one particular cause ("ate a lot of grain")', async () => {
+  fakeAi({ like: 'GRAIN_OVEREATING', answer: 'GRAIN_OVEREATING' });
+  const r = await findFirstAid({ sign: 'LOOSE_DUNG', animal: 'cattle', level: 'RED', text: 'usne bahut anaaj kha liya', lang: 'en' });
+  assert.equal(r.id, 'GRAIN_OVEREATING');
+  assert.equal(r.how, 'SEARCH');
+});
+
 test('search: the farmer\'s words choose among the tree\'s entries ("horn" -> broken horn)', async () => {
   fakeAi({ like: 'BLEEDING_HORN', answer: 'BLEEDING_HORN' });
   const r = await findFirstAid({ sign: 'BLEEDING', animal: 'cattle', level: 'RED', text: 'seeng toot gaya khoon aa raha', lang: 'hi' });

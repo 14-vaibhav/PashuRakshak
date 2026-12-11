@@ -28,6 +28,7 @@
     },
     {
       "id": "BLEEDING_HORN",
+      "needsWords": true,
       "signs": ["BLEEDING"],
       "animals": ["cattle", "buffalo", "goat", "sheep"],
       "age": "ANY",
@@ -46,6 +47,7 @@
     },
     {
       "id": "BLEEDING_INSIDE",
+      "needsWords": true,
       "signs": ["BLEEDING", "COLLAPSE", "BREATHING"],
       "animals": "*",
       "age": "ANY",
@@ -83,6 +85,7 @@
     },
     {
       "id": "WOUND_OLD",
+      "needsWords": true,
       "signs": ["SKIN"],
       "animals": "*",
       "age": "ANY",
@@ -177,6 +180,7 @@
     },
     {
       "id": "GRAIN_OVEREATING",
+      "needsWords": true,
       "signs": ["LOOSE_DUNG", "BLOAT", "NOT_EATING"],
       "animals": ["cattle", "buffalo", "goat", "sheep"],
       "age": "ANY",
@@ -215,6 +219,7 @@
     },
     {
       "id": "CHOKE",
+      "needsWords": true,
       "signs": ["NOT_EATING", "BREATHING", "OTHER"],
       "animals": ["cattle", "buffalo", "goat", "sheep"],
       "age": "ANY",
@@ -234,6 +239,7 @@
     },
     {
       "id": "MOUTH_SORES",
+      "needsWords": true,
       "signs": ["NOT_EATING", "FEVER", "OTHER", "LAMENESS"],
       "animals": ["cattle", "buffalo", "goat", "sheep", "pig"],
       "age": "ANY",
@@ -272,6 +278,7 @@
     },
     {
       "id": "COUGH",
+      "needsWords": true,
       "signs": ["BREATHING"],
       "animals": "*",
       "age": "ANY",
@@ -292,6 +299,7 @@
     },
     {
       "id": "EYE",
+      "needsWords": true,
       "signs": ["OTHER", "SWELLING"],
       "animals": "*",
       "age": "ANY",
@@ -354,6 +362,7 @@
     },
     {
       "id": "AFTER_CALVING",
+      "needsWords": true,
       "signs": ["CALVING", "OTHER"],
       "animals": ["cattle", "buffalo", "goat", "sheep"],
       "age": "ANY",
@@ -372,6 +381,7 @@
     },
     {
       "id": "NEWBORN_NOT_BREATHING",
+      "needsWords": true,
       "signs": ["CALVING", "BREATHING", "COLLAPSE"],
       "animals": ["cattle", "buffalo", "goat", "sheep"],
       "age": "YOUNG",
@@ -433,6 +443,7 @@
     },
     {
       "id": "TEAT_SORE",
+      "needsWords": true,
       "signs": ["UDDER", "SKIN"],
       "animals": ["cattle", "buffalo", "goat", "sheep"],
       "age": "ANY",
@@ -471,6 +482,7 @@
     },
     {
       "id": "BROKEN_BONE",
+      "needsWords": true,
       "signs": ["LAMENESS", "COLLAPSE"],
       "animals": "*",
       "age": "ANY",
@@ -509,6 +521,7 @@
     },
     {
       "id": "LUMP_BRUISE",
+      "needsWords": true,
       "signs": ["SWELLING"],
       "animals": "*",
       "age": "ANY",
@@ -527,6 +540,7 @@
     },
     {
       "id": "SWELLING_SUDDEN",
+      "needsWords": true,
       "signs": ["SWELLING", "LAMENESS", "FEVER"],
       "animals": ["cattle", "buffalo"],
       "age": "ANY",
@@ -563,6 +577,7 @@
     },
     {
       "id": "SNAKE_BITE",
+      "needsWords": true,
       "signs": ["POISONING", "SWELLING"],
       "animals": "*",
       "age": "ANY",
