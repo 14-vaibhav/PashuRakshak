@@ -217,6 +217,7 @@ apiRouter.get('/stats', requireRole('admin', 'department'), async (req, res) => 
       Case.countDocuments({ firstAid: { $exists: true } }),
       Case.countDocuments(attentionQuery()),
     ]);
+  const impact = await impactNumbers();
 
   const v = count(verdicts);
   const o = count(outcomes);
@@ -249,8 +250,38 @@ apiRouter.get('/stats', requireRole('admin', 'department'), async (req, res) => 
     callbacks: { accepted: cb.ACCEPTED ?? 0, waiting: cb.WAITING ?? 0, gaveUp: cb.GAVE_UP ?? 0 },
     firstAidSent: firstAids,
     needsAttention: attention,
+    impact,
   });
 });
+
+/**
+ * What PashuRakshak has done, counted from real records only (sample cases are left out, so nothing
+ * here is made up): farmers helped, emergencies sent to 1962 and how fast, milk held back while a
+ * medicine was in the animal, unsafe medicines caught.
+ */
+async function impactNumbers() {
+  const real = { isSample: { $ne: true } };
+  const [farmers, emergencies, realCaseIds] = await Promise.all([
+    Case.distinct('farmer', real),
+    Case.find({ ...real, 'escalation.reportedAt': { $ne: null }, 'escalation.farmerToldAt': { $ne: null } }, 'escalation').lean(),
+    Case.distinct('_id', real),
+  ]);
+  const [milkHeld, unsafe] = await Promise.all([
+    Treatment.countDocuments({ case: { $in: realCaseIds }, withdrawalEndsAt: { $ne: null } }),
+    Treatment.countDocuments({ case: { $in: realCaseIds }, verdict: { $in: ['BANNED', 'EXPIRED', 'WRONG_ANIMAL'] } }),
+  ]);
+  const secs = emergencies.map((c) => (new Date(c.escalation.farmerToldAt) - new Date(c.escalation.reportedAt)) / 1000)
+    .filter((s) => s >= 0).sort((a, b) => a - b);
+  const median = secs.length ? (secs.length % 2 ? secs[(secs.length - 1) / 2] : (secs[secs.length / 2 - 1] + secs[secs.length / 2]) / 2) : null;
+  return {
+    farmersHelped: farmers.length,
+    emergencies: await Case.countDocuments({ ...real, outcome: 'ESCALATED' }),
+    timedEmergencies: secs.length,
+    medianSecondsToHelp: median === null ? null : Math.round(median),
+    milkHeld,
+    unsafeCaught: unsafe,
+  };
+}
 
 // Live chat view: recent real conversations (sample farmers never message, so none appear here).
 // Chats hold what farmers wrote: admins only.

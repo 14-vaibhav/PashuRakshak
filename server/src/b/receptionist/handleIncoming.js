@@ -46,7 +46,9 @@ async function handleOne(msg) {
 
     const before = await Farmer.findOne({ phone: msg.from }).lean();
     farmer = await findOrCreateFarmer(msg.from);
-    await Farmer.updateOne({ _id: farmer._id }, { $set: { lastInboundAt: new Date() } });
+    const receivedAt = new Date();
+    await Farmer.updateOne({ _id: farmer._id }, { $set: { lastInboundAt: receivedAt } });
+    farmer.lastInboundAt = receivedAt; // an emergency records how fast help went out (escalate.js)
     const logged = await logIn(farmer, msg);
     // Sign-up questions only for a genuinely new farmer. Already set up: a farmer a para-vet registered
     // (assisted mode), and a para-vet / vet registered in advance (they may never have messaged before).

@@ -109,8 +109,10 @@ export const escalate = (farmer, caseId) => withVoiceLast(() => doEscalate(farme
 
 async function doEscalate(farmer, caseId) {
   let sendError = null;
+  let farmerToldAt = null;
   try {
-    await say(farmer, 'DANGER_CALL_1962', {}, { voice: true });
+    await say(farmer, 'DANGER_CALL_1962', {}, { voice: true }); // the text goes out now, the voice note after
+    farmerToldAt = new Date();
   } catch (err) {
     sendError = err;
     console.error(`[escalate] could not tell ${farmer.phone} to call 1962`, err.message);
@@ -120,6 +122,7 @@ async function doEscalate(farmer, caseId) {
   const c = (given ?? (await latestOpenCase(farmer._id)))?._id;
   await sayToOwner(farmer, c, 'DANGER_CALL_1962');
   const told = await requestCallback(farmer, c, { urgent: true }); // summary + "can you call?" (with consent)
+  const paravetToldAt = told ? new Date() : null;
   const owner = c ? await Case.findById(c, 'farmer').lean() : null;
   if (owner && String(owner.farmer) !== String(farmer._id)) {
     await sayToOwner(farmer, c, 'PARAVET_TOLD'); // a para-vet is reporting this case: they already know
@@ -127,6 +130,10 @@ async function doEscalate(farmer, caseId) {
     await say(farmer, 'PARAVET_TOLD', {}, { voice: true });
   }
   if (c) {
+    // The message that set this off came in moments ago; an older one (a job) has no reported time.
+    const recent = farmer.lastInboundAt && Date.now() - new Date(farmer.lastInboundAt) < 60 * 60 * 1000;
+    const escalation = { reportedAt: recent ? farmer.lastInboundAt : undefined, farmerToldAt: farmerToldAt ?? undefined, paravetToldAt: paravetToldAt ?? undefined };
+    await Case.updateOne({ _id: c }, { $set: { escalation } }).catch((err) => console.error('[escalate] times not saved', err.message));
     await closeCase(c, 'ESCALATED');
     await cancelCaseCheckIns(c);
   }

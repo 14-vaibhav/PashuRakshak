@@ -72,6 +72,9 @@ const caseSchema = new Schema({
   // First aid sent: which library entry (data/firstaid.json) and how it was chosen (TREE / SEARCH / GENERAL).
   firstAid: { type: { _id: false, entryId: String, how: String, score: Number }, default: undefined },
   firstAidAt: Date, // when it was sent (the dashboard's timeline)
+  // An emergency (escalate.js): when the farmer's message came in, when they were told to call 1962,
+  // and when a para-vet was told (none if no para-vet could be reached). Real times only, for the dashboard.
+  escalation: { type: { _id: false, reportedAt: Date, farmerToldAt: Date, paravetToldAt: Date }, default: undefined },
   // Things a vet should look at, e.g. NO_FIRST_AID_MATCH (nothing in the library fitted).
   flags: { type: [String], default: undefined },
   // Vet call-back (flows/callback.js): WAITING for a tap, ACCEPTED by a vet, or GAVE_UP after 2 vets.
