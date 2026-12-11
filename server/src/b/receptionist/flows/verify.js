@@ -22,7 +22,7 @@ export async function lookupProof(input) {
   const c = await Case.findById(t.case).lean();
   const animal = c ? await Animal.findById(c.animal).lean() : null;
   // CLEAN only while the release rule still holds (e.g. not if a new medicine was started since).
-  const { status } = await milkStatus(t);
+  const { status, blockers } = await milkStatus(t);
   return {
     status: status === 'CLEAN' ? 'CLEAN' : 'WAITING',
     code,
@@ -32,6 +32,7 @@ export async function lookupProof(input) {
     waitingDays: t.waitingDays?.milk ?? null,
     withdrawalEndsAt: waitEndsAt(t) ?? t.withdrawalEndsAt ?? null,
     cleanMilkIssuedAt: t.cleanMilkIssuedAt ?? null,
+    blockers, // why it is not CLEAN (the Verify page explains it)
     isSample: Boolean(c?.isSample),
     treatmentId: t._id,
   };

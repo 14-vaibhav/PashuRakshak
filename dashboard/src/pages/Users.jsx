@@ -1,21 +1,25 @@
 // Admins: create dashboard accounts, switch them off, reset passwords. A new password is shown once.
-import { useState } from 'react';
-import { usePoll, postJson, fmtDateTime, titleCase } from '../api.js';
-import { Card, Loading } from '../components/ui.jsx';
+import { useCallback, useState } from 'react';
+import { KeyRound, Trash2 } from 'lucide-react';
+import { usePoll, postJson, deleteJson, timeAgo, fmtDateTime, titleCase } from '../api.js';
+import { Card, Loading, PageHeader } from '../components/ui.jsx';
+import { Overlay } from '../components/Shell.jsx';
 
 const ROLE_HELP = {
   admin: 'Everything, including demo controls and accounts',
   vet: 'Cases, passbooks, map and alerts for one village',
   department: 'Numbers, map and alerts. No farmer details',
-  dairy: 'Check clean-milk proofs only',
+  dairy: 'Check milk waiting-period records only',
 };
 
 export default function Users({ me }) {
-  const { data: users, error, reload } = usePoll('/api/users');
+  const { data: users, error, reload } = usePoll('/api/users', 15000);
   const { data: villages } = usePoll('/api/villages');
   const [form, setForm] = useState({ username: '', name: '', role: 'vet', village: '' });
   const [shown, setShown] = useState(null); // { username, password } shown once
   const [msg, setMsg] = useState(null);
+  const [removing, setRemoving] = useState(null); // the account in the "remove?" question
+  const closeRemove = useCallback(() => setRemoving(null), []);
 
   const create = async (e) => {
     e.preventDefault();
@@ -37,18 +41,26 @@ export default function Users({ me }) {
     try {
       const r = await postJson(`/api/users/${u.id}/password`, {});
       setShown({ username: u.username, password: r.password });
+      reload();
     } catch (err) { setMsg(err.message); }
   };
 
+  const remove = async () => {
+    try {
+      await deleteJson(`/api/users/${removing.id}`);
+    } catch (err) {
+      setMsg(err.message);
+    }
+    setRemoving(null);
+    reload();
+  };
+
   if (!users) return <Loading error={error} />;
-  const input = 'mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm';
+  const input = 'input mt-1';
 
   return (
-    <div className="space-y-4">
-      <div>
-        <h1 className="text-2xl font-bold text-slate-900">Dashboard accounts</h1>
-        <p className="text-sm text-slate-500">Farmers never need an account: they only use WhatsApp or SMS.</p>
-      </div>
+    <div className="space-y-5">
+      <PageHeader title="Accounts">Farmers never need an account: they only use WhatsApp or SMS.</PageHeader>
 
       {shown && (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border-2 border-amber-300 bg-amber-50 p-4">
@@ -84,29 +96,32 @@ export default function Users({ me }) {
                 </select>
               </label>
             )}
-            <button className="w-full rounded-lg bg-emerald-700 py-2 text-sm font-semibold text-white hover:bg-emerald-800">Create (password is generated)</button>
+            <button className="btn btn-primary w-full">Create (password is generated)</button>
           </form>
         </Card>
 
-        <Card title={`Accounts (${users.length})`} className="lg:col-span-2">
+        <Card title={`Accounts (${users.length})`} className="overflow-x-auto lg:col-span-2">
           <table className="w-full text-left text-sm">
-            <thead className="text-xs uppercase tracking-wide text-slate-500">
+            <thead className="text-slate-500">
               <tr><th className="pb-2">User</th><th className="pb-2">Role</th><th className="pb-2">Last sign-in</th><th className="pb-2" /></tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
               {users.map((u) => (
-                <tr key={u.id} className={u.active ? '' : 'opacity-50'}>
-                  <td className="py-2">
+                <tr key={u.id}>
+                  <td className={`py-3 ${u.active ? '' : 'opacity-60'}`}>
                     <div className="font-medium text-slate-800">{u.username}{String(u.id) === String(me.id) && <span className="ml-1 text-xs text-slate-400">(you)</span>}</div>
                     {u.name && <div className="text-xs text-slate-500">{u.name}</div>}
+                    {!u.active && <div className="text-xs font-semibold text-slate-600">Switched off</div>}
+                    {u.active && u.resetRequestedAt && <div className="mt-1 inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-900"><KeyRound size={12} aria-hidden />Forgot password, {timeAgo(u.resetRequestedAt)}</div>}
                   </td>
                   <td className="py-2">{titleCase(u.role)}{u.village && <span className="text-slate-500"> · {u.village}</span>}</td>
                   <td className="py-2 text-slate-500">{u.lastLoginAt ? fmtDateTime(u.lastLoginAt) : 'Never'}</td>
                   <td className="py-2 text-right">
                     {String(u.id) !== String(me.id) && (
-                      <span className="flex justify-end gap-2">
-                        <button onClick={() => resetPassword(u)} className="rounded border border-slate-300 px-2 py-1 text-xs hover:bg-slate-50">New password</button>
-                        <button onClick={() => toggle(u)} className="rounded border border-slate-300 px-2 py-1 text-xs hover:bg-slate-50">{u.active ? 'Switch off' : 'Switch on'}</button>
+                      <span className="flex flex-wrap justify-end gap-2">
+                        {u.active && <button onClick={() => resetPassword(u)} className="btn btn-quiet">New password</button>}
+                        <button onClick={() => toggle(u)} className="btn btn-quiet">{u.active ? 'Switch off' : 'Switch on'}</button>
+                        {!u.active && <button onClick={() => setRemoving(u)} className="btn bg-red-50 text-red-700 hover:bg-red-100"><Trash2 size={15} aria-hidden />Remove</button>}
                       </span>
                     )}
                   </td>
@@ -116,6 +131,19 @@ export default function Users({ me }) {
           </table>
         </Card>
       </div>
+
+      {removing && (
+        <Overlay onClose={closeRemove}>
+          <div role="dialog" aria-modal="true" aria-label="Remove account" className="w-full max-w-md animate-rise rounded-2xl bg-surface p-6 shadow-lift">
+            <h2 className="text-xl font-bold text-slate-900">Remove {removing.username}?</h2>
+            <p className="mt-2 text-sm text-slate-600">This account is deleted for good. To use the dashboard again, this person needs a new one. No cases are deleted.</p>
+            <div className="mt-5 flex justify-end gap-2">
+              <button onClick={closeRemove} autoFocus className="btn btn-quiet">Keep account</button>
+              <button onClick={remove} className="btn btn-danger">Remove account</button>
+            </div>
+          </div>
+        </Overlay>
+      )}
     </div>
   );
 }

@@ -3,12 +3,13 @@
 // double the 7 days before. Always "rising", never a disease.
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { ChevronsUp, TrendingUp, X } from 'lucide-react';
 import { usePoll, titleCase } from '../api.js';
 import { STATUS } from './charts.jsx';
 
 const LEVEL = {
-  RISING_FAST: { label: 'Rising fast', icon: '⏫', color: STATUS.critical, box: 'border-red-300 bg-red-50', text: 'text-red-800' },
-  RISING: { label: 'Cases rising', icon: '⬆️', color: STATUS.serious, box: 'border-orange-300 bg-orange-50', text: 'text-orange-900' },
+  RISING_FAST: { label: 'Rising fast', icon: ChevronsUp, color: STATUS.critical, box: 'border-red-300 bg-red-50', text: 'text-red-800' },
+  RISING: { label: 'Cases rising', icon: TrendingUp, color: STATUS.serious, box: 'border-orange-300 bg-orange-50', text: 'text-orange-900' },
 };
 const what = (t) => (t.sign ? titleCase(t.sign) : 'All problems');
 const change = (t) => (t.previous === 0 ? `${t.recent} this week, none the week before` : `${t.recent} this week vs ${t.previous} the week before (+${t.changePct}%)`);
@@ -24,7 +25,7 @@ export function Sparkline({ daily, color }) {
         const h = v ? Math.max(2, (v / max) * H) : 0;
         return (
           <rect key={i} x={i * (bw + gap)} y={H - h} width={bw} height={h} rx={1.5}
-            fill={i >= daily.length / 2 ? color : '#cbd5e1'}>
+            style={{ fill: i >= daily.length / 2 ? color : 'var(--color-slate-300)' }}>
             <title>{`${v} case${v === 1 ? '' : 's'}, ${daily.length - 1 - i} days ago`}</title>
           </rect>
         );
@@ -74,13 +75,13 @@ export function RisingBanner() {
             return (
               <div key={t.id} className={`flex flex-wrap items-center justify-between gap-3 rounded-xl border px-4 py-2.5 ${lv.box}`}>
                 <div className={`flex items-center gap-2 text-sm ${lv.text}`}>
-                  <span aria-hidden>{lv.icon}</span>
+                  <lv.icon size={18} aria-hidden />
                   <strong>{lv.label}:</strong>
                   <span>{what(t)} in <strong>{t.village}</strong>, {change(t)}</span>
                 </div>
                 <div className="flex items-center gap-3">
                   <Link to={`/map?village=${encodeURIComponent(t.village)}`} className={`text-sm font-semibold underline ${lv.text}`}>See on map</Link>
-                  <button onClick={() => dismiss(t.id)} className="text-sm text-slate-500 hover:text-slate-800" aria-label="Dismiss this alert">✕</button>
+                  <button onClick={() => dismiss(t.id)} className="text-sm text-slate-500 hover:text-slate-800" aria-label="Dismiss this alert"><X size={16} /></button>
                 </div>
               </div>
             );
@@ -89,13 +90,13 @@ export function RisingBanner() {
         </div>
       )}
       {toast && (
-        <div className="fixed bottom-5 right-5 z-[1000] w-80 rounded-xl border border-orange-300 bg-white p-4 shadow-xl print:hidden" role="alert">
+        <div className="fixed bottom-5 right-5 z-[1000] w-80 rounded-xl border border-orange-300 bg-surface p-4 shadow-xl print:hidden" role="alert">
           <div className="flex items-start justify-between gap-2">
-            <div className="flex items-center gap-2 font-semibold text-orange-900"><span aria-hidden>{LEVEL[toast.level].icon}</span> New: {LEVEL[toast.level].label}</div>
-            <button onClick={() => setToast(null)} className="text-slate-400 hover:text-slate-700" aria-label="Close">✕</button>
+            <div className="flex items-center gap-2 font-semibold text-orange-900">New: {LEVEL[toast.level].label}</div>
+            <button onClick={() => setToast(null)} className="text-slate-400 hover:text-slate-700" aria-label="Close"><X size={16} /></button>
           </div>
           <p className="mt-1 text-sm text-slate-700">{what(toast)} in <strong>{toast.village}</strong>: {change(toast)}.</p>
-          <Link to={`/map?village=${encodeURIComponent(toast.village)}`} className="mt-2 inline-block text-sm font-semibold text-emerald-700 hover:underline">See on map →</Link>
+          <Link to={`/map?village=${encodeURIComponent(toast.village)}`} className="mt-2 inline-block text-sm font-semibold text-emerald-700 hover:underline">See on map</Link>
         </div>
       )}
     </>
@@ -108,14 +109,14 @@ export function RisingCard() {
   if (!data) return null;
   const r = data.rule;
   return (
-    <div className="rounded-xl border border-slate-200 bg-white shadow-sm">
-      <header className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-4 py-3">
-        <h2 className="text-sm font-semibold text-slate-700">Cases rising</h2>
+    <section className="panel">
+      <header className="flex flex-wrap items-center justify-between gap-2 px-5 pt-4">
+        <h2 className="text-base font-semibold text-slate-900">Cases rising</h2>
         <span className="text-xs text-slate-500">Rule: {r.minCases}+ cases in {r.windowDays} days and at least {r.factor}x the {r.windowDays} days before</span>
       </header>
-      <div className="p-4">
+      <div className="p-5">
         {data.items.length === 0 ? (
-          <p className="text-sm text-slate-500">✅ No problem is rising in any village right now.</p>
+          <p className="text-sm text-slate-500">No problem is rising in any village right now.</p>
         ) : (
           <ul className="divide-y divide-slate-100">
             {data.items.map((t) => {
@@ -124,8 +125,8 @@ export function RisingCard() {
                 <li key={t.id} className="flex flex-wrap items-center justify-between gap-3 py-2.5">
                   <div className="min-w-0">
                     <div className="flex items-center gap-2 text-sm font-semibold text-slate-800">
-                      <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-bold text-white" style={{ background: lv.color }}>
-                        <span aria-hidden>{lv.icon}</span>{lv.label}
+                      <span className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-semibold ${lv.box} ${lv.text}`}>
+                        <lv.icon size={13} strokeWidth={2.4} aria-hidden />{lv.label}
                       </span>
                       {what(t)} · {t.village}
                     </div>
@@ -133,7 +134,7 @@ export function RisingCard() {
                   </div>
                   <div className="flex items-center gap-3">
                     <Sparkline daily={t.daily} color={lv.color} />
-                    <Link to={`/map?village=${encodeURIComponent(t.village)}`} className="text-xs font-semibold text-emerald-700 hover:underline">Map →</Link>
+                    <Link to={`/map?village=${encodeURIComponent(t.village)}`} className="text-xs font-semibold text-emerald-700 hover:underline">See on map</Link>
                   </div>
                 </li>
               );
@@ -141,7 +142,7 @@ export function RisingCard() {
           </ul>
         )}
       </div>
-    </div>
+    </section>
   );
 }
 

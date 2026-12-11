@@ -161,6 +161,45 @@ test('admins manage users: create (password shown once), list (never passwords),
   assert.equal((await req('/api/users', { cookie: vet.cookie })).status, 403, 'only admins manage users');
 });
 
+test('forgot password: the admins see the request; a new password clears it; usernames cannot be probed', async () => {
+  const forgot = (username) => req('/api/auth/forgot', { method: 'POST', body: { username } });
+  const known = await forgot('DrRao');
+  const unknown = await forgot('nobody');
+  assert.equal(known.status, 200);
+  assert.deepEqual(known, unknown, 'same answer for a username that does not exist');
+
+  const { cookie } = await login('admin', 'admin-pass-1');
+  const vet = async () => (await req('/api/users', { cookie })).body.find((u) => u.username === 'drrao');
+  assert.ok((await vet()).resetRequestedAt, 'the admin sees who asked');
+  assert.equal((await login('drrao', 'vet-pass-123')).status, 200, 'asking does not change the password');
+  assert.equal((await vet()).resetRequestedAt, null, 'signing in clears the request');
+
+  await forgot('drrao');
+  const made = await req(`/api/users/${(await vet()).id}/password`, { method: 'POST', cookie, body: {} });
+  assert.equal((await vet()).resetRequestedAt, null, 'a new password clears the request');
+  assert.equal((await login('drrao', made.body.password)).status, 200);
+
+  await forgot('drrao');
+  await forgot('drrao');
+  assert.equal((await forgot('drrao')).status, 429, 'cannot be sent again and again');
+});
+
+test('an admin removes an account only after switching it off', async () => {
+  const { cookie } = await login('admin', 'admin-pass-1');
+  const vet = await M.DashboardUser.findOne({ username: 'drrao' });
+  const vetCookie = (await login('drrao', 'vet-pass-123')).cookie;
+  const remove = (c = cookie, id = vet._id) => req(`/api/users/${id}`, { method: 'DELETE', cookie: c });
+  assert.equal((await remove('')).status, 401);
+  assert.equal((await remove(vetCookie)).status, 403, 'only admins');
+  assert.equal((await remove()).status, 409, 'still switched on');
+  await req(`/api/users/${vet._id}/active`, { method: 'POST', cookie, body: { active: false } });
+  assert.equal((await remove()).status, 200);
+  assert.equal(await M.DashboardUser.exists({ _id: vet._id }), null);
+  assert.equal((await req('/api/auth/me', { cookie: vetCookie })).status, 401, 'their session stops working');
+  assert.equal((await remove()).status, 404);
+  assert.equal((await remove(cookie, (await M.DashboardUser.findOne({ username: 'admin' }))._id)).status, 409, 'not your own account');
+});
+
 test('anyone signed in changes their own password (needs the current one)', async () => {
   const { cookie } = await login('drrao', 'vet-pass-123');
   const change = (body, c = cookie) => req('/api/auth/password', { method: 'POST', cookie: c, body });

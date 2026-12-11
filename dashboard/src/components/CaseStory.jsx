@@ -1,10 +1,10 @@
 // A case told as one timeline: what happened, when, and what is coming next.
 import { Link } from 'react-router-dom';
 import { fmtDateTime, titleCase } from '../api.js';
-import { VerdictBadge, TriageBadge } from './ui.jsx';
+import { VerdictBadge, TriageBadge, milkHoldText, milkOnHold } from './ui.jsx';
 
 const VERDICT_TEXT = {
-  SAFE: 'Safe for this animal (vet-checked list)',
+  SAFE: 'Allowed for this animal (vet-checked list)',
   BANNED: 'Banned for animals: farmer told to stop',
   EXPIRED: 'Past its expiry date: farmer told to stop',
   WRONG_ANIMAL: 'Not meant for this animal: farmer told to stop',
@@ -34,7 +34,7 @@ const OUTCOME = {
 };
 const TONE = {
   good: 'border-emerald-300 bg-emerald-50', warning: 'border-amber-300 bg-amber-50', critical: 'border-red-300 bg-red-50',
-  neutral: 'border-slate-200 bg-white', info: 'border-sky-200 bg-white', future: 'border-dashed border-slate-300 bg-slate-50',
+  neutral: 'border-slate-200 bg-surface', info: 'border-sky-200 bg-surface', future: 'border-dashed border-slate-300 bg-slate-50',
 };
 const verdictTone = (v) => ({ SAFE: 'good', BANNED: 'critical', EXPIRED: 'critical', WRONG_ANIMAL: 'warning' }[v] ?? 'neutral');
 
@@ -66,8 +66,14 @@ export function buildStory({ case: c, animal, treatments, checkIns, reportedBy, 
       'Verdict sent by text and voice', VERDICT_TEXT[t.verdict] ?? t.verdict, verdictTone(t.verdict), { verdict: t.verdict, reasons: t.reasons });
     if (t.withdrawalEndsAt) {
       const done = Boolean(t.cleanMilkIssuedAt);
-      add(done ? t.cleanMilkIssuedAt : t.withdrawalEndsAt, '🥛', done ? 'Milk safe to sell: proof issued' : 'Milk safe to sell from this date',
-        `${t.waitingDays?.milk} day waiting period`, done ? 'good' : 'future', { future: !done, milkProof: t._id });
+      const held = milkOnHold(t.milk?.blockers);
+      const why = held ? t.milk.blockers.filter((b) => b !== 'WAITING').map(milkHoldText).join(' · ') : '';
+      const title = done ? (held ? 'Waiting-period record issued, now on hold' : 'Waiting period over: milk can be sold, record issued')
+        : held ? 'Milk on hold: do not sell yet' : 'Milk can be sold from this date';
+      // Held and not issued: no date, because the date alone would look like permission to sell.
+      add(done ? t.cleanMilkIssuedAt : held ? null : t.withdrawalEndsAt, '🥛', title,
+        [`${t.waitingDays?.milk} day waiting period after the last dose`, why].filter(Boolean).join(' · '),
+        held ? (done ? 'warning' : 'future') : done ? 'good' : 'future', { future: !done, milkProof: t._id });
     }
   }
 
@@ -124,7 +130,7 @@ export default function CaseStory({ detail, compact = false }) {
         {e.triage && <TriageBadge level={e.triage} />}
         <span className="text-xs text-slate-400">{e.at ? fmtDateTime(e.at) : ''}</span>
       </div>
-      {e.body && <div className={`text-sm ${e.future ? 'text-slate-400' : 'text-slate-600'}`}>{e.body}</div>}
+      {e.body && <div className={`text-sm ${e.future ? 'text-slate-500' : 'text-slate-600'}`}>{e.body}</div>}
       {!compact && e.steps?.length > 0 && (
         <ol className="mt-1 list-decimal pl-5 text-sm text-slate-600">{e.steps.map((s) => <li key={s}>{s}</li>)}</ol>
       )}
@@ -132,7 +138,7 @@ export default function CaseStory({ detail, compact = false }) {
       {!compact && e.photoUrl && (
         <img src={e.photoUrl} alt="medicine label" className="mt-2 h-32 rounded-lg border object-cover" onError={(x) => { x.currentTarget.style.display = 'none'; }} />
       )}
-      {e.milkProof && !e.future && <Link to={`/clean-milk/${e.milkProof}`} className="text-sm text-emerald-700 hover:underline">Open clean-milk proof →</Link>}
+      {e.milkProof && !e.future && <Link to={`/clean-milk/${e.milkProof}`} className="text-sm text-emerald-700 hover:underline">Open waiting-period record</Link>}
     </li>
   );
   return (
@@ -142,7 +148,7 @@ export default function CaseStory({ detail, compact = false }) {
       </ol>
       {future.length > 0 && (
         <>
-          <div className="my-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-slate-400">
+          <div className="my-3 flex items-center gap-2 text-xs font-semibold text-slate-500">
             <span className="h-px flex-1 bg-slate-200" />Coming next<span className="h-px flex-1 bg-slate-200" />
           </div>
           <ol className="space-y-3">{future.map((e, i) => <Item key={`f${i}`} e={e} />)}</ol>

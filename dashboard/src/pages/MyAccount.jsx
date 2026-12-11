@@ -23,11 +23,11 @@ export default function MyAccount({ me }) {
       setBusy(false);
     }
   };
-  const input = 'mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm';
+  const input = 'input mt-1';
 
   return (
     <div className="mx-auto max-w-md space-y-4">
-      <h1 className="text-2xl font-bold text-slate-900">My account</h1>
+      <h1 className="text-[28px] font-bold text-slate-900">My account</h1>
       <Card>
         <dl className="grid grid-cols-2 gap-4">
           <Field label="Username">{me.username}</Field>
@@ -49,7 +49,7 @@ export default function MyAccount({ me }) {
               onChange={(e) => setForm({ ...form, repeat: e.target.value })} className={input} />
           </label>
           {msg && <p role="alert" className={`rounded-lg px-3 py-2 text-sm ${msg.ok ? 'bg-emerald-50 text-emerald-800' : 'bg-red-50 text-red-700'}`}>{msg.text}</p>}
-          <button disabled={busy} className="w-full rounded-lg bg-emerald-700 py-2 text-sm font-semibold text-white hover:bg-emerald-800 disabled:opacity-50">
+          <button disabled={busy} className="btn btn-primary w-full">
             {busy ? 'Saving…' : 'Change password'}
           </button>
         </form>

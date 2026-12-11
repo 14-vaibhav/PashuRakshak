@@ -1,1 +1,117 @@
 @import "tailwindcss";
+@import "@fontsource-variable/figtree";
+@import "@fontsource-variable/bricolage-grotesque";
+
+/* One place for the look: the whole dashboard uses Tailwind's "emerald" (brand) and "slate" (neutrals),
+   re-tuned here to a pasture green and a green-grey. */
+@theme {
+  --font-sans: "Figtree Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque Variable", "Figtree Variable", ui-sans-serif, sans-serif;
+  --color-emerald-50: #eef8f2;
+  --color-emerald-100: #d6efe0;
+  --color-emerald-200: #aedfc3;
+  --color-emerald-300: #7cc9a0;
+  --color-emerald-400: #46ad79;
+  --color-emerald-500: #23925d;
+  --color-emerald-600: #15774a;
+  --color-emerald-700: #0f603c;
+  --color-emerald-800: #0d4d32;
+  --color-emerald-900: #0b3b28;
+  --color-emerald-950: #072a1c;
+  --color-slate-50: #f5f8f6;
+  --color-slate-100: #ecf1ee;
+  --color-slate-200: #dde5e0;
+  --color-slate-300: #c5d0c9;
+  --color-slate-400: #7d8c83;
+  --color-slate-500: #5f6f66;
+  --color-slate-600: #4a5850;
+  --color-slate-700: #37433c;
+  --color-slate-800: #222c26;
+  --color-slate-900: #131b16;
+  --color-marigold: #f6b12d;
+  --color-surface: #fff; /* cards, inputs, menus */
+  --color-brand: #0f603c; /* filled buttons: white text on it in both themes */
+  --color-brand-strong: #0d4d32;
+  --color-ink: #131b16; /* chart tooltips */
+  --shadow-card: 0 1px 2px rgb(11 59 40 / 0.05), 0 6px 20px -12px rgb(11 59 40 / 0.16);
+  --shadow-lift: 0 2px 4px rgb(11 59 40 / 0.06), 0 16px 32px -16px rgb(11 59 40 / 0.28);
+  --animate-rise: rise 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-slide: slide 0.28s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-fade: fade 0.18s ease-out both;
+  @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+  @keyframes slide { from { transform: translateX(100%); } }
+  @keyframes fade { from { opacity: 0; } }
+}
+
+@layer base {
+  html { scrollbar-gutter: stable; }
+  body { background: var(--color-slate-50); color: var(--color-slate-800); }
+  h1, h2 { font-family: var(--font-display); letter-spacing: -0.01em; }
+  button:not(:disabled), select, [role="button"] { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--color-emerald-500); outline-offset: 2px; border-radius: 6px; }
+  ::selection { background: var(--color-emerald-200); }
+}
+
+@layer components {
+  .panel { min-width: 0; border-radius: 16px; background: var(--color-surface); border: 1px solid var(--color-slate-200); box-shadow: var(--shadow-card); }
+  .panel-link { transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease; }
+  .panel-link:hover { transform: translateY(-2px); box-shadow: var(--shadow-lift); border-color: var(--color-emerald-300); }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border-radius: 10px; padding: 8px 14px; font-size: 14px; font-weight: 600; transition: background 0.15s, transform 0.1s; }
+  .btn:active { transform: scale(0.98); }
+  .btn:disabled { opacity: 0.5; }
+  .btn-primary { background: var(--color-brand); color: #fff; }
+  .btn-primary:hover { background: var(--color-brand-strong); }
+  .btn-danger { background: #b42323; color: #fff; }
+  .btn-danger:hover { background: #931c1c; }
+  .btn-quiet { border: 1px solid var(--color-slate-200); background: var(--color-surface); color: var(--color-slate-700); }
+  .btn-quiet:hover { background: var(--color-slate-100); }
+  .input { width: 100%; border-radius: 10px; border: 1px solid var(--color-slate-300); background: var(--color-surface); padding: 9px 12px; font-size: 14px; transition: border-color 0.15s, box-shadow 0.15s; }
+  .input:focus { outline: none; border-color: var(--color-emerald-500); box-shadow: 0 0 0 3px var(--color-emerald-100); }
+  .chip { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; border-radius: 999px; border: 1px solid var(--color-slate-200); background: var(--color-surface); padding: 6px 12px; font-size: 13px; font-weight: 600; color: var(--color-slate-600); transition: all 0.15s; }
+  .chip:hover { border-color: var(--color-emerald-400); }
+  .chip[aria-pressed="true"] { background: var(--color-brand); border-color: var(--color-brand); color: #fff; }
+  .skeleton { border-radius: 10px; background: linear-gradient(90deg, var(--color-slate-100) 25%, var(--color-slate-200) 50%, var(--color-slate-100) 75%); background-size: 400% 100%; animation: shimmer 1.4s ease infinite; }
+}
+@keyframes shimmer { from { background-position: 100% 0; } to { background-position: 0 0; } }
+
+/* Map: calmer tiles so the case dots stand out, popups in the dashboard's style. */
+.leaflet-container { font-family: var(--font-sans); background: var(--color-slate-100); }
+.leaflet-tile-pane { filter: saturate(0.55) brightness(1.04); }
+.leaflet-popup-content-wrapper { border-radius: 14px; box-shadow: var(--shadow-lift); }
+.leaflet-tooltip { border: 0; border-radius: 8px; box-shadow: var(--shadow-lift); font-size: 12px; }
+
+/* Dark mode: the same names, darker values. Pale tints become deep ones and dark text becomes pale,
+   so no page needs its own dark rules. Printing always uses the light colours. */
+@media not print {
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --color-surface: #17221c;
+    --color-brand: #1a7a4e;
+    --color-brand-strong: #15663f;
+    --color-ink: #050b08;
+    --shadow-card: 0 1px 2px rgb(0 0 0 / 0.3);
+    --shadow-lift: 0 16px 36px -12px rgb(0 0 0 / 0.7);
+    --color-slate-50: #0f1713; --color-slate-100: #212e27; --color-slate-200: #2c3b33; --color-slate-300: #42544a; --color-slate-400: #84958c; --color-slate-500: #a3b3aa; --color-slate-600: #b8c5be; --color-slate-700: #cfd9d3; --color-slate-800: #e0e8e3; --color-slate-900: #f2f6f4;
+    --color-emerald-50: #1a3226; --color-emerald-100: #1c4330; --color-emerald-200: #245a40; --color-emerald-300: #31765a; --color-emerald-400: #3f9c6d; --color-emerald-500: #46ad79; --color-emerald-700: #7fd6a6; --color-emerald-800: #9fe3bd; --color-emerald-900: #0f3d2a; --color-emerald-950: #0a110d;
+    --color-red-50: #371d1d; --color-red-100: #4d2424; --color-red-200: #6b2f2f; --color-red-300: #8a3f3f; --color-red-600: #f28a8a; --color-red-700: #f7a5a5; --color-red-800: #fbbfbf;
+    --color-amber-50: #32290f; --color-amber-100: #453713; --color-amber-200: #5c4a18; --color-amber-300: #7a621f; --color-amber-700: #f0c050; --color-amber-800: #f5cf74; --color-amber-900: #f9dfa0;
+    --color-orange-50: #352414; --color-orange-100: #4a2e16; --color-orange-300: #8a5526; --color-orange-900: #fcd0a6;
+    --color-sky-50: #162b39; --color-sky-100: #1a3a50; --color-sky-200: #22506e; --color-sky-600: #56b6ee; --color-sky-800: #9ad4f7; --color-sky-900: #bfe4fb;
+    --color-violet-50: #272140; --color-violet-100: #352b5a; --color-violet-300: #65549e; --color-violet-700: #c4b5fd; --color-violet-800: #d3c8ff;
+  }
+  /* Panels that are dark green in both themes keep the light theme's greens for their text. */
+  [data-theme="dark"] .on-dark {
+    --color-emerald-100: #d6efe0; --color-emerald-200: #aedfc3; --color-emerald-300: #7cc9a0;
+  }
+  [data-theme="dark"] .on-dark [aria-current="page"] { background: var(--color-brand); color: #fff; }
+  /* The white box inside a dark green panel goes back to the page's own greens. */
+  [data-theme="dark"] .on-dark .bg-surface { --color-emerald-100: #1c4330; --color-emerald-200: #245a40; --color-emerald-300: #31765a; }
+  [data-theme="dark"] .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) saturate(0.35) brightness(0.95) contrast(0.88); }
+  [data-theme="dark"] :is(.leaflet-popup-content-wrapper, .leaflet-popup-tip, .leaflet-tooltip, .leaflet-bar a) { background: var(--color-surface); color: var(--color-slate-800); border-color: var(--color-slate-200); }
+  [data-theme="dark"] .leaflet-tooltip-top::before { border-top-color: var(--color-surface); }
+  [data-theme="dark"] .leaflet-control-attribution { background: rgb(15 23 19 / 0.8); color: var(--color-slate-600); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
