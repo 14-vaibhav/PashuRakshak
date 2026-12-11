@@ -7,6 +7,7 @@ import axios from 'axios';
 
 process.env.WA_TOKEN = 'test-token';
 process.env.WA_PHONE_NUMBER_ID = '111222333';
+process.env.WA_API_VERSION = 'v25.0';
 process.env.UPLOAD_DIR = path.join(os.tmpdir(), `pr-uploads-${process.pid}`);
 
 const { sendText, sendButtons, sendList, sendAudio } = await import('../../src/a/whatsapp/send.js');
@@ -37,7 +38,7 @@ test('sendText posts the right payload and returns the message id', async () => 
   reset();
   const id = await sendText(TO, 'namaste');
   assert.equal(id, 'wamid.SENT');
-  assert.equal(calls[0].url, 'https://graph.facebook.com/v21.0/111222333/messages');
+  assert.equal(calls[0].url, 'https://graph.facebook.com/v25.0/111222333/messages');
   assert.equal(calls[0].headers.Authorization, 'Bearer test-token');
   assert.deepEqual(body(calls[0]), { messaging_product: 'whatsapp', to: TO, type: 'text', text: { body: 'namaste' } });
 });
@@ -95,7 +96,7 @@ test('sendAudio uploads the file, then sends it by media id', async () => {
   await fs.writeFile(file, 'OggS fake audio');
   reset((cfg) => (cfg.url.endsWith('/media') ? { status: 200, data: { id: 'MEDIA_UP' } } : { status: 200, data: { messages: [{ id: 'wamid.AUDIO' }] } }));
   assert.equal(await sendAudio(TO, file), 'wamid.AUDIO');
-  assert.equal(calls[0].url, 'https://graph.facebook.com/v21.0/111222333/media');
+  assert.equal(calls[0].url, 'https://graph.facebook.com/v25.0/111222333/media');
   assert.deepEqual(body(calls[1]).audio, { id: 'MEDIA_UP' });
 });
 
