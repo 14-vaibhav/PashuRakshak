@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight } from 'lucide-react';
 import { CountUp } from './ui.jsx';
+import { useT } from '../i18n.js';
 
 // Status palette (fixed, validated reference palette) + neutral + the one series colour.
 export const STATUS = { good: '#0aac23', warning: '#fbb315', serious: '#f18a59', critical: '#dc3c3d', neutral: '#94a3b8' };
@@ -14,6 +15,7 @@ const TILE_TONE = { default: 'bg-sky-50 text-sky-800', good: 'bg-emerald-50 text
 
 /** One headline number. With `to`, the whole tile opens that page. */
 export function StatTile({ label, value, detail, icon: Icon, tone = 'default', to }) {
+  const t = useT();
   const body = (
     <>
       <div className="flex items-start justify-between">
@@ -21,8 +23,8 @@ export function StatTile({ label, value, detail, icon: Icon, tone = 'default', t
         {to && <ArrowUpRight size={18} className="text-slate-300 transition-colors group-hover:text-emerald-700" aria-hidden />}
       </div>
       <div className="mt-4 font-display text-4xl font-bold leading-none text-slate-900">{typeof value === 'number' ? <CountUp value={value} /> : value}</div>
-      <div className="mt-2 text-sm font-semibold text-slate-800">{label}</div>
-      {detail && <div className="mt-0.5 text-xs text-slate-500">{detail}</div>}
+      <div className="mt-2 text-sm font-semibold text-slate-800">{t(label)}</div>
+      {detail && <div className="mt-0.5 text-xs text-slate-500">{t(detail)}</div>}
     </>
   );
   return to ? <Link to={to} className="panel panel-link group block p-5">{body}</Link> : <div className="panel p-5">{body}</div>;
@@ -33,10 +35,11 @@ export function StatTile({ label, value, detail, icon: Icon, tone = 'default', t
  * the only carrier. rows: [{ key, label, value, color, icon? }].
  */
 export function BarList({ rows, unit = '', emptyText = 'No data yet.' }) {
+  const t = useT();
   const [hover, setHover] = useState(null);
   const total = rows.reduce((s, r) => s + r.value, 0);
   const max = Math.max(1, ...rows.map((r) => r.value));
-  if (!total) return <p className="text-sm text-slate-500">{emptyText}</p>;
+  if (!total) return <p className="text-sm text-slate-500">{t(emptyText)}</p>;
   return (
     <ul className="space-y-0.5">
       {rows.map((r) => {
@@ -53,7 +56,7 @@ export function BarList({ rows, unit = '', emptyText = 'No data yet.' }) {
             className={`relative -mx-2 rounded-lg px-2 py-1.5 ${r.onClick ? 'hover:bg-slate-50' : ''}`}
           >
             <div className="mb-1 flex items-baseline justify-between text-sm">
-              <span className="flex items-center gap-1.5 text-slate-700">{r.icon && <r.icon size={15} className="text-slate-500" aria-hidden />}{r.label}</span>
+              <span className="flex items-center gap-1.5 text-slate-700">{r.icon && <r.icon size={15} className="text-slate-500" aria-hidden />}{t(r.label)}</span>
               <span className="font-semibold tabular-nums text-slate-900">{r.value}{unit}</span>
             </div>
             <div className="h-2 w-full rounded-full bg-slate-100">
@@ -64,7 +67,7 @@ export function BarList({ rows, unit = '', emptyText = 'No data yet.' }) {
             </div>
             {hover === r.key && (
               <div className="pointer-events-none absolute -top-8 right-0 z-10 rounded-md bg-ink px-2 py-1 text-xs text-white shadow">
-                {r.label}: {r.value} of {total} ({pct}%)
+                {t(r.label)}: {t('{n} of {total}', { n: r.value, total })} ({pct}%)
               </div>
             )}
           </li>
