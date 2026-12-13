@@ -381,6 +381,7 @@ test('two cows, two passbooks: a farmer with a cow already is asked which one', 
   const same = await Case.findOne({ status: 'OPEN' }).sort({ openedAt: -1 });
   assert.equal(String(same.animal), String(first.animal), 'same animal, same passbook');
 
+  await text('naya'); // "what is wrong?" is open for that cow: a photo now would belong to it
   await photo();
   await tap('ANIMAL_cattle', 'list');
   await tap('ANIMALPICK_NEW', 'list');
