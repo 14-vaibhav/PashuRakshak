@@ -11,7 +11,7 @@ import { say, askAnimal, askProblem, sendListQuestion, sendButtonQuestion, askOt
 import { getSentence } from '../../safety/sentences.js';
 import { setState, ctxOf } from '../state.js';
 import { signFromText, mentionsMedicine, isGreeting } from '../keywords.js';
-import { afterProblem, emergencyFirstAid } from './triage.js';
+import { afterProblem, emergencyFirstAid, holdMedicineDuringQuestions } from './triage.js';
 import { raiseVillageAlert } from './villageAlert.js';
 import { escalate } from '../escalate.js';
 import { askDoses } from './followup.js';
@@ -78,7 +78,12 @@ export async function onMedicineName(farmer, said) {
 async function continueWithMedicine(farmer, ctx, pending) {
   // The farmer told the problem first and said a medicine was given: we asked for it before the
   // questions. Now: what is wrong (if not known) -> questions -> verdict -> first aid.
-  if (ctx.medicineFirst && ctx.caseId) {
+  // A photo in the middle of the questions: held for the verdict at the end; the same question again.
+  if (farmer.convState === 'AWAITING_TRIAGE' && ctx.caseId && ctx.triage?.queue?.length) {
+    return holdMedicineDuringQuestions(farmer, pending);
+  }
+  // Asked first, or sent while "what is wrong?" was open: the problem, then questions, then the verdict.
+  if (ctx.caseId && (ctx.medicineFirst || farmer.convState === 'AWAITING_PROBLEM')) {
     const c = await Case.findOne({ _id: ctx.caseId, status: 'OPEN' });
     if (c) return problemThenQuestions(farmer, c, { pending });
   }

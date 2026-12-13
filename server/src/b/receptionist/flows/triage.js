@@ -152,6 +152,16 @@ async function readAnswer(farmer, q, { id, said }) {
   return r?.optionId && QUESTIONS[q].answers[r.optionId] ? r.optionId : null;
 }
 
+/**
+ * A medicine photo (or name) arrived in the middle of the questions: keep it for the verdict at the end
+ * (as when it comes first) and ask the same question again, so no answer is lost.
+ */
+export async function holdMedicineDuringQuestions(farmer, pending) {
+  const ctx = ctxOf(farmer);
+  await askQuestion(farmer, ctx.triage.queue[0]);
+  return setState(farmer, 'AWAITING_TRIAGE', { ...ctx, pending });
+}
+
 /** AWAITING_TRIAGE + any reply. */
 export async function onTriageReply(farmer, { id, said }) {
   const ctx = ctxOf(farmer);

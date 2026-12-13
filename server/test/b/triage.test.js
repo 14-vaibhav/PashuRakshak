@@ -617,6 +617,38 @@ test('emergency: any reply that is not an animal still gets first aid and 1962 a
   assert.equal((await farmer()).convState, 'IDLE');
 });
 
+/** Taps the first button of each symptom question until the questions end. */
+async function answerAll() {
+  for (let i = 0; i < 8 && (await farmer()).convState === 'AWAITING_TRIAGE'; i++) await tap(lastIds()[0]);
+}
+
+test('a photo while "what is wrong?" is open: held, the problem list again, then questions, then the verdict', async () => {
+  await text('hi');
+  await tap('ANIMAL_cattle', 'list');
+  assert.equal((await farmer()).convState, 'AWAITING_PROBLEM');
+  fakes.outbox.length = 0;
+  await photo();
+  assert.ok(!sentTexts().includes(VERDICT), 'no verdict yet');
+  assert.ok(lastIds().includes('SIGN_FEVER'), 'the problem list again');
+  assert.equal((await farmer()).convState, 'AWAITING_PROBLEM');
+  await tap('SIGN_FEVER', 'list');
+  assert.equal((await farmer()).convState, 'AWAITING_TRIAGE', 'the tap is understood: the questions start');
+  await answerAll();
+  assert.ok(sentTexts().includes(VERDICT), 'the held medicine gets its verdict after the questions');
+  assert.ok(!sentTexts().includes(hi('ASK_PHOTO')), 'never asked for the photo again');
+});
+
+test('a photo during the questions: held, the same question again, verdict at the end', async () => {
+  await toProblem('FEVER');
+  const asked = lastIds();
+  fakes.outbox.length = 0;
+  await photo();
+  assert.deepEqual(lastIds(), asked, 'the same question again');
+  assert.ok(!sentTexts().includes(VERDICT));
+  await answerAll();
+  assert.equal(sentTexts().filter((x) => x === VERDICT).length, 1, 'one verdict, after the questions');
+});
+
 test('a snake bite is an emergency: first aid (poisoning group), then 1962', async () => {
   fakes.outbox.length = 0;
   await text('bakri ko saanp ne kaata');
