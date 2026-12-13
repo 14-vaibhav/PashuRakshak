@@ -65,9 +65,9 @@
   },
   "ASK_LANGUAGE": {
     "reviewed": false,
-    "en": "🙏 Namaste! Choose your language.",
-    "hi": "🙏 नमस्ते! अपनी language choose कीजिए।",
-    "kn": "🙏 ನಮಸ್ಕಾರ! ನಿಮ್ಮ language choose ಮಾಡಿ."
+    "en": "🙏 Namaste! Choose your language.\nSend \"bhasha\" any time to change it.",
+    "hi": "🙏 नमस्ते! अपनी language choose कीजिए।\nभाषा बदलने के लिए कभी भी \"bhasha\" भेजें।",
+    "kn": "🙏 ನಮಸ್ಕಾರ! ನಿಮ್ಮ language choose ಮಾಡಿ.\nಭಾಷೆ ಬದಲಿಸಲು ಯಾವಾಗ ಬೇಕಾದರೂ \"bhasha\" ಕಳುಹಿಸಿ."
   },
   "ASK_VILLAGE": {
     "reviewed": false,

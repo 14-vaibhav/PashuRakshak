@@ -16,7 +16,10 @@ LABEL_UNREADABLE,YES (vet must review),"📷 Can't read this label.
 Send a clearer photo, or type the medicine name.",,1024,"📷 यह label पढ़ नहीं पा रही हूँ। Clearer photo send कीजिए, या medicine का name type कीजिए।","📷 ಈ label read ಮಾಡೋಕೆ ಆಗ್ತಿಲ್ಲ. Clearer photo send ಮಾಡಿ, ಇಲ್ಲ medicine name type ಮಾಡಿ.",,,
 NO_MATCH,YES (vet must review),"⚠️ This medicine is not in our list.
 Show it to a vet.",,1024,⚠️ यह medicine हमारी list में नहीं है। इसे किसी vet को दिखा दीजिए।,⚠️ ಈ medicine ನಮ್ಮ list-ನಲ್ಲಿ ಇಲ್ಲ. ಅದನ್ನ vet-ಗೆ ತೋರಿಸಿ.,,,
-ASK_LANGUAGE,,🙏 Namaste! Choose your language.,,1024,🙏 नमस्ते! अपनी language choose कीजिए।,🙏 ನಮಸ್ಕಾರ! ನಿಮ್ಮ language choose ಮಾಡಿ.,,,
+ASK_LANGUAGE,,"🙏 Namaste! Choose your language.
+Send ""bhasha"" any time to change it.",,1024,"🙏 नमस्ते! अपनी language choose कीजिए।
+भाषा बदलने के लिए कभी भी ""bhasha"" भेजें।","🙏 ನಮಸ್ಕಾರ! ನಿಮ್ಮ language choose ಮಾಡಿ.
+ಭಾಷೆ ಬದಲಿಸಲು ಯಾವಾಗ ಬೇಕಾದರೂ ""bhasha"" ಕಳುಹಿಸಿ.",,,
 ASK_VILLAGE,,Which village are you in?,,1024,आप किस village में हैं?,ನೀವು ಯಾವ village-ನಲ್ಲಿದ್ದೀರಿ?,,,
 ASK_CONSENT,,"If your animal needs help, can we share its details with your para-vet or vet?",,1024,"अगर आपके animal को help चाहिए, तो क्या हम उसकी details आपके para-vet या vet के साथ share कर सकते हैं?","ನಿಮ್ಮ animal-ಗೆ help ಬೇಕಿದ್ರೆ, ನಾವು ಅದರ details ನಿಮ್ಮ para-vet ಅಥವಾ vet ಜೊತೆ share ಮಾಡಬಹುದಾ?",,,
 ASK_ANIMAL,,Which animal is it?,,1024,कौन सा animal है?,ಯಾವ animal ಅದು?,,,

@@ -5,10 +5,10 @@ import { findOrCreateFarmer, saveFarmerLocation } from '../db/helpers.js';
 import { downloadMedia, transcribe } from '../../integration/personA.js';
 import { findDangerWords, DANGER_GROUP_SIGN } from '../safety/dangerWords.js';
 import { SIGN_CATEGORIES } from '../../shared/constants.js';
-import { say, askAnimal, askProblem, askEmergency, withVoiceLast } from './messages.js';
+import { say, askAnimal, askProblem, askEmergency, askLanguage, withVoiceLast } from './messages.js';
 import { escalate, latestOpenCase } from './escalate.js';
 import { setState, ctxOf, isStale, STALE_AFTER_MIN } from './state.js';
-import { signFromText, yesNoFromText, isRestart, deniesBlood } from './keywords.js';
+import { signFromText, yesNoFromText, isRestart, deniesBlood, isLanguageChange } from './keywords.js';
 import { startOnboarding, onLanguage, onVillage, onConsent, needsSignUp, askSignUpAgain } from './flows/onboarding.js';
 import { onPhoto, onVoiceStart, onAnimal, onAnimalPick, onMedicineName, onNoMedicine, setProblem, onEmergencyNoAnimal } from './flows/treatment.js';
 import { onDoses, onDoseGap } from './flows/followup.js';
@@ -168,6 +168,13 @@ async function route(farmer, msg, { isNew, logged }) {
       // handleOne, not handleIncoming: never wait on another phone's queue from inside this one.
       return handleOne({ from: target.phone, id: `${msg.id}:for`, timestamp: msg.timestamp, type: 'text', text: cmd.reply, relayedBy: farmer.phone });
     }
+  }
+
+  // 1a1. "bhasha" / "language": the language buttons again, from any step. The tap saves the new
+  // language (flows/onboarding.js) and goes on to "which animal is sick?". Open cases stay open.
+  if (msg.type === 'text' && isLanguageChange(msg.text)) {
+    await askLanguage(farmer);
+    return setState(farmer, 'IDLE', {});
   }
 
   // 1a2. "naya" / "restart": start over from any step. Open cases stay open (their check-ins still come).

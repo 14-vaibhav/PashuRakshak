@@ -166,6 +166,14 @@ export function isGreeting(text) {
   return GREETING.test(String(text ?? '').trim().toLowerCase().replace(/[.!।,]+$/, ''));
 }
 
+// "Change my language" words: the WHOLE message must be one of these. DRAFT: review with a native speaker.
+const LANGUAGE_CHANGE = /^(bhasha|bhasa|bhaasha|भाषा|भाषा बदलो|language|change language|ಭಾಷೆ|ಭಾಷೆ ಬದಲಿಸಿ|bhashe)$/;
+
+/** True when the farmer asks to change the chat language. */
+export function isLanguageChange(text) {
+  return LANGUAGE_CHANGE.test(String(text ?? '').trim().toLowerCase().replace(/[.!।?]+$/, ''));
+}
+
 /** True when the farmer wants to start the chat over. */
 export function isRestart(text) {
   return RESTART.test(String(text ?? '').trim().toLowerCase().replace(/[.!।]+$/, ''));

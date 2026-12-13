@@ -649,6 +649,21 @@ test('a photo during the questions: held, the same question again, verdict at th
   assert.equal(sentTexts().filter((x) => x === VERDICT).length, 1, 'one verdict, after the questions');
 });
 
+test('"bhasha" from any step: the language buttons again; the tap switches to Kannada and goes on', async () => {
+  await toProblem('SKIN');
+  fakes.outbox.length = 0;
+  await text('Bhasha');
+  assert.deepEqual(lastIds(), ['LANG_hi', 'LANG_kn']);
+  await tap('LANG_kn');
+  const f = await farmer();
+  assert.equal(f.language, 'kn');
+  assert.equal(f.convState, 'AWAITING_ANIMAL', 'signed up already: straight to "which animal is sick?"');
+  assert.equal(sent().at(-1).text, bilingual('START_ASK_ANIMAL', 'kn'));
+  const { isLanguageChange } = await import('../../src/b/receptionist/keywords.js');
+  for (const w of ['bhasha', 'Language', 'भाषा', 'ಭಾಷೆ', 'change language']) assert.ok(isLanguageChange(w), w);
+  for (const w of ['bhasha nahi samjha', 'meri bhasha hindi hai']) assert.ok(!isLanguageChange(w), w);
+});
+
 test('a snake bite is an emergency: first aid (poisoning group), then 1962', async () => {
   fakes.outbox.length = 0;
   await text('bakri ko saanp ne kaata');
