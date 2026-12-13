@@ -998,5 +998,23 @@
     "en": "Antihistamine (allergy)",
     "hi": "Antihistamine (allergy)",
     "kn": "Antihistamine (allergy)"
+  },
+  "MED_COMPANY_USES": {
+    "reviewed": false,
+    "en": "🏭 What the company says it is for (their words):",
+    "hi": "🏭 Company के अनुसार यह किस काम आती है (उनके words):",
+    "kn": "🏭 Company ಏನು ಹೇಳುತ್ತೆ (ಅವರ words):"
+  },
+  "MED_COMPANY_ANIMALS": {
+    "reviewed": false,
+    "en": "• Animals (company): {animals}",
+    "hi": "• Animals (company): {animals}",
+    "kn": "• Animals (company): {animals}"
+  },
+  "MED_NO_CHANGE_VET": {
+    "reviewed": false,
+    "en": "⏱️ If the animal is not better in 3 days, take it to a vet. We will ask you on day 1 and day 3.\nIf it gets worse at any time, call 1962.",
+    "hi": "⏱️ अगर 3 days में animal better नहीं होता, तो उसे vet के पास ले जाओ। हम आपको day 1 और day 3 पर पूछेंगे। अगर कभी भी और worse हो जाए, तो 1962 पर call कर दीजिए।",
+    "kn": "⏱️ 3 days-ನಲ್ಲಿ animal better ಆಗದಿದ್ರೆ, ಅದನ್ನ vet ಹತ್ರ ಕರ್ಕೊಂಡು ಹೋಗಿ. Day 1 and day 3-ರಂದು ನಾವು ನಿಮ್ಮನ್ನ ಕೇಳ್ತೀವಿ. ಯಾವಾಗ್ಲೂ situation worse ಆದ್ರೆ, 1962-ಗೆ call ಮಾಡಿ."
   }
 }

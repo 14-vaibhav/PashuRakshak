@@ -200,7 +200,7 @@ export const sendRaw = (phone, text, meta) => sendText(phone, text, meta);
  * what type of medicine, who makes it, its form. Facts only: never "safe", never a dose or waiting days.
  * product may be null (label read but no catalogue match): then only what the label and salts give.
  */
-export async function sayMedicineInfo(farmer, { brand, product, salts }) {
+export async function sayMedicineInfo(farmer, { brand, product, salts, info = null }) {
   const lang = farmer.language || 'hi';
   const names = salts.map((s) => s.name).filter(Boolean).join(' + ');
   const types = [...new Set(salts.map((s) => s.class).filter((c) => c && c !== 'other'))]
@@ -211,6 +211,10 @@ export async function sayMedicineInfo(farmer, { brand, product, salts }) {
   if (types) lines.push(tb(farmer, 'MED_TYPE', { type: types }));
   if (product?.manufacturer) lines.push(tb(farmer, 'MED_MADE_BY', { maker: product.manufacturer }));
   if (form) lines.push(tb(farmer, 'MED_FORM', { form }));
+  // The company's own words from its product page (data/product-info.json), quoted as they are:
+  // what it is for, and the animals it names. Never doses (the script drops those lines).
+  if (info?.species) lines.push(tb(farmer, 'MED_COMPANY_ANIMALS', { animals: info.species }));
+  if (info?.uses?.length) lines.push('', tb(farmer, 'MED_COMPANY_USES'), ...info.uses.map((u) => `• ${u}`));
   if (lines.length === 1) return null; // nothing known beyond the name
   const text = lines.join('\n');
   await sendText(farmer.phone, text, { key: 'MED_TITLE' });

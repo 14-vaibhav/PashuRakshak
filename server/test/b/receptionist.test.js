@@ -158,6 +158,7 @@ test('not in our list: a medicine card from the catalogue (what is in it, type, 
   assert.doesNotMatch(card, /safe|allowed|\bdays?\b/i, 'facts only: never safe, never waiting days');
   const texts = sentTexts();
   assert.ok(texts.indexOf(card) < texts.indexOf(hi('VERDICT_NOT_IN_LIST', { brand: 'Fakecillin' })), 'card, then "ask a vet"');
+  assert.ok(texts.indexOf(hi('MED_NO_CHANGE_VET')) > texts.indexOf(hi('VERDICT_NOT_IN_LIST', { brand: 'Fakecillin' })), 'then: no change in 3 days -> a vet');
   assert.equal(await CheckIn.countDocuments({ kind: 'WAITING_END' }), 0, 'still no milk record');
 });
 

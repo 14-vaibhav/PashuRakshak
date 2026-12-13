@@ -1,0 +1,856 @@
+{
+  "_about": "Built by server/scripts/fetch-product-info.js: the company's own words from each product page, word for word. No doses. Not checked by a vet.",
+  "products": {
+    "PRD-00018": {
+      "brand": "Lutalyse",
+      "uses": [
+        "Unobserved(silent) Oestrus in lactating cow with corpus luteum",
+        "For Estrous synchronization",
+        "Treatment of Pyometra (Chronic Endometritis)"
+      ],
+      "species": null,
+      "url": "https://www.zoetis.in/products/dairy/hormone-products/lutalyse.aspx",
+      "fetchedAt": "2026-12-13"
+    },
+    "PRD-00024": {
+      "brand": "Duxprim",
+      "uses": [
+        "Duxprim is effective against most of the gram positive and gram negative bacterial infections of Poultry and Livestock."
+      ],
+      "species": null,
+      "url": "https://neospark.com/products/duxprim/prd0001",
+      "fetchedAt": "2026-12-13"
+    },
+    "PRD-00027": {
+      "brand": "Nematex-L",
+      "uses": [
+        "Broad Spectrum Anthelmintic for Gastro-intestinal and Pulmonary nematodes."
+      ],
+      "species": null,
+      "url": "https://neospark.com/products/nematex-l/PRD-40",
+      "fetchedAt": "2026-12-13"
+    },
+    "PRD-00030": {
+      "brand": "FenzoNex",
+      "uses": [
+        "Also advocated for the treatment of verminous infestation in poultry."
+      ],
+      "species": null,
+      "url": "https://neospark.com/products/fenzonexpowder-25/PRD-174",
+      "fetchedAt": "2026-12-13"
+    },
+    "PRD-00031": {
+      "brand": "Avertin",
+      "uses": [
+        "Larval stages of canine heart worm disease (microfilaria), ectoparasites including demodectic mange, cutaneous myasis."
+      ],
+      "species": null,
+      "url": "https://neospark.com/products/avertin/PRD-175",
+      "fetchedAt": "2026-12-13"
+    },
+    "PRD-00033": {
+      "brand": "BloatFree Suspension",
+      "uses": [
+        "Bloat of all kinds, including frothy bloat.",
+        "BloatFree acts rapidly and works as an emergency drug in cases of serious bloat, tympany and tympanites."
+      ],
+      "species": null,
+      "url": "https://neospark.com/products/bloatfree-suspension/PRD-178",
+      "fetchedAt": "2026-12-13"
+    },
+    "PRD-00034": {
+      "brand": "DistoZole-L",
+      "uses": [
+        "Gastrointestinal Nematodes, Lung Worms, Nasal Schistosomes, Amphistomes & Liver Flukes of livestock."
+      ],
+      "species": null,
+      "url": "https://neospark.com/products/distozole-l/PRD-181",
+      "fetchedAt": "2026-12-13"
+    },
+    "PRD-00036": {
+      "brand": "VermaRid Forte",
+      "uses": [
+        "Rafoxanide in VermaRid Forte is effective against adult and young flukes.",
+        "It is also active against bloodsucking nematodes and tissue-invading fly maggots.",
+        "Levamisole in VermaRid Forte is a highly acceptable antinematodal drug"
+      ],
+      "species": null,
+      "url": "https://neospark.com/products/vermarid-forte/PRD-184",
+      "fetchedAt": "2026-12-13"
+    },
+    "PRD-00037": {
+      "brand": "Enexol",
+      "uses": [
+        "For the treatment and control of internal and external parasites in livestock."
+      ],
+      "species": null,
+      "url": "https://neospark.com/products/enexol/PRD-185",
+      "fetchedAt": "2026-12-13"
+    },
+    "PRD-00038": {
+      "brand": "Avertin Oral Solution 0.08%",
+      "uses": [
+        "Nematodal infections - Gastro intestinal nematodes, eye worms and lung worms.",
+        "Ectoparasites like ticks, lice, mites and nasal bots in sheep and goats, cutaneous myasis, and demodectic mange."
+      ],
+      "species": null,
+      "url": "https://neospark.com/products/avertin/PRD-186",
+      "fetchedAt": "2026-12-13"
+    },
+    "PRD-00040": {
+      "brand": "DistoNex Fluke Bolus",
+      "uses": [
+        "For effective treatment of acute and chronic fascioliasis in cattle, buffaloes, sheep and goats.",
+        "Effective against amphistomiasis (Paramphistome) too.",
+        "Removes tapeworm segments of Moniezia Spp."
+      ],
+      "species": null,
+      "url": "https://neospark.com/products/distonex-flukebolus/PRD-193",
+      "fetchedAt": "2026-12-13"
+    },
+    "PRD-00041": {
+      "brand": "FenzoNex Bolus",
+      "uses": [
+        "Also advocated for the treatment of verminous infestation in poultry."
+      ],
+      "species": null,
+      "url": "https://neospark.com/products/fenzonex-bolus1-5/PRD-196",
+      "fetchedAt": "2026-12-13"
+    },
+    "PRD-00044": {
+      "brand": "DistoZole-L Forte",
+      "uses": [
+        "Gastrointestinal Nematodes, Lung Worms, Nasal Schistosomes, Amphistomes & Liver Flukes of livestock."
+      ],
+      "species": null,
+      "url": "https://neospark.com/products/distozole-l-forte/PRD-221",
+      "fetchedAt": "2026-12-13"
+    },
+    "PRD-00064": {
+      "brand": "ALBENTAS 150",
+      "uses": [
+        "Effective against major Gastro-Intestinal (G.I.) roundworms.",
+        "Controls severe infestations of lungworms (Dictyocaulus spp.).",
+        "Treats tapeworms (Moniezia spp.) in ruminants."
+      ],
+      "species": "Lambs, Kids, Calves",
+      "url": "https://www.intasanimalhealth.com/product/albendazole-150-mg/",
+      "fetchedAt": "2026-12-13"
+    },
+    "PRD-00065": {
+      "brand": "ALBENTAS 300",
+      "uses": [
+        "Effective against major Gastro-Intestinal (G.I.) roundworms.",
+        "Controls severe infestations of lungworms (Dictyocaulus spp.).",
+        "Treats tapeworms (Moniezia spp.) in ruminants."
+      ],
+      "species": "Sheep, Goats, Calves",
+      "url": "https://www.intasanimalhealth.com/product/albendazole-300-mg/",
+      "fetchedAt": "2026-12-13"
+    },
+    "PRD-00066": {
+      "brand": "ALBENTAS 600",
+      "uses": [
+        "Comprehensive control of G.I. roundworms and their eggs.",
+        "Eradication of lungworms (Dictyocaulus spp.).",
+        "Highly effective against tapeworm infestations (Moniezia spp.)."
+      ],
+      "species": "Adult Cattle, Buffaloes, Large Ruminants",
+      "url": "https://www.intasanimalhealth.com/product/albendazole-600-mg/",
+      "fetchedAt": "2026-12-13"
+    },
+    "PRD-00067": {
+      "brand": "ALBENTAS 2500",
+      "uses": [
+        "Treatment of complex, mixed G.I. roundworm infections.",
+        "Control of chronic and sub-acute Liver Fluke (Fasciola spp.).",
+        "Elimination of major lungworms (Dictyocaulus spp.)."
+      ],
+      "species": "Adult Cattle, Buffaloes, Large Ruminants",
+      "url": "https://www.intasanimalhealth.com/product/albendazole-2500-mg-bolus-6-gm/",
+      "fetchedAt": "2026-12-13"
+    },
+    "PRD-00068": {
+      "brand": "ALBENTIN",
+      "uses": [
+        "Broad-spectrum control of G.I. and lungworms.",
+        "Effective against Liver Fluke, Tapeworms, and their eggs.",
+        "Treats external parasites like mites, lice, and ticks."
+      ],
+      "species": "Adult Cattle, Buffaloes, Large Ruminants",
+      "url": "https://www.intasanimalhealth.com/product/albendazole-3000-mg-ivermectin-100-mg/",
+      "fetchedAt": "2026-12-13"
+    },
+    "PRD-00069": {
+      "brand": "FENTAS",
+      "uses": [
+        "Effective against major gastrointestinal roundworms.",
+        "Targets common lungworm species (Dictyocaulus spp.).",
+        "Controls migrating and developing larvae."
+      ],
+      "species": "Adult Cattle, Buffaloes, Large Ruminants",
+      "url": "https://www.intasanimalhealth.com/product/fenbendazole-3000-mg/",
+      "fetchedAt": "2026-12-13"
+    },
+    "PRD-00070": {
+      "brand": "INTAOXY 500",
+      "uses": [
+        "Treatment of bacterial pneumonia and shipping fever.",
+        "Management of bacterial scours and calf diphtheria.",
+        "Effective for acute metritis and mastitis infections."
+      ],
+      "species": null,
+      "url": "https://www.intasanimalhealth.com/product/oxytetracycline-500-mg/",
+      "fetchedAt": "2026-12-13"
+    },
+    "PRD-00071": {
+      "brand": "INTASULPHA 5",
+      "uses": [
+        "Treatment of bacterial pneumonia and shipping fever.",
+        "Management of bacterial scours and calf diphtheria.",
+        "Effective for acute metritis and mastitis infections."
+      ],
+      "species": "Cattle, Horses, Pigs",
+      "url": "https://www.intasanimalhealth.com/product/sulphadimidine-5-g/",
+      "fetchedAt": "2026-12-13"
+    },
+    "PRD-00072": {
+      "brand": "LEVACURE 150",
+      "uses": [
+        "Treatment of roundworm infestations (Nematodes).",
+        "Effective against major gastrointestinal nematodes like Hemonchus, Ostertagia, and Trichostrongylus spp.",
+        "Control of lungworms (e.g., Dictyocaulus spp.)."
+      ],
+      "species": "Cattle, Buffaloes, Sheep, and Goats",
+      "url": "https://www.intasanimalhealth.com/product/levamisole-150-mg/",
+      "fetchedAt": "2026-12-13"
+    },
+    "PRD-00073": {
+      "brand": "LEVACURE 300",
+      "uses": [
+        "Treatment of roundworm infestations (Nematodes).",
+        "Effective against major gastrointestinal nematodes like Hemonchus, Ostertagia, and Trichostrongylus spp.",
+        "Control of lungworms (e.g., Dictyocaulus spp.)."
+      ],
+      "species": "Cattle, Buffaloes, Sheep, and Goats",
+      "url": "https://www.intasanimalhealth.com/product/levamisole-300-mg/",
+      "fetchedAt": "2026-12-13"
+    },
+    "PRD-00074": {
+      "brand": "LEVACURE 1000",
+      "uses": [
+        "Treatment of roundworm infestations (Nematodes).",
+        "Effective against major gastrointestinal nematodes like Hemonchus, Ostertagia, and Trichostrongylus spp.",
+        "Control of lungworms (e.g., Dictyocaulus spp.)."
+      ],
+      "species": "Cattle, Buffaloes, Sheep, and Goats",
+      "url": "https://www.intasanimalhealth.com/product/levamisole-1000-mg/",
+      "fetchedAt": "2026-12-13"
+    },
+    "PRD-00075": {
+      "brand": "NEOZIDE PLUS",
+      "uses": [
+        "Comprehensive control of adult liver fluke (Fasciola spp.).",
+        "Treatment of gastrointestinal nematodes and lungworms.",
+        "Highly effective against both blood-sucking and non-blood-sucking worms."
+      ],
+      "species": "Cattle, Buffaloes, Sheep, and Goats",
+      "url": "https://www.intasanimalhealth.com/product/oxyclozanide-1400-mg-levamisole-hcl-1000-mg/",
+      "fetchedAt": "2026-12-13"
+    },
+    "PRD-00076": {
+      "brand": "ZENVET",
+      "uses": [
+        "Treatment and control of adult and immature Liver Fluke (Fasciola spp.).",
+        "Highly effective against blood-sucking gastrointestinal worms (Haemonchus spp.).",
+        "Control of Nasal Bot in sheep and goats (Oestrus ovis)."
+      ],
+      "species": null,
+      "url": "https://www.intasanimalhealth.com/product/closantel-1000-mg/",
+      "fetchedAt": "2026-12-13"
+    },
+    "PRD-00077": {
+      "brand": "ANISTAMIN",
+      "uses": [
+        "Treatment of acute allergic reactions and anaphylactic shock.",
+        "Management of pruritus (itching) and skin irritation (urticaria/hives).",
+        "Supportive therapy for laminitis to manage inflammation and vascular changes."
+      ],
+      "species": null,
+      "url": "https://www.intasanimalhealth.com/product/chlorpheniramine-maleate-1/",
+      "fetchedAt": "2026-12-13"
+    },
+    "PRD-00078": {
+      "brand": "OXYTAS 5%",
+      "uses": [
+        "Treatment of bacterial pneumonia (shipping fever) and respiratory tract infections.",
+        "Management of mastitis and metritis in cattle and buffaloes.",
+        "Treatment of systemic infections like anaplasmosis and anthrax."
+      ],
+      "species": null,
+      "url": "https://www.intasanimalhealth.com/product/oxytetracycline-5/",
+      "fetchedAt": "2026-12-13"
+    },
+    "PRD-00079": {
+      "brand": "OXYTAS 10%",
+      "uses": [
+        "Treatment of severe bacterial pneumonia and other respiratory tract infections.",
+        "Management of acute and chronic mastitis and puerperal metritis.",
+        "Control of systemic diseases like anaplasmosis, leptospirosis, and anthrax."
+      ],
+      "species": null,
+      "url": "https://www.intasanimalhealth.com/product/oxytetracycline-10/",
+      "fetchedAt": "2026-12-13"
+    },
+    "PRD-00080": {
+      "brand": "OXYTAS 20% LA",
+      "uses": [
+        "Treatment of severe respiratory tract infections, including BRD (Bovine Respiratory Disease).",
+        "Management of systemic diseases like anaplasmosis, foot rot, and joint ill.",
+        "Effective against infections causing calf diphtheria and navel ill."
+      ],
+      "species": null,
+      "url": "https://www.intasanimalhealth.com/product/oxytetracycline-20-la/",
+      "fetchedAt": "2026-12-13"
+    },
+    "PRD-00081": {
+      "brand": "OXYTAS 30% LA",
+      "uses": [
+        "Management of large-scale outbreaks of mastitis, metritis, and pneumonia.",
+        "Control of deep-seated infections like foot rot, actinomycosis, and joint ill.",
+        "Effective against septicemia and post-operative surgical infections."
+      ],
+      "species": null,
+      "url": "https://www.intasanimalhealth.com/product/oxytetracycline-30-la/",
+      "fetchedAt": "2026-12-13"
+    },
+    "PRD-00082": {
+      "brand": "ENROTAS 10",
+      "uses": [
+        "Treatment of severe respiratory tract infections, including BRD and pneumonia.",
+        "Management of complicated infections of the digestive tract (e.g., colibacillosis).",
+        "Effective against systemic infections like septicemia and surgical wound infections."
+      ],
+      "species": null,
+      "url": "https://www.intasanimalhealth.com/product/enrofloxacin-10/",
+      "fetchedAt": "2026-12-13"
+    },
+    "PRD-00083": {
+      "brand": "MARBOMET",
+      "uses": [
+        "Treatment of severe Bovine Respiratory Disease (BRD) and pneumonia.",
+        "Management of systemic diseases like septicemia and E. coli infections.",
+        "Effective against infections of the urinary tract and reproductive organs (metritis)."
+      ],
+      "species": null,
+      "url": "https://www.intasanimalhealth.com/product/marbofloxacin-10/",
+      "fetchedAt": "2026-12-13"
+    },
+    "PRD-00084": {
+      "brand": "TYLONEX",
+      "uses": [
+        "Treatment of respiratory diseases caused by Mycoplasma (e.g., CCPP, CRD).",
+        "Management of pneumonia and other respiratory tract infections.",
+        "Effective against infections causing mastitis and metritis."
+      ],
+      "species": null,
+      "url": "https://www.intasanimalhealth.com/product/tylosin-tartrate-20/",
+      "fetchedAt": "2026-12-13"
+    },
+    "PRD-00085": {
+      "brand": "SULFTRIM 240",
+      "uses": [
+        "Treatment of acute, subacute, and chronic respiratory tract infections (e.g., pneumonia).",
+        "Management of gastrointestinal infections (e.g., bacterial enteritis, coccidiosis).",
+        "Control of urogenital infections (metritis, pyelonephritis)."
+      ],
+      "species": null,
+      "url": "https://www.intasanimalhealth.com/product/sulfadiazine-20-trimethoprim-4-injection/",
+      "fetchedAt": "2026-12-13"
+    },
+    "PRD-00086": {
+      "brand": "FERROVITA",
+      "uses": [
+        "Prevention and treatment of iron-deficiency anemia in piglets.",
+        "Supportive therapy for anemia caused by heavy blood loss or parasites.",
+        "Management of B12 deficiency affecting blood formation and nerves."
+      ],
+      "species": null,
+      "url": "https://www.intasanimalhealth.com/product/iron-dextran-20-vitamin-b12/",
+      "fetchedAt": "2026-12-13"
+    },
+    "PRD-00087": {
+      "brand": "INTA ADE",
+      "uses": [
+        "Treatment and prevention of severe Vitamin A, D3, and E deficiencies.",
+        "Management of conditions affecting hoof health and epithelial integrity.",
+        "Supportive therapy for fertility issues (e.g., retained placenta, silent heat)."
+      ],
+      "species": null,
+      "url": "https://www.intasanimalhealth.com/product/vitamin-ad3e/",
+      "fetchedAt": "2026-12-13"
+    },
+    "PRD-00088": {
+      "brand": "SYNKOMET",
+      "uses": [
+        "Treatment of acute and chronic metabolic disorders (e.g., ketosis).",
+        "Supportive therapy during weakness, fatigue, and debility after calving.",
+        "Management of anemia and secondary anemia due to Vitamin B12 deficiency."
+      ],
+      "species": null,
+      "url": "https://www.intasanimalhealth.com/product/butaphosphon-100-mg-cynocobalamin-50-mcg/",
+      "fetchedAt": "2026-12-13"
+    },
+    "PRD-00089": {
+      "brand": "NEOMEC 1%",
+      "uses": [
+        "Treatment and control of Gastrointestinal Roundworms (Nematodes).",
+        "Effective against major Lungworms.",
+        "Control of Lice, Mites (Sarcoptes, Psoroptes), and Ticks."
+      ],
+      "species": null,
+      "url": "https://www.intasanimalhealth.com/product/ivermectin-1/",
+      "fetchedAt": "2026-12-13"
+    },
+    "PRD-00090": {
+      "brand": "NEOMEC 2%",
+      "uses": [
+        "Treatment and control of Gastrointestinal Roundworms (Nematodes).",
+        "Effective against major Lungworms.",
+        "Control of Lice, Mites (Sarcoptes, Psoroptes), and Ticks."
+      ],
+      "species": null,
+      "url": "https://www.intasanimalhealth.com/product/ivermectin-2/",
+      "fetchedAt": "2026-12-13"
+    },
+    "PRD-00091": {
+      "brand": "LEVACURE 10%",
+      "uses": [
+        "Treatment and control of major Gastrointestinal Roundworms (e.g., Haemonchus, Trichostrongylus).",
+        "Effective against all stages of Lungworms (Dictyocaulus viviparus).",
+        "Used for immunostimulation in weakened or stressed animals."
+      ],
+      "species": null,
+      "url": "https://www.intasanimalhealth.com/product/levamisole-10/",
+      "fetchedAt": "2026-12-13"
+    },
+    "PRD-00092": {
+      "brand": "FLUKONIL 340",
+      "uses": [
+        "Treatment of acute, sub-acute, and chronic Fascioliasis (Liver Fluke).",
+        "Control of adult and late immature Liver Fluke (Fasciola hepatica and gigantica).",
+        "Effective against certain Gastrointestinal Nematodes (e.g., Haemonchus)."
+      ],
+      "species": null,
+      "url": "https://www.intasanimalhealth.com/product/nitroxynil-34/",
+      "fetchedAt": "2026-12-13"
+    },
+    "PRD-00093": {
+      "brand": "MELONEX",
+      "uses": [
+        "Relief of pain and inflammation associated with musculoskeletal disorders (lameness).",
+        "Reduction of pain and discomfort during acute mastitis in cattle.",
+        "Supportive therapy for BRD (Bovine Respiratory Disease), reducing fever and distress."
+      ],
+      "species": null,
+      "url": "https://www.intasanimalhealth.com/product/meloxicam-5-mg-ml/",
+      "fetchedAt": "2026-12-13"
+    },
+    "PRD-00094": {
+      "brand": "MELONEX 20",
+      "uses": [
+        "Relief of acute and chronic pain associated with musculoskeletal disorders.",
+        "Reduction of pain and discomfort in cases of severe mastitis and laminitis.",
+        "Supportive treatment for BRD (Bovine Respiratory Disease) and fever reduction."
+      ],
+      "species": null,
+      "url": "https://www.intasanimalhealth.com/product/meloxicam-20-mg-ml/",
+      "fetchedAt": "2026-12-13"
+    },
+    "PRD-00095": {
+      "brand": "CARPRONEX",
+      "uses": [
+        "Reduction of pain and inflammation associated with musculoskeletal disorders and arthritis.",
+        "Supportive therapy for Bovine Respiratory Disease (BRD) to reduce fever and distress.",
+        "Management of acute pain following surgery, castration, and other procedures."
+      ],
+      "species": null,
+      "url": "https://www.intasanimalhealth.com/product/carprofen-5/",
+      "fetchedAt": "2026-12-13"
+    },
+    "PRD-00096": {
+      "brand": "UNIZIF",
+      "uses": [
+        "Treatment of pain and fever associated with Bovine Respiratory Disease (BRD).",
+        "Management of acute inflammatory conditions, including severe mastitis and metritis.",
+        "Relief of visceral and somatic pain, particularly associated with colic in horses."
+      ],
+      "species": null,
+      "url": "https://www.intasanimalhealth.com/product/flunixin-5/",
+      "fetchedAt": "2026-12-13"
+    },
+    "PRD-00097": {
+      "brand": "MAXXTOL",
+      "uses": [
+        "Treatment of pain and fever associated with Bovine Respiratory Disease (BRD).",
+        "Management of acute inflammatory conditions, including severe mastitis.",
+        "Relief of pain and lameness related to musculoskeletal disorders and injuries."
+      ],
+      "species": null,
+      "url": "https://www.intasanimalhealth.com/product/tolfenamic-acid-4/",
+      "fetchedAt": "2026-12-13"
+    },
+    "PRD-00098": {
+      "brand": "FENTAS 10%",
+      "uses": [
+        "Treatment of major Gastrointestinal Roundworms (Haemonchus, Ostertagia, Trichostrongylus).",
+        "Effective against Lungworms (Dictyocaulus) in cattle and sheep.",
+        "Control of common Tapeworms (Moniezia) in susceptible species."
+      ],
+      "species": null,
+      "url": "https://www.intasanimalhealth.com/product/fenbendazole-10/",
+      "fetchedAt": "2026-12-13"
+    },
+    "PRD-00099": {
+      "brand": "NEOZIDE PLUS",
+      "uses": [
+        "Treatment and control of all major Gastrointestinal Nematodes and Lungworms.",
+        "Effective against Liver Flukes (Fasciola) and Stomach Flukes (Paramphistomum).",
+        "Used in strategic deworming to target both worms and flukes concurrently."
+      ],
+      "species": null,
+      "url": "https://www.intasanimalhealth.com/product/levamisole-hcl-3-oxyclozanide-6/",
+      "fetchedAt": "2026-12-13"
+    },
+    "PRD-00100": {
+      "brand": "OL GARD",
+      "uses": [
+        "Treatment of acute, sub-acute, and chronic infestations of Liver Fluke (Fasciola).",
+        "Control of major Gastrointestinal (GI) Nematodes and Lungworms.",
+        "Effective against Ectoparasites like ticks, mites, and lice (Ivermectin)."
+      ],
+      "species": null,
+      "url": "https://www.intasanimalhealth.com/product/triclabendazole-50-mg-ivermectin-1-mg/",
+      "fetchedAt": "2026-12-13"
+    },
+    "PRD-00101": {
+      "brand": "ZENVET",
+      "uses": [
+        "Treatment and control of late immature and adult Liver Fluke ( weeks).",
+        "Effective against blood-sucking nematodes like Haemonchus (Barber's Pole Worm).",
+        "Control of larval stages of some ectoparasites, including Oestrosis (sheep nasal bot)."
+      ],
+      "species": null,
+      "url": "https://www.intasanimalhealth.com/product/closatel-15/",
+      "fetchedAt": "2026-12-13"
+    },
+    "PRD-00102": {
+      "brand": "CYPERTAS 6",
+      "uses": [
+        "Control of nuisance and biting Flies (e.g., Stomoxys, Haematobia) on cattle.",
+        "Effective treatment and prevention of infestations of Lice (sucking and chewing).",
+        "Control of susceptible Ticks species."
+      ],
+      "species": null,
+      "url": "https://www.intasanimalhealth.com/product/cypermethrin-6-pour-on/",
+      "fetchedAt": "2026-12-13"
+    },
+    "PRD-00103": {
+      "brand": "CYPERTAS 10",
+      "uses": [
+        "Control of nuisance and biting Flies (horn flies, stable flies).",
+        "Effective treatment of infestations of Lice (sucking and biting types).",
+        "Control of susceptible Ticks species in cattle, sheep, and goats."
+      ],
+      "species": null,
+      "url": "https://www.intasanimalhealth.com/product/cypermethrine-10-ec/",
+      "fetchedAt": "2026-12-13"
+    },
+    "PRD-00104": {
+      "brand": "CYPERTAS 25",
+      "uses": [
+        "Control of susceptible Ticks (all stages) and Lice (biting and sucking).",
+        "Effective against nuisance and vector Flies (e.g., houseflies, horn flies).",
+        "Used for general Premise and Environmental Disinfection (insect control)."
+      ],
+      "species": null,
+      "url": "https://www.intasanimalhealth.com/product/cypermethrine-25-ec/",
+      "fetchedAt": "2026-12-13"
+    },
+    "PRD-00105": {
+      "brand": "FLUMITAS",
+      "uses": [
+        "Treatment and control of hard and soft Ticks (e.g., Boophilus, Amblyomma).",
+        "Effective against and Mange Mites.",
+        "Control of biting and sucking Lice infestations."
+      ],
+      "species": null,
+      "url": "https://www.intasanimalhealth.com/product/flumethrin-10-mg/",
+      "fetchedAt": "2026-12-13"
+    },
+    "PRD-00106": {
+      "brand": "TINIX",
+      "uses": [
+        "Treatment and control of all stages of single-host and multi-host Ticks.",
+        "Highly effective against various Lice infestations (biting and sucking).",
+        "Used for management of Nuisance and Biting Flies (e.g., horn flies)."
+      ],
+      "species": null,
+      "url": "https://www.intasanimalhealth.com/product/deltamethrin-1-25/",
+      "fetchedAt": "2026-12-13"
+    },
+    "PRD-00107": {
+      "brand": "MAMMICEF",
+      "uses": [
+        "Treatment of clinical and sub-clinical bovine mastitis during the lactation period.",
+        "Effective against mastitis caused by Gram-negative organisms (e.g., E. coli).",
+        "Effective against mastitis caused by Gram-positive organisms (e.g., Staphylococcus, Streptococcus)."
+      ],
+      "species": null,
+      "url": "https://www.intasanimalhealth.com/product/cefoperazone-250-mg/",
+      "fetchedAt": "2026-12-13"
+    },
+    "PRD-00108": {
+      "brand": "MAMMITAS",
+      "uses": [
+        "Treatment of clinical and sub-clinical bovine mastitis during lactation.",
+        "Effective against mastitis caused by sensitive Gram-positive bacteria (e.g., Staphylococcus, Streptococcus).",
+        "Effective against mastitis caused by sensitive Gram-negative bacteria (e.g., E. coli)."
+      ],
+      "species": null,
+      "url": "https://www.intasanimalhealth.com/product/cefuroxime-250-mg/",
+      "fetchedAt": "2026-12-13"
+    },
+    "PRD-00109": {
+      "brand": "MAMMITEL- PNC",
+      "uses": [
+        "Treatment of clinical and sub-clinical bovine mastitis during lactation.",
+        "Effective against mastitis involving both Gram-positive and Gram-negative pathogens.",
+        "Recommended when severe inflammation and pain are present."
+      ],
+      "species": null,
+      "url": "https://www.intasanimalhealth.com/product/cephalexin-neomycin-prednisolone/",
+      "fetchedAt": "2026-12-13"
+    },
+    "PRD-00110": {
+      "brand": "PRAGMA",
+      "uses": [
+        "Synchronization of estrus (heat) in cycling cattle and horses.",
+        "Termination of unwanted pregnancy (abortion) in livestock.",
+        "Treatment of retained Corpus Luteum and persistent CL."
+      ],
+      "species": null,
+      "url": "https://www.intasanimalhealth.com/product/cloprostenol-250-mcg/",
+      "fetchedAt": "2026-12-13"
+    },
+    "PRD-00111": {
+      "brand": "PRAGMA-D",
+      "uses": [
+        "Precise estrus synchronization for fixed-time (Artificial Insemination) programs.",
+        "Treatment of retained or persistent Corpus Luteum (CL).",
+        "Therapeutic use for resolving various reproductive disorders."
+      ],
+      "species": null,
+      "url": "https://www.intasanimalhealth.com/product/d-cloprostenol-750-mcg/",
+      "fetchedAt": "2026-12-13"
+    },
+    "PRD-00112": {
+      "brand": "NEXBOLIC",
+      "uses": [
+        "Treatment of uterine atony (lack of tone) following calving or lambing.",
+        "Expulsion of retained placenta or fetal membranes (supportive therapy).",
+        "Control and prevention of postpartum uterine hemorrhage (bleeding)."
+      ],
+      "species": null,
+      "url": "https://www.intasanimalhealth.com/product/methyl-ergometrine-0-2-mg/",
+      "fetchedAt": "2026-12-13"
+    },
+    "PRD-00113": {
+      "brand": "CHRCOL",
+      "uses": [
+        "Recovery from poisoning due to unknown toxins or chemicals.",
+        "Management of toxins from contaminated feed (Mycotoxins/Bacterial toxins).",
+        "Relief from toxin-induced tympany and diarrhea."
+      ],
+      "species": null,
+      "url": "https://www.intasanimalhealth.com/product/activated-charcoal-300-mg/",
+      "fetchedAt": "2026-12-13"
+    },
+    "PRD-00114": {
+      "brand": "CHRCOL",
+      "uses": [
+        "Recovery from poisoning due to unknown toxins or chemicals.",
+        "Management of toxins from contaminated feed (Mycotoxins/Bacterial toxins).",
+        "Relief from toxin-induced tympany and diarrhea."
+      ],
+      "species": null,
+      "url": "https://www.intasanimalhealth.com/product/activated-charcoal-300-mg/",
+      "fetchedAt": "2026-12-13"
+    },
+    "PRD-00115": {
+      "brand": "NEO-DOXY",
+      "uses": [
+        "Control of Chronic Respiratory Disease (CRD) and complicated CRD.",
+        "Management and prevention of Colibacillosis in poultry.",
+        "Treatment of infectious conditions like Salmonellosis and Fowl Cholera."
+      ],
+      "species": null,
+      "url": "https://www.intasanimalhealth.com/product/neomycin-sulphate-100-mg-doxycycline-hcl-100-mg/",
+      "fetchedAt": "2026-12-13"
+    },
+    "PRD-00116": {
+      "brand": "GEN-DOXY",
+      "uses": [
+        "Treatment of Chronic Respiratory Disease (CRD) and air sacculitis.",
+        "Control and prevention of severe Colibacillosis and enteritis.",
+        "Management of infectious diseases like Fowl Cholera and Salmonellosis."
+      ],
+      "species": null,
+      "url": "https://www.intasanimalhealth.com/product/gentamycin-100-mg-doxycycline-hcl-100-mg/",
+      "fetchedAt": "2026-12-13"
+    },
+    "PRD-00117": {
+      "brand": "TYLO-DOXY",
+      "uses": [
+        "Control and treatment of Mycoplasmosis and Chronic Respiratory Disease (CRD).",
+        "Management of severe Colibacillosis and infectious enteritis.",
+        "Therapy for Fowl Cholera and Salmonellosis."
+      ],
+      "species": null,
+      "url": "https://www.intasanimalhealth.com/product/tylosin-tartrate-100-mg-doxycycline-hyclate-200-mg/",
+      "fetchedAt": "2026-12-13"
+    },
+    "PRD-00118": {
+      "brand": "TYLONEX 20",
+      "uses": [
+        "Control of Chronic Respiratory Disease (CRD).",
+        "Treatment of primary Mycoplasmosis (M. gallisepticum).",
+        "Management of Necrotic Enteritis (caused by C. perfringens)."
+      ],
+      "species": null,
+      "url": "https://www.intasanimalhealth.com/product/tylosin-tartrate-200-mg/",
+      "fetchedAt": "2026-12-13"
+    },
+    "PRD-00119": {
+      "brand": "SULFTRIM 480",
+      "uses": [
+        "Poultry :",
+        "Infectious coryza, white diarrhoea, enteritis, colisepticaemia, early chick mortality and to prevent secondary bacterial infections",
+        "Calves, Sheep and Goats :"
+      ],
+      "species": null,
+      "url": "https://www.intasanimalhealth.com/product/sulphadiazine-400-mg-trimethoprim-80-mg/",
+      "fetchedAt": "2026-12-13"
+    },
+    "PRD-00120": {
+      "brand": "AMPROTAS 20",
+      "uses": [
+        "Treatment and control of coccidiosis caused by Eimeria species.",
+        "Effective against both intestinal and caecal coccidiosis.",
+        "Managing outbreaks in poultry, calves, sheep, and goats."
+      ],
+      "species": null,
+      "url": "https://www.intasanimalhealth.com/product/amprolium-20/",
+      "fetchedAt": "2026-12-13"
+    },
+    "PRD-00121": {
+      "brand": "PIPERATAS",
+      "uses": [
+        "Effective treatment for roundworm infestations (Ascaridiasis).",
+        "Control of large roundworm (Ascaridia galli) in poultry.",
+        "Used for general deworming of flocks and herds."
+      ],
+      "species": null,
+      "url": "https://www.intasanimalhealth.com/product/piperazine-citrate-100/",
+      "fetchedAt": "2026-12-13"
+    },
+    "PRD-00122": {
+      "brand": "ENROTAS",
+      "uses": [
+        "Treatment of severe respiratory infections (CRD, CCRD).",
+        "Control of complicated enteric diseases (Colibacillosis, Salmonellosis).",
+        "Effective against infections caused by Mycoplasma species."
+      ],
+      "species": null,
+      "url": "https://www.intasanimalhealth.com/product/enrofloxacin-10-oral/",
+      "fetchedAt": "2026-12-13"
+    },
+    "PRD-00123": {
+      "brand": "COXTOL 2.5%",
+      "uses": [
+        "Prevention and treatment of Coccidiosis in poultry.",
+        "Effective against all common species of Eimeria in chickens (E. tenella, E. acervulina, etc.).",
+        "Used for both acute clinical and subclinical outbreaks."
+      ],
+      "species": null,
+      "url": "https://www.intasanimalhealth.com/product/toltrazuril-2-5/",
+      "fetchedAt": "2026-12-13"
+    },
+    "PRD-00124": {
+      "brand": "COXTOL 5%",
+      "uses": [
+        "Effective prevention and treatment of Coccidiosis.",
+        "Acts against all major Eimeria species in poultry and other livestock.",
+        "Reduces clinical signs, mortality, and intestinal lesions."
+      ],
+      "species": null,
+      "url": "https://www.intasanimalhealth.com/product/toltrazuril-5/",
+      "fetchedAt": "2026-12-13"
+    },
+    "PRD-00125": {
+      "brand": "INTASOL E+SE",
+      "uses": [
+        "INTASOL E + Se Plus is indicated for:",
+        "Small Animals: To support immunity and address deficiency-related stress.",
+        "Large Animals: To enhance antioxidant protection and treat deficiency symptoms."
+      ],
+      "species": null,
+      "url": "https://www.intasanimalhealth.com/product/vitamin-e-selenium-immunity-enhancer/",
+      "fetchedAt": "2026-12-13"
+    },
+    "PRD-00126": {
+      "brand": "INTASOL E+SE",
+      "uses": [
+        "INTASOL E + Se Plus is indicated for:",
+        "Small Animals: To support immunity and address deficiency-related stress.",
+        "Large Animals: To enhance antioxidant protection and treat deficiency symptoms."
+      ],
+      "species": null,
+      "url": "https://www.intasanimalhealth.com/product/vitamin-e-selenium-immunity-enhancer/",
+      "fetchedAt": "2026-12-13"
+    },
+    "PRD-00127": {
+      "brand": "SALICOX 12",
+      "uses": [
+        "Continuous prevention of coccidiosis in broiler chickens.",
+        "Control of major species (e.g., , ).",
+        "Inclusion in feed programs for young, susceptible birds."
+      ],
+      "species": null,
+      "url": "https://www.intasanimalhealth.com/product/salinomycin-12/",
+      "fetchedAt": "2026-12-13"
+    },
+    "PRD-00130": {
+      "brand": "INTAMULIN -10",
+      "uses": [
+        "Highly effective against primary respiratory pathogens ().",
+        "Reduces symptoms like coughing, snickering, and rattling.",
+        "Low resistance profile compared to some older antibiotics."
+      ],
+      "species": null,
+      "url": "https://www.intasanimalhealth.com/product/tiamulin-hydrogen-fumarate-10/",
+      "fetchedAt": "2026-12-13"
+    },
+    "PRD-00131": {
+      "brand": "SANIPOND",
+      "uses": [
+        "General disinfection of culture pond water during cycles.",
+        "Controlling external bacterial, fungal, and mold infections.",
+        "Sanitizing hatcheries, tanks, and operational equipment."
+      ],
+      "species": null,
+      "url": "https://www.intasanimalhealth.com/product/didecyldimethyl-ammonium-chloride-ddac-7-g/",
+      "fetchedAt": "2026-12-13"
+    }
+  }
+}
