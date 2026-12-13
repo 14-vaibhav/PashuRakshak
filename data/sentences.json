@@ -689,9 +689,9 @@
   },
   "RESTARTED": {
     "reviewed": false,
-    "en": "👍 Starting fresh. Send a medicine photo, or tell me what is wrong with your animal.",
-    "hi": "👍 Starting fresh. Send a medicine photo, or tell me what is wrong with your animal.",
-    "kn": "👍 Starting fresh. Send a medicine photo, or tell me what is wrong with your animal."
+    "en": "👍 Starting fresh.",
+    "hi": "👍 Starting fresh.",
+    "kn": "👍 Starting fresh."
   },
   "FIRST_AID_ONLY": {
     "reviewed": false,
@@ -896,5 +896,17 @@
     "en": "Confirm with a vet.",
     "hi": "Confirm with a vet.",
     "kn": "Confirm with a vet."
+  },
+  "START_ASK_ANIMAL": {
+    "reviewed": false,
+    "en": "🐄 Which animal is sick?\nYou can also send a photo of the medicine at any time.",
+    "hi": "🐄 Which animal is sick?\nYou can also send a photo of the medicine at any time.",
+    "kn": "🐄 Which animal is sick?\nYou can also send a photo of the medicine at any time."
+  },
+  "EMERGENCY_ASK_ANIMAL": {
+    "reviewed": false,
+    "en": "🚨 This sounds urgent. Which animal is it? First aid comes next.",
+    "hi": "🚨 This sounds urgent. Which animal is it? First aid comes next.",
+    "kn": "🚨 This sounds urgent. Which animal is it? First aid comes next."
   }
 }

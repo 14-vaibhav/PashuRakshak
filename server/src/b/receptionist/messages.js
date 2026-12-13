@@ -244,13 +244,14 @@ export const askConsent = (farmer) =>
     { id: 'CONSENT_NO', title: title(farmer, 'BTN_NO', LIMITS.buttonTitleMax) },
   ]);
 
-export const askAnimal = (farmer) =>
+// key: ASK_ANIMAL, or START_ASK_ANIMAL (after sign-up / "naya") / EMERGENCY_ASK_ANIMAL (danger words).
+export const askAnimal = (farmer, key = 'ASK_ANIMAL') =>
   sendList(
     farmer.phone,
-    tb(farmer, 'ASK_ANIMAL'),
+    tb(farmer, key),
     t(farmer, 'BTN_CHOOSE'),
     ANIMALS.map((a) => ({ id: `ANIMAL_${a}`, title: title(farmer, `ANIMAL_${a}`, LIMITS.listRowTitleMax) })),
-    { key: 'ASK_ANIMAL' },
+    { key },
   );
 
 export const askProblem = (farmer) =>

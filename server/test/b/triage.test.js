@@ -214,6 +214,9 @@ test('a photo caption that names the problem skips "what is wrong?" and starts t
 test('a danger word in a photo caption escalates', async () => {
   fakes.outbox.length = 0;
   await photo('khoon aa raha hai');
+  assert.equal(sentTexts().at(-1), hi('EMERGENCY_ASK_ANIMAL'), 'the animal first');
+  fakes.outbox.length = 0;
+  await tap('ANIMAL_cattle', 'list');
   assert.deepEqual(sentTexts().slice(0, 2), [aid('BLEEDING'), hi('DANGER_CALL_1962')]);
 });
 
@@ -347,11 +350,11 @@ test('"naya" starts over from any step; the open case stays open', async () => {
   assert.equal((await farmer()).convState, 'AWAITING_TRIAGE');
   fakes.outbox.length = 0;
   await text('Naya');
-  assert.equal(sentTexts().at(-1), hi('RESTARTED'));
-  assert.equal((await farmer()).convState, 'IDLE');
+  assert.deepEqual(sentTexts(), [hi('RESTARTED'), hi('START_ASK_ANIMAL')], 'starts again with "which animal is sick?"');
+  assert.equal((await farmer()).convState, 'AWAITING_ANIMAL');
   assert.equal((await Case.findById(c._id)).status, 'OPEN', 'check-ins still come');
   await text('नया');
-  assert.equal(sentTexts().at(-1), hi('RESTARTED'));
+  assert.equal(sentTexts().at(-1), hi('START_ASK_ANIMAL'));
 });
 
 test('"naya" inside a sentence is not a restart', async () => {
@@ -417,6 +420,9 @@ for (const [said, sign] of [
   test(`danger words "${said}": first aid for ${sign}, then call 1962`, async () => {
     fakes.outbox.length = 0;
     await text(said);
+    assert.deepEqual(sentTexts(), [hi('EMERGENCY_ASK_ANIMAL')], 'the animal first, nothing else yet');
+    fakes.outbox.length = 0;
+    await tap('ANIMAL_cattle', 'list');
     assert.deepEqual(sentTexts().slice(0, 2), [aid(sign), hi('DANGER_CALL_1962')]);
     assert.equal((await farmer()).convState, 'IDLE');
   });
@@ -588,9 +594,34 @@ test('call-back: without the farmer\'s consent nobody is asked to call (heads-up
   assert.equal((await Case.findById(c._id)).callback, undefined);
 });
 
+test('animal first: a bare "hi" asks "which animal is sick?", then the problem list', async () => {
+  fakes.outbox.length = 0;
+  await text('Hi');
+  assert.deepEqual(sentTexts(), [hi('START_ASK_ANIMAL')]);
+  assert.equal((await farmer()).convState, 'AWAITING_ANIMAL');
+  await tap('ANIMAL_buffalo', 'list');
+  assert.equal((await farmer()).convState, 'AWAITING_PROBLEM');
+  const { isGreeting } = await import('../../src/b/receptionist/keywords.js');
+  for (const g of ['hi', 'Hello!', 'namaste', 'नमस्ते', 'ನಮಸ್ಕಾರ']) assert.ok(isGreeting(g), g);
+  for (const g of ['hi meri gaay bimar hai', 'bukhar']) assert.ok(!isGreeting(g), g);
+});
+
+test('emergency: any reply that is not an animal still gets first aid and 1962 at once', async () => {
+  fakes.outbox.length = 0;
+  await text('gaay ka pet phool gaya');
+  assert.deepEqual(sentTexts(), [hi('EMERGENCY_ASK_ANIMAL')]);
+  fakes.outbox.length = 0;
+  await text('jaldi karo');
+  assert.ok(sentTexts().includes(hi('DANGER_CALL_1962')));
+  assert.equal((await farmer()).convState, 'IDLE');
+});
+
 test('a snake bite is an emergency: first aid (poisoning group), then 1962', async () => {
   fakes.outbox.length = 0;
   await text('bakri ko saanp ne kaata');
+  assert.equal(sentTexts().at(-1), hi('EMERGENCY_ASK_ANIMAL'), 'the animal first');
+  fakes.outbox.length = 0;
+  await tap('ANIMAL_goat', 'list');
   assert.deepEqual(sentTexts().slice(0, 2), [aid('POISONING'), hi('DANGER_CALL_1962')]);
   assert.equal(fakes.firstAidCalls.at(-1).text, 'bakri ko saanp ne kaata', 'the words go to the library search (snake-bite entry)');
 });

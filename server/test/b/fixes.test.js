@@ -36,6 +36,7 @@ beforeEach(async () => {
 test('emergency with no para-vet: call 1962, and no claim that one was told', async () => {
   await addFarmer();
   await text('my cow is bleeding');
+  await tap('ANIMAL_cattle');
   assert.ok(sentTexts().includes(hi('DANGER_CALL_1962')));
   assert.ok(!sentTexts().includes(hi('PARAVET_TOLD')));
 });
@@ -44,6 +45,7 @@ test('emergency with a para-vet who was really told: the farmer is told so', asy
   await addParavet();
   await addFarmer();
   await text('my cow is bleeding');
+  await tap('ANIMAL_cattle');
   assert.ok(sent(PARAVET).length > 0);
   assert.ok(sentTexts().includes(hi('PARAVET_TOLD')));
 });
@@ -53,6 +55,7 @@ test('emergency and the para-vet cannot be reached: no claim that one was told',
   await addFarmer();
   fakes.unreachable.add(PARAVET);
   await text('my cow is bleeding');
+  await tap('ANIMAL_cattle');
   assert.ok(sentTexts().includes(hi('DANGER_CALL_1962')));
   assert.ok(!sentTexts().includes(hi('PARAVET_TOLD')));
 });
@@ -88,6 +91,7 @@ for (const said of ['khoon aa raha hai', 'nahi, khoon hai', 'no blood but pet ph
 test('"no blood" outside that question is still treated as danger', async () => {
   await addFarmer();
   await text('no blood');
+  await tap('ANIMAL_cattle');
   assert.ok(sentTexts().includes(hi('DANGER_CALL_1962')));
   assert.equal(deniesBlood('no blood but swollen'), false);
 });
@@ -177,6 +181,7 @@ test('sign-up ignored: an old photo is never mixed into a new problem', async ()
 test('an emergency is never held up by the sign-up reminder', async () => {
   await text('hello');
   await text('my cow is bleeding');
+  await tap('ANIMAL_cattle');
   assert.ok(sentTexts().includes(hi('DANGER_CALL_1962')));
 });
 
@@ -186,6 +191,7 @@ test('emergency: every text goes out before any voice note', async () => {
   await addParavet();
   await addFarmer();
   await text('my cow is bleeding');
+  await tap('ANIMAL_cattle');
   const kinds = sent().map((m) => m.kind);
   const firstAudio = kinds.indexOf('audio');
   assert.ok(firstAudio > 0);

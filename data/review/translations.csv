@@ -130,7 +130,7 @@ GUIDE_OTHER,YES (vet must review),"Keep the animal in shade with clean water and
 ASK_MEDICINE_PHOTO,,"📷 You said a medicine was given. Send a photo of its label, or type its name.
 No medicine given? Tap No medicine.",,1024,,,,,
 BTN_NO_MEDICINE,,No medicine,,20,,,,,
-RESTARTED,,"👍 Starting fresh. Send a medicine photo, or tell me what is wrong with your animal.",,1024,,,,,
+RESTARTED,,👍 Starting fresh.,,1024,,,,,
 FIRST_AID_ONLY,YES (vet must review),⚠️ This is first aid only. Contact a vet.,,1024,,,,,
 FIRST_AID_TITLE,YES (vet must review),🩺 First aid: {title},{title},1024,,,,,
 FIRST_AID_SOURCE,YES (vet must review),📖 Source: {source},{source},1024,,,,,
@@ -165,3 +165,6 @@ PACK_MILK_DAYS,,"• Milk: wait {milkDays} days after the last dose (printed: ""
 PACK_MILK_UNCLEAR,,"• Milk: the pack says ""{printed}"", but we could not read a clear number of days.",{printed},1024,,,,,
 PACK_MILK_UNREADABLE,,• Milk waiting period: we could not read it on the pack.,,1024,,,,,
 PACK_CONFIRM_VET,,Confirm with a vet.,,1024,,,,,
+START_ASK_ANIMAL,,"🐄 Which animal is sick?
+You can also send a photo of the medicine at any time.",,1024,,,,,
+EMERGENCY_ASK_ANIMAL,,🚨 This sounds urgent. Which animal is it? First aid comes next.,,1024,,,,,

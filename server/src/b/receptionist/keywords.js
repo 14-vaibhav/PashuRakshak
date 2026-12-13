@@ -138,6 +138,14 @@ export function mentionsMedicine(text) {
 // "Start over" words: the WHOLE message must be one of these (so "naya problem hai" is still a problem).
 const RESTART = /^(naya|nayaa|नया|naya shuru|नया शुरू|restart|start again|start over|reset|ಹೊಸದು|ಮತ್ತೆ ಶುರು)$/;
 
+// Greetings: the WHOLE message must be one of these. DRAFT list: review with a native speaker.
+const GREETING = /^(hi+|hello|helo|hey|namaste|namaskar|namaskara|ram ram|jai shri krishna|नमस्ते|नमस्कार|राम राम|ನಮಸ್ಕಾರ|start)$/;
+
+/** True when the message is only a greeting (no problem in it). */
+export function isGreeting(text) {
+  return GREETING.test(String(text ?? '').trim().toLowerCase().replace(/[.!।,]+$/, ''));
+}
+
 /** True when the farmer wants to start the chat over. */
 export function isRestart(text) {
   return RESTART.test(String(text ?? '').trim().toLowerCase().replace(/[.!।]+$/, ''));

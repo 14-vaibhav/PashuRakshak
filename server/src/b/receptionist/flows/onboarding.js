@@ -1,7 +1,7 @@
-// Owned by B. First contact: language -> village -> consent to share -> ask for a photo.
+// Owned by B. First contact: language -> village -> consent to share -> "which animal is sick?".
 import { Farmer, Case } from '../../db/models.js';
 import { LANGS } from '../../../shared/constants.js';
-import { askLanguage, askVillage, askConsent, say, loadVillages } from '../messages.js';
+import { askLanguage, askVillage, askConsent, askAnimal, loadVillages } from '../messages.js';
 import { setState, ctxOf } from '../state.js';
 
 export async function startOnboarding(farmer) {
@@ -9,13 +9,15 @@ export async function startOnboarding(farmer) {
   await setState(farmer, 'IDLE', {});
 }
 
-/** Asks the next missing onboarding question, or for a photo when everything is known. */
+/** Asks the next missing onboarding question, or which animal is sick when everything is known. */
 async function nextStep(farmer) {
   if (!farmer.village) return askVillage(farmer);
   if (farmer.consentToShare === undefined || farmer.consentToShare === null) return askConsent(farmer);
   // Signed up after a reminder: handleIncoming now answers the message they sent before it.
   if (farmer.convState === 'IDLE' && ctxOf(farmer).held) return undefined;
-  return say(farmer, 'ASK_PHOTO');
+  // Signed up: straight to "which animal is sick?", then the problem list. A photo still works any time.
+  await askAnimal(farmer, 'START_ASK_ANIMAL');
+  return setState(farmer, 'AWAITING_ANIMAL', { start: true });
 }
 
 /** A farmer using WhatsApp themselves whose village or consent answer is still missing. */

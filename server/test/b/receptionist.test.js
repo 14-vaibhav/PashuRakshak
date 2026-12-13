@@ -68,7 +68,7 @@ beforeEach(async () => {
   await Farmer.create({ phone: PARAVET, role: 'paravet', village: 'Hosahalli', language: 'hi' });
 });
 
-test('first contact: language, village, consent, then ask for a photo', async () => {
+test('first contact: language, village, consent, then "which animal is sick?"', async () => {
   await text('hello');
   assert.deepEqual(sent().at(-1).ids, ['LANG_hi', 'LANG_kn']);
   await tap('LANG_kn');
@@ -76,12 +76,13 @@ test('first contact: language, village, consent, then ask for a photo', async ()
   await tap('VILLAGE_Hosahalli', 'list');
   assert.deepEqual(sent().at(-1).ids, ['CONSENT_YES', 'CONSENT_NO']);
   await tap('CONSENT_YES');
-  assert.equal(sent().at(-1).text, getSentence('ASK_PHOTO', 'kn'));
+  assert.equal(sent().at(-1).text, getSentence('START_ASK_ANIMAL', 'kn'));
+  assert.equal(sent().at(-1).ids.length, 6, 'the animal list');
   const f = await farmer();
   assert.equal(f.language, 'kn');
   assert.equal(f.village, 'Hosahalli');
   assert.equal(f.consentToShare, true);
-  assert.equal(f.convState, 'IDLE');
+  assert.equal(f.convState, 'AWAITING_ANIMAL');
 });
 
 test('photo -> animal -> problem -> symptom questions -> SAFE verdict -> first aid -> doses', async () => {
@@ -291,9 +292,13 @@ test('a closed case keeps its outcome: a later danger word does not rewrite RECO
   await Farmer.updateOne({ phone: PHONE }, { $set: { convContext: { caseId: String(c._id) } } });
   fakes.outbox.length = 0;
   await text('cow is bleeding');
+  assert.equal(sentTexts().at(-1), hi('EMERGENCY_ASK_ANIMAL'), 'the animal first');
+  fakes.outbox.length = 0;
+  await tap('ANIMAL_cattle', 'list');
   assert.deepEqual(sentTexts().slice(0, 2), [aid('BLEEDING'), hi('DANGER_CALL_1962')], 'first aid, then call 1962');
   assert.equal((await Case.findById(c._id)).outcome, 'RECOVERED', 'history not rewritten');
-  assert.equal(sentTexts(PARAVET).at(-1), hi('PARAVET_URGENT', { village: 'Hosahalli', phone: PHONE }));
+  assert.match(sentTexts(PARAVET)[0], /Animal: cattle\. Problem: BLEEDING \/ cow is bleeding/, 'the para-vet gets the new case');
+  assert.equal(await Case.countDocuments({ farmer: c.farmer }), 2, 'the emergency is a new case');
 });
 
 test('a free-text "not better" on day 3 is never taken as BETTER', async () => {

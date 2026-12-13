@@ -10,7 +10,7 @@ import { escalate, latestOpenCase } from './escalate.js';
 import { setState, ctxOf, isStale, STALE_AFTER_MIN } from './state.js';
 import { signFromText, yesNoFromText, isRestart, deniesBlood } from './keywords.js';
 import { startOnboarding, onLanguage, onVillage, onConsent, needsSignUp, askSignUpAgain } from './flows/onboarding.js';
-import { onPhoto, onVoiceStart, onAnimal, onAnimalPick, onMedicineName, onNoMedicine, setProblem } from './flows/treatment.js';
+import { onPhoto, onVoiceStart, onAnimal, onAnimalPick, onMedicineName, onNoMedicine, setProblem, onEmergencyNoAnimal } from './flows/treatment.js';
 import { onDoses, onDoseGap } from './flows/followup.js';
 import { afterProblem, onTriageReply, dangerStop, emergencyFirstAid } from './flows/triage.js';
 import { raiseVillageAlert } from './flows/villageAlert.js';
@@ -172,8 +172,9 @@ async function route(farmer, msg, { isNew, logged }) {
 
   // 1a2. "naya" / "restart": start over from any step. Open cases stay open (their check-ins still come).
   if (msg.type === 'text' && isRestart(msg.text)) {
-    await setState(farmer, 'IDLE', {});
-    return say(farmer, 'RESTARTED');
+    await say(farmer, 'RESTARTED');
+    await askAnimal(farmer, 'START_ASK_ANIMAL');
+    return setState(farmer, 'AWAITING_ANIMAL', { start: true });
   }
 
   // 1b. A shared WhatsApp location: saved on the farmer and their open cases (village map). State unchanged.
@@ -198,15 +199,21 @@ async function route(farmer, msg, { isNew, logged }) {
     const dangerSign = danger.map((g) => DANGER_GROUP_SIGN[g]).find(Boolean);
     const open = ctx.pending && ctx.caseId ? await Case.findOne({ _id: ctx.caseId, status: 'OPEN' }) : null;
     if (open) return dangerStop(farmer, open, dangerSign ?? open.signCategory ?? 'OTHER', ctx.pending);
-    // No medicine waiting: first aid for what was said, then 1962 + para-vet. Recorded on the open case
-    // of this chat, if there is one (escalate closes it), so the dashboard shows what was sent.
+    // A case open in this chat (animal known): first aid for it, then 1962 + para-vet. Recorded on the case
+    // (escalate closes it), so the dashboard shows what was sent.
     const inChat = ctx.caseId ? await Case.findOne({ _id: ctx.caseId, status: 'OPEN' }, '_id').lean() : null;
-    if (inChat) await Case.updateOne({ _id: inChat._id }, { $set: { triageLevel: 'RED' } });
-    return withVoiceLast(async () => {
-      await emergencyFirstAid(farmer, dangerSign ?? 'OTHER', { caseId: inChat?._id, text: said });
-      await setState(farmer, 'IDLE', {});
-      await escalate(farmer, ctx.caseId);
-    });
+    if (inChat) {
+      await Case.updateOne({ _id: inChat._id }, { $set: { triageLevel: 'RED' } });
+      return withVoiceLast(async () => {
+        await emergencyFirstAid(farmer, dangerSign ?? 'OTHER', { caseId: inChat._id, text: said });
+        await setState(farmer, 'IDLE', {});
+        await escalate(farmer, inChat._id);
+      });
+    }
+    // Animal not known: one tap for it, then first aid for that animal, then 1962 (flows/treatment.js).
+    // Any reply that is not an animal gets the same help at once (onEmergencyNoAnimal).
+    await askAnimal(farmer, 'EMERGENCY_ASK_ANIMAL');
+    return setState(farmer, 'AWAITING_ANIMAL', { emergency: { sign: dangerSign ?? 'OTHER', text: said } });
   }
 
   // 4. Buttons that work in any state.
@@ -245,7 +252,9 @@ async function route(farmer, msg, { isNew, logged }) {
     case 'AWAITING_ANIMAL':
       if (id.startsWith('ANIMAL_')) return onAnimal(farmer, id);
       if (id.startsWith('ANIMALPICK_')) return onAnimalPick(farmer, id);
-      return askAnimal(farmer);
+      if (ctxOf(farmer).emergency) return onEmergencyNoAnimal(farmer); // never hold up emergency help
+      if (said && !ctxOf(farmer).voice && !ctxOf(farmer).pending) return onVoiceStart(farmer, said); // keep their words
+      return askAnimal(farmer, ctxOf(farmer).start ? 'START_ASK_ANIMAL' : 'ASK_ANIMAL');
 
     case 'AWAITING_PROBLEM': {
       let sign = null;

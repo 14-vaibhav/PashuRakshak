@@ -7,12 +7,13 @@ import { ANIMALS, LIMITS } from '../../../shared/constants.js';
 import { downloadMedia, readLabel, matchProduct } from '../../../integration/personA.js';
 import { createCase } from '../../db/helpers.js';
 import { scheduleCaseFollowUps } from '../../scheduler/jobs.js';
-import { say, askAnimal, askProblem, sendListQuestion, sendButtonQuestion, askOthersSick } from '../messages.js';
+import { say, askAnimal, askProblem, sendListQuestion, sendButtonQuestion, askOthersSick, withVoiceLast } from '../messages.js';
 import { getSentence } from '../../safety/sentences.js';
 import { setState, ctxOf } from '../state.js';
-import { signFromText, mentionsMedicine } from '../keywords.js';
-import { afterProblem } from './triage.js';
+import { signFromText, mentionsMedicine, isGreeting } from '../keywords.js';
+import { afterProblem, emergencyFirstAid } from './triage.js';
 import { raiseVillageAlert } from './villageAlert.js';
+import { escalate } from '../escalate.js';
 import { askDoses } from './followup.js';
 import { giveVerdict } from './verdict.js';
 
@@ -98,6 +99,11 @@ async function continueWithMedicine(farmer, ctx, pending) {
 /** IDLE + text or audio: open a voice-first case. Ask the animal now. */
 export async function onVoiceStart(farmer, text) {
   if (!String(text ?? '').trim()) return say(farmer, 'ASK_PHOTO');
+  if (isGreeting(text)) {
+    // Just "hi": the same start as after sign-up, "which animal is sick?", then the problem list.
+    await askAnimal(farmer, 'START_ASK_ANIMAL');
+    return setState(farmer, 'AWAITING_ANIMAL', { start: true });
+  }
   await askAnimal(farmer);
   return setState(farmer, 'AWAITING_ANIMAL', { voice: { problemText: text, medicine: mentionsMedicine(text) } });
 }
@@ -138,7 +144,8 @@ export async function onAnimal(farmer, buttonId) {
   const ctx = ctxOf(farmer);
   const owner = await ownerOf(farmer, ctx);
   const existing = await Animal.find({ farmer: owner._id, type: animalType }).sort({ createdAt: 1 }).limit(LIMITS.listRowsMax - 1).lean();
-  if (existing.length) {
+  // An emergency never waits for "which of your animals?": the type is enough for first aid and 1962.
+  if (existing.length && !ctx.emergency) {
     await sendListQuestion(farmer, 'ASK_WHICH_ANIMAL', [
       ...existing.map((a, i) => ({ id: `ANIMALPICK_${a._id}`, title: a.name || `${t(farmer, `ANIMAL_${animalType}`)} ${i + 1}` })),
       { id: 'ANIMALPICK_NEW', key: 'PICK_NEW_ANIMAL' },
@@ -204,8 +211,34 @@ async function proceedWithAnimal(farmer, animalType, animalName) {
     return problemThenQuestions(farmer, c);
   }
 
-  await say(farmer, 'ASK_PHOTO');
-  return setState(farmer, 'IDLE', {});
+  if (ctx.emergency) {
+    // Danger words, animal now known: open the case, first aid for this animal, then 1962 + para-vet.
+    const { sign, text } = ctx.emergency;
+    const signCategory = sign === 'OTHER' ? undefined : sign;
+    const { case: c } = await createCase({ farmer: owner, animalType, animalName, problemText: text, signCategory, reportedBy });
+    await Case.updateOne({ _id: c._id }, { $set: { triageLevel: 'RED' } });
+    if (signCategory && c.village) await raiseVillageAlert({ village: c.village, signCategory });
+    return withVoiceLast(async () => {
+      await emergencyFirstAid(farmer, sign, { caseId: c._id, text });
+      await setState(farmer, 'IDLE', {});
+      await escalate(farmer, c._id);
+    });
+  }
+
+  // Started from "which animal is sick?" (after sign-up or "naya"): the problem list, then the questions.
+  const { case: c } = await createCase({ farmer: owner, animalType, animalName, reportedBy });
+  await scheduleCaseFollowUps(c);
+  return problemThenQuestions(farmer, c);
+}
+
+/** AWAITING_ANIMAL after danger words + a reply that is not an animal: never hold up help, go on without it. */
+export async function onEmergencyNoAnimal(farmer) {
+  const { sign, text } = ctxOf(farmer).emergency;
+  return withVoiceLast(async () => {
+    await emergencyFirstAid(farmer, sign, { text });
+    await setState(farmer, 'IDLE', {});
+    await escalate(farmer);
+  });
 }
 
 /** AWAITING_PROBLEM + SIGN_x (or voice / text mapped to a sign). Returns the sign set. */
