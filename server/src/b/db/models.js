@@ -9,7 +9,10 @@ const { Schema } = mongoose;
 const ref = (model) => ({ type: Schema.Types.ObjectId, ref: model });
 const opts = { timestamps: true, minimize: false };
 
-export const CHANNELS = Object.freeze(['whatsapp', 'sms', 'ivr']);
+export const CHANNELS = Object.freeze(['whatsapp', 'sms', 'ivr', 'web']);
+// A farmer's language. 'en' only for the website chat (B's own addition): the shared LANGS list (A's voice
+// code) stays Hindi and Kannada, and website farmers never get WhatsApp voice notes.
+export const FARMER_LANGS = Object.freeze([...LANGS, 'en']);
 export const CHECKIN_KINDS =Object.freeze(['DOSE', 'DAY1', 'DAY3', 'DAY7', 'WAITING_END']);
 // What a check-in answer can be: BETTER/SAME/WORSE (day 1, 3), YES/NO (day 7), GIVEN (dose).
 export const CHECKIN_ANSWER_VALUES = Object.freeze(['BETTER', 'SAME', 'WORSE', 'YES', 'NO', 'GIVEN']);
@@ -27,7 +30,7 @@ const location = { type: pointSchema, default: undefined };
 const farmerSchema = new Schema({
   phone: { type: String, required: true, unique: true },
   name: String,
-  language: { type: String, enum: LANGS, default: 'hi' },
+  language: { type: String, enum: FARMER_LANGS, default: 'hi' },
   village: String,
   role: { type: String, enum: ROLES, default: 'farmer' },
   linkedParavet: ref('Farmer'),
@@ -37,12 +40,15 @@ const farmerSchema = new Schema({
   convContext: { type: Schema.Types.Mixed, default: {} },
   lastInboundAt: Date,
   location,
-  // How we reach this person. whatsapp = smartphone; sms = basic phone (text); ivr = voice call + keypad.
+  // How we reach this person. whatsapp = smartphone; sms = basic phone (text); ivr = voice call + keypad;
+  // web = the website chat (replies are read from the message log; the browser speaks them).
   channel: { type: String, enum: CHANNELS, default: 'whatsapp' },
   // Set when a para-vet registered this farmer for them (assisted mode): no self-onboarding needed.
   onboardedBy: ref('Farmer'),
   // The option ids of the last question sent, so a reply "2" works on any phone (no buttons needed).
   lastOptions: { type: [String], default: undefined },
+  // Website chat only: the secret the browser keeps to reach this chat (stored hashed, never shown).
+  webTokenHash: { type: String, index: { unique: true, sparse: true }, select: false },
 }, opts);
 
 const animalSchema = new Schema({

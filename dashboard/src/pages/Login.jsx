@@ -107,6 +107,9 @@ export default function Login({ onSignedIn }) {
         <p className="mt-6 border-t border-slate-200 pt-5 text-sm text-slate-600">
           Dairy or milk buyer? <Link to="/verify" className="font-semibold text-emerald-700 hover:underline">Check a milk waiting-period record</Link> without signing in.
         </p>
+        <p className="mt-2 text-sm text-slate-600">
+          Farmer? <a href="/chat" className="font-semibold text-emerald-700 hover:underline">Chat with PashuRakshak</a> in English, Hindi or Kannada.
+        </p>
       </div>
     </div>
   );

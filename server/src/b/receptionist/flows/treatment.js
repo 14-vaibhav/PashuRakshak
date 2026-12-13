@@ -34,7 +34,8 @@ async function pendingVoiceCase(ctx) {
 /** IDLE / AWAITING_PHOTO_RETRY (or any state) + image. */
 export async function onPhoto(farmer, msg) {
   const ctx = ctxOf(farmer);
-  const photoPath = await downloadMedia(msg.mediaId);
+  // The website chat uploads the photo itself (api/webchat.js): no WhatsApp download.
+  const photoPath = msg.mediaPath ?? await downloadMedia(msg.mediaId);
   const read = await readLabel(photoPath);
 
   if (!read.ok) {
