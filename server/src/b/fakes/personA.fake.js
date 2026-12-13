@@ -183,11 +183,22 @@ export async function interpretReply({ text, lang, options }) {
   return { optionId: null, confidence: 0 };
 }
 
-// Sourced first aid. Fake: a fixed entry per sign; sign OTHER / none -> the GENERAL entry,
-// unless the text contains "fakeword" (then a search hit). Real one: src/a/firstaid/findFirstAid.js.
+// Sourced first aid. A's REAL library is used even in fake mode: it is free and offline (data/firstaid.json,
+// FAO-sourced steps; its paid AI search is skipped without a key and the problem/animal tree is used), so a
+// test-mode demo shows real first-aid steps, never placeholders. Tests switch to the stand-in below with
+// useStandInFirstAid() (test/b/_setup.js): a fixed entry per sign; sign OTHER / none -> the GENERAL entry,
+// unless the text contains "fakeword" (then a search hit).
+let standInFirstAid = false;
+export function useStandInFirstAid(on = true) {
+  standInFirstAid = on;
+}
 export const firstAidCalls = [];
 export async function findFirstAid({ sign, animal, age, level, text, lang }) {
   firstAidCalls.push({ sign, animal, age, level, text, lang });
+  if (!standInFirstAid) {
+    const real = await import('../../a/firstaid/findFirstAid.js');
+    return real.findFirstAid({ sign, animal, age, level, text, lang });
+  }
   if (/fakeword/i.test(String(text ?? ''))) {
     return { id: 'FAKE_SEARCH', how: 'SEARCH', score: 0.8, title: 'Fake search hit', steps: ['Search step 1', 'Search step 2', 'Search step 3'], source: 'Fake Source, p. 2' };
   }

@@ -10,6 +10,7 @@ const { MongoMemoryServer } = await import('mongodb-memory-server');
 const mongoose = (await import('mongoose')).default;
 const { useScheduler } = await import('../../src/b/scheduler/agenda.js');
 const fakes = await import('../../src/b/fakes/personA.fake.js');
+fakes.useStandInFirstAid(); // tests check B's wiring with fixed stand-in entries (the real library is tested by A)
 
 let mongo = null;
 
