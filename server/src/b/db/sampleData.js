@@ -54,6 +54,34 @@ const SAMPLES = [
   [3, 'buffalo', 'UDDER', 28, 'RECOVERED', 'SAFE'],
 ];
 
+// The medicine each sample case shows, by productId in data/products.json (real brands from company
+// catalogues), so the demo shows real medicine names. Only a record of what a sample farmer gave: never
+// advice. The verdicts above stay made up (no salt is vet-checked yet). The BANNED sample is a label with
+// only the salt name: no product in the list has a banned salt.
+const SAMPLE_MEDICINES = [
+  'PRD-00113', 'PRD-00004', 'PRD-00053', 'PRD-00109', 'PRD-00093',
+  'PRD-00006', 'PRD-00057', 'PRD-00005', 'PRD-00017', 'PRD-00088',
+  'PRD-00001', 'PRD-00045', 'PRD-00103', 'PRD-00003', { salt: 'SALT-0044' },
+  'PRD-00027', 'PRD-00087', 'PRD-00050', 'PRD-00016', 'PRD-00014',
+];
+
+/** { productId, saltIds, label } for sample case i. Falls back to a placeholder if the lists change. */
+export function sampleMedicine(i) {
+  const read = (f) => {
+    try { return JSON.parse(fs.readFileSync(path.join(config.paths.data, f), 'utf8')); } catch { return []; }
+  };
+  const salts = new Map(read('salts.json').map((s) => [s.saltId, s]));
+  const pick = SAMPLE_MEDICINES[i];
+  const saltNames = (ids) => ids.map((id) => salts.get(id)?.name).filter(Boolean).join(' + ') || undefined;
+  if (pick?.salt && salts.has(pick.salt)) {
+    const name = salts.get(pick.salt).name;
+    return { productId: null, saltIds: [pick.salt], label: { brand: name, salt: name } };
+  }
+  const p = read('products.json').find((x) => x.productId === pick);
+  if (p) return { productId: p.productId, saltIds: p.saltIds, label: { brand: p.brand, salt: saltNames(p.saltIds), strength: p.strength } };
+  return { productId: null, saltIds: [], label: { brand: `Sample medicine ${String.fromCharCode(65 + (i % 6))}` } };
+}
+
 // Made-up symptom answers for a sample case. The level comes from the real rules (flows/triage.js).
 const CALM = { AGE: 'ADULT', SINCE: 'TODAY', EATING: 'YES', STANDING: 'YES', SHIVERING: 'NO', DUNG_BLOOD: 'NO', MILK_CLOTS: 'NO', LEG_WEIGHT: 'YES' };
 const WORRYING = { ...CALM, SINCE: 'FEW_DAYS', EATING: 'LITTLE', SHIVERING: 'YES' };
@@ -143,9 +171,8 @@ export async function seedSampleData({ now = new Date(), paravetPhone } = {}) {
     });
     const milk = verdict === 'SAFE' && ['cattle', 'buffalo', 'goat', 'sheep'].includes(type) ? 3 : null;
     await Treatment.create({
-      case: c._id, productId: null, saltIds: [], verdict,
+      case: c._id, ...sampleMedicine(i), verdict,
       reasons: verdict === 'SAFE' ? [] : [`${verdict}:SAMPLE`],
-      label: { brand: `Sample medicine ${String.fromCharCode(65 + (i % 6))}` },
       waitingDays: { milk, meat: null, egg: null },
       givenAt: openedAt,
       lastDoseAt: openedAt,
