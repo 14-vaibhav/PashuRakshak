@@ -57,4 +57,7 @@ export const testSalt = (over = {}) => ({
 });
 
 fakes.setFakeLogging(false);
-export { fakes, mongoose };
+// Questions read aloud are off in most tests (they check the buttons); the voice tests switch it on.
+const { voiceQuestions } = await import('../../src/b/receptionist/messages.js');
+voiceQuestions.on = false;
+export { fakes, mongoose, voiceQuestions };

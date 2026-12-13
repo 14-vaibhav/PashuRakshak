@@ -264,6 +264,7 @@ async function route(farmer, msg, { isNew, logged }) {
       return askAnimal(farmer, ctxOf(farmer).start ? 'START_ASK_ANIMAL' : 'ASK_ANIMAL');
 
     case 'AWAITING_PROBLEM': {
+      if (id.startsWith('ANIMAL_') || id.startsWith('ANIMALPICK_')) return undefined; // the animal was already chosen
       let sign = null;
       if (id === 'SIGN_EMERGENCY') return askEmergency(farmer); // state unchanged: the next tap is the sign
       if (id.startsWith('SIGN_')) sign = id.slice('SIGN_'.length);

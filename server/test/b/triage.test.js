@@ -3,7 +3,7 @@ import test, { before, after, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { startDb, stopDb, clearDb, recordingScheduler, useTestSalts, testSalt, fakes } from './_setup.js';
+import { startDb, stopDb, clearDb, recordingScheduler, useTestSalts, testSalt, fakes, voiceQuestions } from './_setup.js';
 
 const { handleIncoming } = await import('../../src/b/index.js');
 const { Farmer, Case } = await import('../../src/b/db/models.js');
@@ -594,11 +594,13 @@ test('call-back: without the farmer\'s consent nobody is asked to call (heads-up
   assert.equal((await Case.findById(c._id)).callback, undefined);
 });
 
-test('animal first: a bare "hi" asks "which animal is sick?", then the problem list', async () => {
+test('animal first: a bare "hi" asks "which animal is sick?", then the problem list', async (t) => {
+  voiceQuestions.on = true;
+  t.after(() => { voiceQuestions.on = false; });
   fakes.outbox.length = 0;
   await text('Hi');
   assert.deepEqual(sentTexts(), [hi('START_ASK_ANIMAL')]);
-  assert.deepEqual(sent().map((m) => m.kind), ['audio', 'list'], 'the question is also read aloud, just before the list');
+  assert.deepEqual(sent().map((m) => m.kind), ['list', 'audio'], 'the list at once, then the question read aloud');
   assert.equal((await farmer()).convState, 'AWAITING_ANIMAL');
   await tap('ANIMAL_buffalo', 'list');
   assert.equal((await farmer()).convState, 'AWAITING_PROBLEM');
@@ -662,6 +664,24 @@ test('"bhasha" from any step: the language buttons again; the tap switches to Ka
   const { isLanguageChange } = await import('../../src/b/receptionist/keywords.js');
   for (const w of ['bhasha', 'Language', 'भाषा', 'ಭಾಷೆ', 'change language']) assert.ok(isLanguageChange(w), w);
   for (const w of ['bhasha nahi samjha', 'meri bhasha hindi hai']) assert.ok(!isLanguageChange(w), w);
+});
+
+test('a second tap on an earlier question is ignored, not answered by asking again', async () => {
+  await text('hi');
+  await tap('ANIMAL_cattle', 'list');
+  fakes.outbox.length = 0;
+  await tap('ANIMAL_cattle', 'list'); // the animal list tapped again
+  assert.equal(sent().length, 0, 'nothing sent');
+  assert.equal((await farmer()).convState, 'AWAITING_PROBLEM');
+  await tap('SIGN_SKIN', 'list');
+  const first = lastIds()[0];
+  await tap(first);
+  const now = lastIds();
+  fakes.outbox.length = 0;
+  await tap(first); // the first question's button again
+  assert.equal(sent().length, 0, 'nothing sent');
+  await tap(now[0]);
+  assert.notDeepEqual(lastIds(), now, 'the questions go on');
 });
 
 test('a snake bite is an emergency: first aid (poisoning group), then 1962', async () => {

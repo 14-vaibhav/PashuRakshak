@@ -174,8 +174,10 @@ export async function onTriageReply(farmer, { id, said }) {
 
   const q = tri.queue[0];
   let answer = await readAnswer(farmer, q, { id, said });
+  // A second tap on an earlier question's button (slow phone, or tapped twice): already answered, ignore it.
+  if (!answer && id?.startsWith('TRI_') && !id.startsWith(`TRI_${q}_`)) return undefined;
   if (!answer) {
-    // A tap on an older question's button, or words we could not read: ask again (then skip, never guess).
+    // Words we could not read: ask again (then skip, never guess).
     if (id || tri.unclear + 1 < MAX_UNCLEAR) {
       await askQuestion(farmer, q);
       return setState(farmer, 'AWAITING_TRIAGE', { ...ctx, triage: { ...tri, unclear: id ? tri.unclear : tri.unclear + 1 } });

@@ -242,12 +242,16 @@ export async function sayPackInfo(farmer, label) {
   return text;
 }
 
+// Questions read aloud: on for farmers. Tests that do not check voice notes switch it off (_setup.js).
+export const voiceQuestions = { on: true };
+
 /**
- * A question read aloud before its buttons / list: the question, then the choices, in the farmer's
+ * A question read aloud after its buttons / list: the question, then the choices, in the farmer's
  * language only (sentences.json, never made up). Voice failures are logged, never thrown.
  * Not for the language question (no language yet) or para-vets.
  */
 async function askAloud(farmer, key, choices = []) {
+  if (!voiceQuestions.on) return;
   if (farmer.role && farmer.role !== 'farmer') return; // para-vets and vets read; farmers also hear
   const lang = farmer.language || 'hi';
   const words = choices.map((c) => (c.key ? getSentence(c.key, lang) : c.title)).filter(Boolean);
@@ -273,8 +277,7 @@ export function loadVillages() {
 }
 
 export const askVillage = async (farmer) => {
-  await askAloud(farmer, 'ASK_VILLAGE');
-  return sendList(
+  const id = await sendList(
     farmer.phone,
     tb(farmer, 'ASK_VILLAGE'),
     t(farmer, 'BTN_CHOOSE'),
@@ -284,49 +287,55 @@ export const askVillage = async (farmer) => {
       description: v.district,
     })),
   );
+  await askAloud(farmer, 'ASK_VILLAGE'); // after the buttons, so they show at once
+  return id;
 };
 
 export const askConsent = async (farmer) => {
-  await askAloud(farmer, 'ASK_CONSENT', [{ key: 'BTN_YES' }, { key: 'BTN_NO' }]);
-  return sendButtons(farmer.phone, tb(farmer, 'ASK_CONSENT'), [
+  const id = await sendButtons(farmer.phone, tb(farmer, 'ASK_CONSENT'), [
     { id: 'CONSENT_YES', title: title(farmer, 'BTN_YES', LIMITS.buttonTitleMax) },
     { id: 'CONSENT_NO', title: title(farmer, 'BTN_NO', LIMITS.buttonTitleMax) },
   ]);
+  await askAloud(farmer, 'ASK_CONSENT', [{ key: 'BTN_YES' }, { key: 'BTN_NO' }]); // after the buttons, so they show at once
+  return id;
 };
 
 // key: ASK_ANIMAL, or START_ASK_ANIMAL (after sign-up / "naya") / EMERGENCY_ASK_ANIMAL (danger words).
 export const askAnimal = async (farmer, key = 'ASK_ANIMAL') => {
-  await askAloud(farmer, key, ANIMALS.map((a) => ({ key: `ANIMAL_${a}` })));
-  return sendList(
+  const id = await sendList(
     farmer.phone,
     tb(farmer, key),
     t(farmer, 'BTN_CHOOSE'),
     ANIMALS.map((a) => ({ id: `ANIMAL_${a}`, title: title(farmer, `ANIMAL_${a}`, LIMITS.listRowTitleMax) })),
     { key },
   );
+  await askAloud(farmer, key, ANIMALS.map((a) => ({ key: `ANIMAL_${a}` }))); // after the buttons, so they show at once
+  return id;
 };
 
 export const askProblem = async (farmer) => {
-  await askAloud(farmer, 'ASK_PROBLEM', MAIN_PROBLEMS.map((x) => ({ key: `SIGN_${x}` })));
-  return sendList(
+  const id = await sendList(
     farmer.phone,
     tb(farmer, 'ASK_PROBLEM'),
     t(farmer, 'BTN_CHOOSE'),
     MAIN_PROBLEMS.map((x) => ({ id: `SIGN_${x}`, title: title(farmer, `SIGN_${x}`, LIMITS.listRowTitleMax) })),
     { key: 'ASK_PROBLEM' },
   );
+  await askAloud(farmer, 'ASK_PROBLEM', MAIN_PROBLEMS.map((x) => ({ key: `SIGN_${x}` }))); // after the buttons, so they show at once
+  return id;
 };
 
 /** "Emergency" was tapped: the emergency signs. Every one of them escalates. */
 export const askEmergency = async (farmer) => {
-  await askAloud(farmer, 'ASK_EMERGENCY', EMERGENCY_SIGNS.map((x) => ({ key: `SIGN_${x}` })));
-  return sendList(
+  const id = await sendList(
     farmer.phone,
     tb(farmer, 'ASK_EMERGENCY'),
     t(farmer, 'BTN_CHOOSE'),
     EMERGENCY_SIGNS.map((x) => ({ id: `SIGN_${x}`, title: title(farmer, `SIGN_${x}`, LIMITS.listRowTitleMax) })),
     { key: 'ASK_EMERGENCY' },
   );
+  await askAloud(farmer, 'ASK_EMERGENCY', EMERGENCY_SIGNS.map((x) => ({ key: `SIGN_${x}` }))); // after the buttons, so they show at once
+  return id;
 };
 
 /**
@@ -334,14 +343,15 @@ export const askEmergency = async (farmer) => {
  * Row titles come from sentences.json in the farmer's language (never made up).
  */
 export const sendListQuestion = async (farmer, questionKey, rows) => {
-  await askAloud(farmer, questionKey, rows);
-  return sendList(
+  const id = await sendList(
     farmer.phone,
     tb(farmer, questionKey),
     t(farmer, 'BTN_CHOOSE'),
     rows.map((r) => ({ id: r.id, title: r.title ? clip(r.title, LIMITS.listRowTitleMax) : title(farmer, r.key, LIMITS.listRowTitleMax) })),
     { key: questionKey },
   );
+  await askAloud(farmer, questionKey, rows); // after the buttons, so they show at once
+  return id;
 };
 
 /**
@@ -349,13 +359,14 @@ export const sendListQuestion = async (farmer, questionKey, rows) => {
  * sendButtonQuestion(farmer, 'TRIAGE_EATING', [{ id, key }, ...]). Titles come from sentences.json.
  */
 export const sendButtonQuestion = async (farmer, questionKey, rows) => {
-  await askAloud(farmer, questionKey, rows);
-  return sendButtons(
+  const id = await sendButtons(
     farmer.phone,
     tb(farmer, questionKey),
     rows.map((r) => ({ id: r.id, title: r.title ? clip(r.title, LIMITS.buttonTitleMax) : title(farmer, r.key, LIMITS.buttonTitleMax) })),
     { key: questionKey },
   );
+  await askAloud(farmer, questionKey, rows); // after the buttons, so they show at once
+  return id;
 };
 
 /** Assisted mode: the para-vet confirms the farmer agreed to share (recorded on the farmer, not the para-vet). */
@@ -366,10 +377,11 @@ export const askProxyConsent = (paravet, farmerPhone) =>
   ]);
 
 export const askOthersSick = async (farmer) => {
-  await askAloud(farmer, 'ASK_OTHERS_SICK');
-  return sendButtons(farmer.phone, tb(farmer, 'ASK_OTHERS_SICK'), [
+  const id = await sendButtons(farmer.phone, tb(farmer, 'ASK_OTHERS_SICK'), [
     { id: 'OTHERS_SICK', title: title(farmer, 'BTN_OTHERS_SICK', LIMITS.buttonTitleMax) },
   ], { key: 'ASK_OTHERS_SICK' });
+  await askAloud(farmer, 'ASK_OTHERS_SICK'); // after the buttons, so they show at once
+  return id;
 };
 
 const betterSameWorse = (farmer) => [
