@@ -13,6 +13,12 @@ export function loadSalts(file = path.join(config.paths.data, 'salts.json')) {
   return saltsById;
 }
 
+/** One salt from data/salts.json (name, class, ...), or null. */
+export function saltById(id) {
+  if (!saltsById) loadSalts();
+  return saltsById.get(id) ?? null;
+}
+
 const currentMonth = (now) =>
   `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
 

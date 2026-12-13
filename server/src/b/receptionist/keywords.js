@@ -76,10 +76,30 @@ const PREGNANT = /pregnant|ga+bh[ia]n|gyabhin|garbh|गाभिन|गर्भ
 const YOUNG = /\byoung\b|calf|\bkid\b|lamb|piglet|baby|bachh|bachch|bachd|bachiya|chhot|बच्च|बछ|बछिया|छोट|ಕರು|ಮರಿ|ಚಿಕ್ಕ/;
 const ADULT = /adult|grown|\bbadi\b|\bbada\b|\bbari\b|बड़ी|बड़ा|ವಯಸ್ಕ|ದೊಡ್ಡ/;
 
+// "4 days", "char din se", "चार दिन", "4 ದಿನ": a number of days, as farmers often say it in voice notes.
+// DRAFT number words: review with a native speaker.
+const NUMBER_WORDS = {
+  one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10,
+  ek: 1, do: 2, teen: 3, tin: 3, char: 4, chaar: 4, paanch: 5, panch: 5, chhe: 6, che: 6, saat: 7, aath: 8, nau: 9, das: 10,
+  'एक': 1, 'दो': 2, 'तीन': 3, 'चार': 4, 'पांच': 5, 'पाँच': 5, 'छह': 6, 'छः': 6, 'सात': 7, 'आठ': 8, 'नौ': 9, 'दस': 10,
+  'ಒಂದು': 1, 'ಎರಡು': 2, 'ಮೂರು': 3, 'ನಾಲ್ಕು': 4, 'ಐದು': 5, 'ಆರು': 6, 'ಏಳು': 7, 'ಎಂಟು': 8, 'ಒಂಬತ್ತು': 9, 'ಹತ್ತು': 10,
+};
+const DAYS_RE = /(?:^|[\s,.])(\d{1,2}|[^\s\d,.]+)\s*(?:-\s*\d{1,2}\s*)?(?:days?|dino?|din|दिनों|दिन|ದಿನಗಳಿಂದ|ದಿನದಿಂದ|ದಿನ)(?=$|[\s,.])/;
+
+/** The number of days in "4 days" / "char din se", or null. */
+export function daysSaid(s) {
+  const m = DAYS_RE.exec(` ${s}`);
+  if (!m) return null;
+  const n = /^\d+$/.test(m[1]) ? Number(m[1]) : NUMBER_WORDS[m[1]];
+  return Number.isInteger(n) ? n : null;
+}
+
 export function triageAnswerFromText(kind, text) {
   const s = String(text ?? '').trim().toLowerCase();
   if (!s) return null;
   if (kind === 'SINCE') {
+    const days = daysSaid(s);
+    if (days !== null) return days === 0 ? 'TODAY' : days <= 3 ? 'FEW_DAYS' : 'LONG';
     if (LONG.test(s)) return 'LONG';
     if (FEW_DAYS.test(s)) return 'FEW_DAYS';
     if (TODAY.test(s)) return 'TODAY';

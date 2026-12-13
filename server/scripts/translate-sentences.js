@@ -57,6 +57,15 @@ export function workList(sentences, { langs = ['hi', 'kn'], only = null, force =
   return jobs;
 }
 
+/** Words people must type exactly ("FOR 3210 2", "VERIFY PR-..."): a translation must keep them. */
+export const commandWordsOf = (en) => [...new Set(String(en).match(/\b(FOR|VERIFY|NAYA)\b/g) ?? [])];
+
+/** The translator sometimes capitalises a placeholder ({brand} -> {Brand}): put back the English spelling. */
+export function samePlaceholderCase(out, en) {
+  const names = new Map((String(en).match(/\{\w+\}/g) ?? []).map((p) => [p.toLowerCase(), p]));
+  return String(out ?? '').replace(/\{\w+\}/g, (p) => names.get(p.toLowerCase()) ?? p);
+}
+
 /**
  * Translates the work list with translate(text, lang). Returns a NEW sentences object plus a report.
  * Never throws for one bad line: it is reported and keeps its old text.
@@ -73,8 +82,14 @@ export async function translateAll(sentences, jobs, translate) {
       report.skipped.push(`${key}/${lang}: ${err.message}`);
       continue;
     }
+    out = samePlaceholderCase(out, en);
     if (placeholdersOf(out) !== placeholdersOf(en)) {
       report.skipped.push(`${key}/${lang}: placeholders changed (${placeholdersOf(en) || 'none'} -> ${placeholdersOf(out) || 'none'})`);
+      continue;
+    }
+    const lost = commandWordsOf(en).filter((w) => !out.includes(w));
+    if (lost.length) {
+      report.skipped.push(`${key}/${lang}: lost the command word ${lost.join(', ')} (farmers and para-vets type it)`);
       continue;
     }
     if (out.length > maxCharsFor(key)) {

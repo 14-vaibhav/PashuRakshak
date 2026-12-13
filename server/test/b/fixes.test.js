@@ -5,7 +5,7 @@ import { startDb, stopDb, clearDb, recordingScheduler, useTestSalts, testSalt, f
 
 const { handleIncoming } = await import('../../src/b/index.js');
 const { Farmer, Case } = await import('../../src/b/db/models.js');
-const { getSentence } = await import('../../src/b/safety/sentences.js');
+const { getSentence, bilingual } = await import('../../src/b/safety/sentences.js');
 const { deniesBlood } = await import('../../src/b/receptionist/keywords.js');
 
 const PHONE = '919876543210';
@@ -16,7 +16,7 @@ const tap = (buttonId) => handleIncoming(msg({ type: 'button', buttonId, text: b
 const text = (t) => handleIncoming(msg({ type: 'text', text: t }));
 const sent = (to = PHONE) => fakes.outbox.filter((m) => m.to === to);
 const sentTexts = (to = PHONE) => sent(to).map((m) => m.text).filter(Boolean);
-const hi = (key, vars) => getSentence(key, 'hi', vars);
+const hi = (key, vars) => bilingual(key, 'hi', vars); // what the farmer reads: Hindi + the English meaning
 const farmer = () => Farmer.findOne({ phone: PHONE }).lean();
 const addParavet = () => Farmer.create({ phone: PARAVET, role: 'paravet', village: 'Hosahalli', language: 'hi' });
 const addFarmer = (over = {}) => Farmer.create({ phone: PHONE, language: 'hi', village: 'Hosahalli', consentToShare: true, lastInboundAt: new Date(), ...over });
@@ -191,6 +191,7 @@ test('emergency: every text goes out before any voice note', async () => {
   await addParavet();
   await addFarmer();
   await text('my cow is bleeding');
+  fakes.outbox.length = 0; // the animal question (and its voice note) came before the emergency
   await tap('ANIMAL_cattle');
   const kinds = sent().map((m) => m.kind);
   const firstAudio = kinds.indexOf('audio');

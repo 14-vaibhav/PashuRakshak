@@ -10,7 +10,7 @@ const { Farmer, Case, Alert, Message } = await import('../../src/b/db/models.js'
 const { createUser } = await import('../../src/b/api/auth.js');
 const { seedSampleData } = await import('../../src/b/db/sampleData.js');
 const { runJob } = await import('../../src/b/scheduler/jobs.js');
-const { getSentence } = await import('../../src/b/safety/sentences.js');
+const { getSentence, bilingual } = await import('../../src/b/safety/sentences.js');
 const { useBasicPhoneTransport } = await import('../../src/b/receptionist/messages.js');
 const { raiseVillageAlert } = await import('../../src/b/receptionist/flows/villageAlert.js');
 
@@ -18,7 +18,7 @@ const PHONE = '919811100021';
 const PV1 = '919800000061';
 const PV2 = '919800000062';
 const BASIC = '919876543210';
-const hi = (k, v) => getSentence(k, 'hi', v);
+const hi = (k, v) => bilingual(k, 'hi', v); // what the farmer reads: Hindi + the English meaning
 const sent = (to) => fakes.outbox.filter((m) => m.to === to);
 const texts = (to) => sent(to).map((m) => m.text);
 let n = 0;
@@ -142,7 +142,7 @@ test('call-back: a late "I\'ll call" counts, even after everyone was asked', asy
   assert.equal((await Case.findById(c._id)).callback.status, 'GAVE_UP');
   fakes.outbox.length = 0;
   await from(PV1).tap(`VETCALL_YES_${c._id}`);
-  assert.equal(texts(PV1).at(-1), hi('VETCALL_THANKS', { phone: PHONE }), 'never "already being helped" when nobody is helping');
+  assert.equal(texts(PV1).at(-1), getSentence('VETCALL_THANKS', 'hi', { phone: PHONE }), 'never "already being helped" when nobody is helping');
   assert.ok(texts(PHONE).includes(hi('VET_WILL_CALL')));
   const saved = await Case.findById(c._id);
   assert.equal(saved.callback.status, 'ACCEPTED');
@@ -158,7 +158,7 @@ test('call-back: the first vet says yes while the second is being asked; the sec
   await from(PV1).tap(`VETCALL_YES_${c._id}`);
   await from(PV2).tap(`VETCALL_YES_${c._id}`);
   assert.equal(String((await Case.findById(c._id)).callback.by), String(v1._id));
-  assert.equal(texts(PV2).at(-1), hi('VETCALL_TAKEN'));
+  assert.equal(texts(PV2).at(-1), getSentence('VETCALL_TAKEN', 'hi'));
 });
 
 test('call-back: a vet who was never asked cannot take the case or get the phone number', async () => {

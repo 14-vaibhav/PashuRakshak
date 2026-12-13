@@ -65,7 +65,7 @@ test('transcribe: sends 16 kHz WAV to Sarvam with the right fields and returns t
   assert.equal(c.method, 'post');
   assert.equal(c.headers['api-subscription-key'], 'test-speech-key');
   assert.equal(field(c, 'model'), 'saaras:v4');
-  assert.equal(field(c, 'mode'), 'transcribe');
+  assert.equal(field(c, 'mode'), 'codemix');
   assert.equal(field(c, 'language_code'), 'hi-IN');
   assert.match(bodyText(c), /name="file"; filename="VOICE1-[0-9a-f]+-16k\.wav"/);
 });

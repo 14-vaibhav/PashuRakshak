@@ -1,12 +1,12 @@
 // Owned by B. The medicine verdict: checkMedicine -> Treatment -> vet-reviewed VERDICT_* line (text + voice).
 // Its own file so the symptom questions (triage.js) can give the verdict after the questions
 // without triage.js and treatment.js importing each other.
-import { Farmer } from '../../db/models.js';
+import { Farmer, Product } from '../../db/models.js';
 import { VERDICTS } from '../../../shared/constants.js';
-import { checkMedicine } from '../../safety/checkMedicine.js';
+import { checkMedicine, saltById } from '../../safety/checkMedicine.js';
 import { addTreatment } from '../../db/helpers.js';
 import { scheduleWaitingPeriodEnd } from '../../scheduler/jobs.js';
-import { say, sayPackInfo } from '../messages.js';
+import { say, sayPackInfo, sayMedicineInfo } from '../messages.js';
 
 export const MILK_ANIMALS = ['cattle', 'buffalo', 'goat', 'sheep'];
 
@@ -32,6 +32,12 @@ export async function giveVerdict(farmer, caseDoc, animalType, { label, match, p
     if (animalType === 'poultry' && typeof eggDays === 'number') key = 'VERDICT_SAFE_EGG';
     else if (!MILK_ANIMALS.includes(animalType)) key = 'VERDICT_SAFE_PLAIN';
     else if (typeof milkDays !== 'number') key = 'VERDICT_SAFE_NO_MILK_DAYS';
+  }
+  // Not in our list: first what the medicine is (catalogue facts), then "ask a vet" (VERDICT_NOT_IN_LIST).
+  if (v.verdict === VERDICTS.NOT_IN_LIST) {
+    const product = match.productId ? await Product.findOne({ productId: match.productId }).lean() : null;
+    const salts = (match.saltIds ?? []).map(saltById).filter(Boolean);
+    await sayMedicineInfo(farmer, { brand, product, salts });
   }
   await say(farmer, key, { brand, milkDays, eggDays }, { voice: true });
   if (v.reasons.includes('EXPIRY_UNKNOWN')) await say(farmer, 'EXPIRY_UNKNOWN', {}, { voice: true });

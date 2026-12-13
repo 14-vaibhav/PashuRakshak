@@ -7,7 +7,7 @@ import { startDb, stopDb, clearDb, recordingScheduler, useTestSalts, testSalt, f
 
 const { handleIncoming } = await import('../../src/b/index.js');
 const { Farmer, Case } = await import('../../src/b/db/models.js');
-const { getSentence } = await import('../../src/b/safety/sentences.js');
+const { getSentence, bilingual } = await import('../../src/b/safety/sentences.js');
 const { triageLevel, questionsFor, QUESTIONS, allButtonKeys } = await import('../../src/b/receptionist/flows/triage.js');
 const { triageAnswerFromText } = await import('../../src/b/receptionist/keywords.js');
 const { SIGN_CATEGORIES, MAIN_PROBLEMS, LIMITS } = await import('../../src/shared/constants.js');
@@ -24,7 +24,7 @@ const sent = (to = PHONE) => fakes.outbox.filter((m) => m.to === to);
 const sentTexts = (to = PHONE) => sent(to).map((m) => m.text).filter(Boolean);
 const lastIds = () => sent().at(-1)?.ids ?? [];
 const farmer = () => Farmer.findOne({ phone: PHONE });
-const hi = (key, vars) => getSentence(key, 'hi', vars);
+const hi = (key, vars) => bilingual(key, 'hi', vars); // what the farmer reads: Hindi + the English meaning
 // First aid as sent: the steps, then "This is first aid only. Contact a vet."
 const aid = (sign) => [
   hi('FIRST_AID_TITLE', { title: `Fake ${sign}` }), `1. ${sign} step 1`, `2. ${sign} step 2`, `3. ${sign} step 3`, '',
@@ -549,14 +549,14 @@ test('call-back: AMBER case -> para-vet asked "can you call?"; "I\'ll call" -> f
   assert.ok(Math.abs(timeout.when - Date.now() - 15 * 60 * 1000) < 5000);
   fakes.outbox.length = 0;
   await vetTap(PARAVET, `VETCALL_YES_${c._id}`);
-  assert.equal(sentTexts(PARAVET).at(-1), hi('VETCALL_THANKS', { phone: PHONE }));
+  assert.equal(sentTexts(PARAVET).at(-1), getSentence('VETCALL_THANKS', 'hi', { phone: PHONE }));
   assert.ok(sentTexts().includes(hi('VET_WILL_CALL')));
   const saved = await Case.findById(c._id);
   assert.equal(saved.callback.status, 'ACCEPTED');
   assert.equal(String(saved.callback.by), String((await Farmer.findOne({ phone: PARAVET }))._id));
   assert.ok(rec.cancelled.some((q) => q.name === 'vet-callback-timeout'), 'timeout cancelled');
   await vetTap(PARAVET, `VETCALL_YES_${c._id}`);
-  assert.equal(sentTexts(PARAVET).at(-1), hi('VETCALL_TAKEN'), 'a second tap changes nothing');
+  assert.equal(sentTexts(PARAVET).at(-1), getSentence('VETCALL_TAKEN', 'hi'), 'a second tap changes nothing');
 });
 
 test('call-back: "Can\'t now" -> the next para-vet in the village; no answer in 15 min -> gave up, flagged, farmer told', async () => {
@@ -598,6 +598,7 @@ test('animal first: a bare "hi" asks "which animal is sick?", then the problem l
   fakes.outbox.length = 0;
   await text('Hi');
   assert.deepEqual(sentTexts(), [hi('START_ASK_ANIMAL')]);
+  assert.deepEqual(sent().map((m) => m.kind), ['audio', 'list'], 'the question is also read aloud, just before the list');
   assert.equal((await farmer()).convState, 'AWAITING_ANIMAL');
   await tap('ANIMAL_buffalo', 'list');
   assert.equal((await farmer()).convState, 'AWAITING_PROBLEM');

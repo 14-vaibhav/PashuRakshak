@@ -6,7 +6,7 @@ import { startDb, stopDb, clearDb, recordingScheduler, useTestSalts, testSalt, f
 const { handleIncoming } = await import('../../src/b/index.js');
 const { Farmer, Case, Treatment, CheckIn } = await import('../../src/b/db/models.js');
 const { runJob, advanceCase } = await import('../../src/b/scheduler/jobs.js');
-const { getSentence } = await import('../../src/b/safety/sentences.js');
+const { getSentence, bilingual } = await import('../../src/b/safety/sentences.js');
 const { MAIN_PROBLEMS } = await import('../../src/shared/constants.js');
 
 const PHONE = '919876543210';
@@ -21,7 +21,7 @@ const photo = (mediaId = 'MEDIA1') => handleIncoming(msg({ type: 'image', mediaI
 const sent = (to = PHONE) => fakes.outbox.filter((m) => m.to === to);
 const sentTexts = (to = PHONE) => sent(to).map((m) => m.text).filter(Boolean);
 const farmer = () => Farmer.findOne({ phone: PHONE });
-const hi = (key, vars) => getSentence(key, 'hi', vars);
+const hi = (key, vars) => bilingual(key, 'hi', vars); // what the farmer reads: Hindi + the English meaning
 // First aid as sent: the steps, then "This is first aid only. Contact a vet."
 const aid = (sign) => [
   hi('FIRST_AID_TITLE', { title: `Fake ${sign}` }), `1. ${sign} step 1`, `2. ${sign} step 2`, `3. ${sign} step 3`, '',
@@ -76,7 +76,7 @@ test('first contact: language, village, consent, then "which animal is sick?"', 
   await tap('VILLAGE_Hosahalli', 'list');
   assert.deepEqual(sent().at(-1).ids, ['CONSENT_YES', 'CONSENT_NO']);
   await tap('CONSENT_YES');
-  assert.equal(sent().at(-1).text, getSentence('START_ASK_ANIMAL', 'kn'));
+  assert.equal(sent().at(-1).text, bilingual('START_ASK_ANIMAL', 'kn'));
   assert.equal(sent().at(-1).ids.length, 6, 'the animal list');
   const f = await farmer();
   assert.equal(f.language, 'kn');
@@ -145,6 +145,22 @@ test('verdicts come only from the rulebook: banned, wrong animal, not vet-checke
   assert.equal(await CheckIn.countDocuments({ kind: 'WAITING_END' }), 0, 'no MILK_SAFE for a non-SAFE verdict');
 });
 
+test('not in our list: a medicine card from the catalogue (what is in it, type, maker, form), then "ask a vet"', async () => {
+  const { Product } = await import('../../src/b/db/models.js');
+  await onboard();
+  await Product.create({ productId: 'PRD-00001', brand: 'FAKECILLIN 500', manufacturer: 'Test Animal Health', form: 'bolus', strength: '500 mg', saltIds: ['SALT-0001'] });
+  await useTestSalts([testSalt({ vetChecked: false, class: 'anthelmintic' })]);
+  await photoToVerdict();
+  const card = sentTexts().find((x) => x.startsWith(hi('MED_TITLE', { brand: 'FAKECILLIN 500' })));
+  assert.ok(card, 'the card is sent');
+  for (const line of [hi('MED_CONTAINS', { salts: 'Test salt' }), hi('MED_TYPE', { type: hi('CLASS_anthelmintic') }),
+    hi('MED_MADE_BY', { maker: 'Test Animal Health' }), hi('MED_FORM', { form: 'bolus, 500 mg' })]) assert.ok(card.includes(line), line);
+  assert.doesNotMatch(card, /safe|allowed|\bdays?\b/i, 'facts only: never safe, never waiting days');
+  const texts = sentTexts();
+  assert.ok(texts.indexOf(card) < texts.indexOf(hi('VERDICT_NOT_IN_LIST', { brand: 'Fakecillin' })), 'card, then "ask a vet"');
+  assert.equal(await CheckIn.countDocuments({ kind: 'WAITING_END' }), 0, 'still no milk record');
+});
+
 test('an unreadable photo is refused, never guessed', async () => {
   await onboard();
   await photo('blurry-1');
@@ -172,7 +188,7 @@ test('without consent the para-vet gets an alert but no case details', async () 
   await photoToVerdict();
   await text('bleeding from the nose');
   assert.doesNotMatch(sentTexts(PARAVET)[0], /case summary/);
-  assert.equal(sentTexts(PARAVET)[0], hi('PARAVET_URGENT_NO_CONSENT', { village: 'Hosahalli' }));
+  assert.equal(sentTexts(PARAVET)[0], getSentence('PARAVET_URGENT_NO_CONSENT', 'hi', { village: 'Hosahalli' }));
 });
 
 test('day 3 "same": SEE_VET + case summary, outcome REFERRED (the demo moment)', async () => {
@@ -231,7 +247,7 @@ test('no reply: one retry, then NO_RESPONSE and the para-vet is told; nothing mo
   fakes.outbox.length = 0;
   await runJob('no-reply-retry', data);
   assert.equal(sent().length, 0, 'nothing more sent to the farmer');
-  assert.match(sentTexts(PARAVET)[0], /No reply/);
+  assert.ok(sentTexts(PARAVET)[0].startsWith(getSentence('PARAVET_NO_RESPONSE', 'hi', { phone: PHONE, village: 'Hosahalli' }).slice(0, 10)), 'the para-vet hears there was no reply');
   assert.equal((await Case.findById(c._id)).outcome, 'NO_RESPONSE');
 });
 
@@ -371,7 +387,7 @@ test('two cows, two passbooks: a farmer with a cow already is asked which one', 
   const other = await Case.findOne({ status: 'OPEN' }).sort({ openedAt: -1 });
   assert.notEqual(String(other.animal), String(first.animal), 'a new animal gets its own passbook');
   const { Animal } = await import('../../src/b/db/models.js');
-  assert.equal((await Animal.findById(other.animal)).name, `${hi('ANIMAL_cattle')} 2`);
+  assert.equal((await Animal.findById(other.animal)).name, `${getSentence('ANIMAL_cattle', 'hi')} 2`);
 });
 
 test('an error inside the flow becomes TRY_AGAIN, never a crash', async () => {

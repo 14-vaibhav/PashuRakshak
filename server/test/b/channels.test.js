@@ -6,7 +6,7 @@ import { startDb, stopDb, clearDb, recordingScheduler, useTestSalts, testSalt, f
 const { handleIncoming } = await import('../../src/b/index.js');
 const { Farmer, Case, Treatment, CheckIn } = await import('../../src/b/db/models.js');
 const { runJob } = await import('../../src/b/scheduler/jobs.js');
-const { getSentence } = await import('../../src/b/safety/sentences.js');
+const { getSentence, bilingual } = await import('../../src/b/safety/sentences.js');
 const { useBasicPhoneTransport } = await import('../../src/b/receptionist/messages.js');
 const { normalizePhone, normalizeProofCode, makeProofCode } = await import('../../src/b/db/helpers.js');
 const { parseAssistedCommand } = await import('../../src/b/receptionist/flows/assisted.js');
@@ -21,7 +21,7 @@ const from = (phone) => ({
   photo: () => handleIncoming({ from: phone, id: `wamid.C${++n}`, timestamp: 1764000000, type: 'image', mediaId: 'M1' }),
 });
 const sent = (to, kind) => fakes.outbox.filter((m) => m.to === to && (!kind || m.kind === kind));
-const hi = (k, v) => getSentence(k, 'hi', v);
+const hi = (k, v) => bilingual(k, 'hi', v); // what the farmer reads: Hindi + the English meaning
 // After the animal: problem 6 = skin, then the symptom questions by number (1 = today, yes eating,
 // yes standing). The verdict comes after these (flows/triage.js).
 async function problemAndQuestions(f) {
@@ -130,7 +130,7 @@ test('no SMS provider yet: follow-ups are relayed through the para-vet, who answ
   fakes.outbox.length = 0;
   await runJob('checkin-day3', { caseId: String(c._id), checkInId: String(day3._id) });
   const relay = sent(PARAVET, 'text').at(-1).text;
-  assert.match(relay, /For farmer \*\*\*\*3210/);
+  assert.match(relay, /\*\*\*\*3210/, 'relayed for the farmer (last 4 digits)');
   assert.match(relay, /FOR 3210/);
   await pv.text('FOR 3210 2');
   assert.equal((await Case.findById(c._id)).outcome, 'REFERRED', 'the para-vet answered for the farmer');
@@ -159,7 +159,7 @@ test('each SMS says which sentence it is (for its DLT template); a failed SMS fa
   useBasicPhoneTransport({ sendSms: async () => { throw new SmsNotSentError('No DLT template'); }, placeCall: null });
   fakes.outbox.length = 0;
   await runJob('no-reply-retry', { caseId: String(c._id), checkInId: String(day3._id) });
-  assert.match(sent(PARAVET, 'text').at(-1).text, /For farmer \*\*\*\*3210/, 'relayed instead');
+  assert.match(sent(PARAVET, 'text').at(-1).text, /\*\*\*\*3210/, 'relayed instead');
 });
 
 test('voice-call farmer: the verdict is a phone call (spoken), plus the text', async () => {
@@ -192,12 +192,12 @@ test('VERIFY from any phone: no sign-up, no farmer record, the right answer', as
 
   const dairy = from(DAIRY);
   await dairy.text('verify pr 7k3m q9tx');
-  assert.match(sent(DAIRY).at(-1).text, /PR-7K3M-Q9TX is VALID/);
+  assert.match(sent(DAIRY).at(-1).text, /PR-7K3M-Q9TX/);
   assert.match(sent(DAIRY).at(-1).text, /Hosahalli/);
   assert.doesNotMatch(sent(DAIRY).at(-1).text, /919811100009/, 'never the farmer\'s phone');
   await dairy.text('VERIFY PR-AAAA-BBBB');
-  assert.match(sent(DAIRY).at(-1).text, /still running/);
+  assert.ok(sent(DAIRY).at(-1).text.endsWith(getSentence('VERIFY_WAITING', 'hi').split('}').pop()), 'still waiting: do not accept the milk yet');
   await dairy.text('VERIFY PR-2222-3333');
-  assert.match(sent(DAIRY).at(-1).text, /No PashuRakshak waiting-period record found/);
+  assert.equal(sent(DAIRY).at(-1).text, getSentence('VERIFY_NOT_FOUND', 'hi', { code: 'PR-2222-3333' }));
   assert.equal(await Farmer.countDocuments({ phone: DAIRY }), 0, 'the dairy was not signed up as a farmer');
 });

@@ -12,8 +12,10 @@ export const STT_URL = 'https://api.sarvam.ai/speech-to-text';
 export const TTS_URL = 'https://api.sarvam.ai/text-to-speech';
 
 export const STT_MODEL = 'saaras:v4';
-// 'transcribe' keeps the farmer's own language. ('translate' would turn it into English.)
-export const STT_MODE = 'transcribe';
+// 'codemix': Hindi / Kannada words in their own script, English words in English letters
+// ("मेरी cow को fever है"). Farmers mix English in, and our word lists read all three scripts.
+// ('transcribe' wrote spoken English in Devanagari, "अराउंड 4 डेज", which nothing could match.)
+export const STT_MODE = 'codemix';
 
 export const TTS_MODEL = 'bulbul:v3';
 export const TTS_SAMPLE_RATE = 48000; // matches the WhatsApp voice-note rate, so ffmpeg does not resample
