@@ -43,7 +43,11 @@ async function rememberOptions(to, options) {
   await Farmer.updateOne({ phone: String(to) }, { $set: { lastOptions: options.map((o) => o.id) } }).catch(() => {});
 }
 
-const isBasic = (r) => r && r.channel && r.channel !== 'whatsapp';
+const isBasic = (r) => r && (r.channel === 'sms' || r.channel === 'ivr');
+// Website chat: nothing goes to WhatsApp. The message log IS the delivery: the website reads it
+// (api/webchat.js) and the browser reads replies aloud, so no voice notes are made.
+const isWeb = (r) => r?.channel === 'web';
+const webId = () => `web-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
 
 /** A question as plain text: "Which animal?\n1 - Cow\n2 - Buffalo\n...\nReply with the number." */
 function numbered(text, options, lang) {
@@ -89,7 +93,7 @@ async function deliverBasic(r, text, meta = {}) {
 async function sendText(to, text, meta) {
   const r = await recipient(to);
   if (isBasic(r)) return deliverBasic(r, text, meta);
-  const id = await A.sendText(to, text);
+  const id = isWeb(r) ? webId() : await A.sendText(to, text);
   await logOut(to, 'text', text, [], id);
   return id;
 }
@@ -100,7 +104,7 @@ async function sendButtons(to, bodyText, buttons, meta) {
   await rememberOptions(to, buttons);
   const r = await recipient(to);
   if (isBasic(r)) return deliverBasic(r, numbered(bodyText, buttons, r.language || 'hi'), asQuestion(meta));
-  const id = await A.sendButtons(to, bodyText, buttons);
+  const id = isWeb(r) ? webId() : await A.sendButtons(to, bodyText, buttons);
   await logOut(to, 'buttons', bodyText, buttons.map((b) => ({ id: b.id, title: b.title })), id);
   return id;
 }
@@ -108,7 +112,7 @@ async function sendList(to, bodyText, buttonLabel, rows, meta) {
   await rememberOptions(to, rows);
   const r = await recipient(to);
   if (isBasic(r)) return deliverBasic(r, numbered(bodyText, rows, r.language || 'hi'), asQuestion(meta));
-  const id = await A.sendList(to, bodyText, buttonLabel, rows);
+  const id = isWeb(r) ? webId() : await A.sendList(to, bodyText, buttonLabel, rows);
   await logOut(to, 'list', bodyText, rows.map((x) => ({ id: x.id, title: x.title })), id);
   return id;
 }
@@ -152,6 +156,7 @@ export async function withVoiceLast(fn) {
 async function sendVoice(farmer, spoken, label) {
   const job = async () => {
     try {
+      if (isWeb(await recipient(farmer.phone))) return; // the website reads the text aloud itself
       await sendAudio(farmer.phone, await speak(spoken, farmer.language || 'hi'), spoken);
     } catch (err) {
       console.error(`[voice] ${label} to ${farmer.phone} failed; text was sent`, err.message);
@@ -254,6 +259,8 @@ export const askLanguage = (farmer) =>
   sendButtons(farmer.phone, getSentence('ASK_LANGUAGE', 'hi'), [
     { id: 'LANG_hi', title: 'हिन्दी' },
     { id: 'LANG_kn', title: 'ಕನ್ನಡ' },
+    // English on the website chat only (WhatsApp voice notes are Hindi / Kannada).
+    ...(farmer.channel === 'web' ? [{ id: 'LANG_en', title: 'English' }] : []),
   ]);
 
 let villages = null;

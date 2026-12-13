@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { CircleCheck, HeartPulse, Milk, Pill } from 'lucide-react';
+import { ArrowRight, CircleCheck, HeartPulse, MessageCircle, Milk, Pill } from 'lucide-react';
 import { postJson } from '../api.js';
 import { useT } from '../i18n.js';
 
@@ -89,8 +89,17 @@ export default function Login({ onSignedIn }) {
           </div>
         )}
         {view === 'signin' && (<>
-        <h1 className="text-2xl font-bold text-slate-900">{t('Sign in')}</h1>
-        <p className="mt-1 text-sm text-slate-500">For vets, para-vets, the department and the team.</p>
+        {/* Anyone can use the website chat; the dashboard below needs a staff account. */}
+        <a href="/chat" className="group mb-7 flex items-center gap-4 rounded-2xl border-2 border-emerald-200 bg-emerald-50 p-4 transition hover:border-emerald-500 hover:bg-emerald-100">
+          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-emerald-700 text-white"><MessageCircle size={24} aria-hidden /></span>
+          <span className="min-w-0 flex-1">
+            <span className="block font-bold text-emerald-900">{t('Farmer? Ask PashuRakshak')}</span>
+            <span className="block text-sm text-slate-600">{t('Chat about your animal in English, हिन्दी or ಕನ್ನಡ. No account needed.')}</span>
+          </span>
+          <ArrowRight size={20} className="shrink-0 text-emerald-700 transition group-hover:translate-x-1" aria-hidden />
+        </a>
+        <h1 className="text-2xl font-bold text-slate-900">{t('Staff sign in')}</h1>
+        <p className="mt-1 text-sm text-slate-500">For vets, para-vets, the department and the team. The dashboard needs an account.</p>
         <form onSubmit={submit} className="mt-6 space-y-4">
           <label className="block text-sm font-semibold text-slate-700">{t('Username')}
             <input value={username} onChange={(e) => setUsername(e.target.value)} autoComplete="username" autoFocus required className="input mt-1" />

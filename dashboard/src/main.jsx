@@ -12,6 +12,8 @@ import Passbook from './pages/Passbook.jsx';
 // The map (Leaflet) and the waiting-period record (QR code) are the heaviest pages: loaded only when opened.
 const VillageMap = lazy(() => import('./pages/VillageMap.jsx'));
 const CleanMilk = lazy(() => import('./pages/CleanMilk.jsx'));
+// The public website chat: its own page (no dashboard menu, no sign-in), loaded only on /chat.
+const WebChat = lazy(() => import('./pages/WebChat.jsx'));
 import Login from './pages/Login.jsx';
 import Users from './pages/Users.jsx';
 import MyAccount from './pages/MyAccount.jsx';
@@ -109,4 +111,7 @@ function App() {
   );
 }
 
-createRoot(document.getElementById('root')).render(<BrowserRouter><App /></BrowserRouter>);
+const isChat = window.location.pathname === '/chat' || window.location.pathname.startsWith('/chat/');
+createRoot(document.getElementById('root')).render(
+  isChat ? <Suspense fallback={null}><WebChat /></Suspense> : <BrowserRouter><App /></BrowserRouter>,
+);

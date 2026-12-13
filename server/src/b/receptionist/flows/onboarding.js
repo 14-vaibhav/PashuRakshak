@@ -1,5 +1,5 @@
 // Owned by B. First contact: language -> village -> consent to share -> "which animal is sick?".
-import { Farmer, Case } from '../../db/models.js';
+import { Farmer, Case, FARMER_LANGS } from '../../db/models.js';
 import { LANGS } from '../../../shared/constants.js';
 import { askLanguage, askVillage, askConsent, askAnimal, loadVillages } from '../messages.js';
 import { setState, ctxOf } from '../state.js';
@@ -22,7 +22,7 @@ async function nextStep(farmer) {
 
 /** A farmer using WhatsApp themselves whose village or consent answer is still missing. */
 export const needsSignUp = (f) =>
-  f.role === 'farmer' && !f.onboardedBy && (f.channel ?? 'whatsapp') === 'whatsapp'
+  f.role === 'farmer' && !f.onboardedBy && ['whatsapp', 'web'].includes(f.channel ?? 'whatsapp')
   && (!f.village || f.consentToShare === undefined || f.consentToShare === null);
 
 /** Asks the missing sign-up question again (from the language, when the village is missing too). */
@@ -30,7 +30,8 @@ export const askSignUpAgain = (f) => (f.village ? askConsent(f) : askLanguage(f)
 
 export async function onLanguage(farmer, buttonId) {
   const lang = buttonId.slice('LANG_'.length);
-  if (!LANGS.includes(lang)) return startOnboarding(farmer);
+  // English only on the website chat (FARMER_LANGS); WhatsApp keeps the shared LANGS (Hindi, Kannada).
+  if (!(farmer.channel === 'web' ? FARMER_LANGS : LANGS).includes(lang)) return startOnboarding(farmer);
   await Farmer.updateOne({ _id: farmer._id }, { $set: { language: lang } });
   farmer.language = lang;
   return nextStep(farmer);
