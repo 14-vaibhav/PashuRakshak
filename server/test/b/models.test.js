@@ -85,3 +85,23 @@ test('seed creates ~20 sample cases; reset keeps live farmers but clears their c
   assert.equal(kept.language, 'kn');
   assert.equal(await Animal.countDocuments({ farmer: live._id }), 0);
 });
+
+test('sample cases show real medicine names from data/products.json (and the BANNED one a banned salt)', async () => {
+  await seedSampleData();
+  const { Case: C, Treatment: T } = await import('../../src/b/db/models.js');
+  const fs = await import('node:fs');
+  const path = await import('node:path');
+  const { config } = await import('../../src/shared/config.js');
+  const read = (f) => JSON.parse(fs.readFileSync(path.join(config.paths.data, f), 'utf8'));
+  const products = new Map(read('products.json').map((p) => [p.productId, p]));
+  const salts = new Map(read('salts.json').map((s) => [s.saltId, s]));
+  const cases = await C.find({ isSample: true }).distinct('_id');
+  const ts = await T.find({ case: { $in: cases } }).lean();
+  assert.equal(ts.length, 20);
+  for (const t of ts) {
+    assert.doesNotMatch(t.label.brand, /^Sample medicine/, 'a real name, not a placeholder');
+    assert.ok(t.saltIds.length && t.saltIds.every((id) => salts.has(id)), `${t.label.brand}: its salts are in the list`);
+    if (t.verdict === 'BANNED') assert.ok(t.saltIds.some((id) => salts.get(id).banned), 'the BANNED sample has a banned salt');
+    else assert.equal(products.get(t.productId)?.brand, t.label.brand, `${t.label.brand} is a product in the list`);
+  }
+});
