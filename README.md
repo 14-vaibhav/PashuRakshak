@@ -24,7 +24,7 @@ only from rows a vet has confirmed; until then the answer is "show it to a vet".
 No install needed:
 
 - **Chat with the bot:** https://pashurakshak-rho.vercel.app/chat (the same bot as on WhatsApp)
-- **Vet dashboard:** https://pashurakshak-rho.vercel.app (sign-in required)
+- **Vet dashboard:** https://pashurakshak-rho.vercel.app 
 
 In the chat, pick a language and try:
 
