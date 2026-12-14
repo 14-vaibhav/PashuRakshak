@@ -19,9 +19,26 @@ Tech4Bharat, GAVS 2026, problem statement 6.2.
 **Safety:** the bot never names a disease and never suggests a medicine or dose. Medicine verdicts come
 only from rows a vet has confirmed; until then the answer is "show it to a vet". AI never writes advice.
 
-## Try it yourself (about 10 minutes)
+## Try it live
 
-You can talk to the bot **in your browser**: the same bot as on WhatsApp, no phone needed.
+No install needed:
+
+- **Chat with the bot:** https://pashurakshak-rho.vercel.app/chat (the same bot as on WhatsApp)
+- **Vet dashboard:** https://pashurakshak-rho.vercel.app (sign-in required)
+
+In the chat, pick a language and try:
+
+| Type or do this | What happens |
+|---|---|
+| `gaay ko bukhar hai` | Which animal → symptom questions → fever first aid |
+| `meri gaay ka pet phool gaya hai` | Emergency: bloat first aid with its source, then "call 1962" |
+| `bakri ko saanp ne kaata` | Emergency: snake-bite first aid, then "call 1962" |
+| 📷 Upload a photo of a medicine label | Reads the label and gives the medicine verdict |
+| `naya` | Starts over |
+
+The 🎤 button lets you speak instead of typing.
+
+## Run it on your own computer (about 10 minutes)
 
 ### 1. Install
 
@@ -58,17 +75,7 @@ Restart `npm run dev` in `server/` after changing `.env`.
 
 ### 3. Chat with the bot
 
-Open **http://localhost:5173/chat**, pick a language, and try:
-
-| Type or do this | What happens |
-|---|---|
-| `gaay ko bukhar hai` | Which animal → symptom questions → fever first aid |
-| `meri gaay ka pet phool gaya hai` | Emergency: bloat first aid with its source, then "call 1962" |
-| `bakri ko saanp ne kaata` | Emergency: snake-bite first aid, then "call 1962" |
-| 📷 Upload a photo of a medicine label | Reads the label and gives the medicine verdict |
-| `naya` | Starts over |
-
-The 🎤 button lets you speak instead of typing.
+Open **http://localhost:5173/chat** and try the messages in the table above.
 
 ### 4. See the vet dashboard
 
