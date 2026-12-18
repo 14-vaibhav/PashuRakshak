@@ -154,12 +154,27 @@ test('not in our list: a medicine card from the catalogue (what is in it, type, 
   const card = sentTexts().find((x) => x.startsWith(hi('MED_TITLE', { brand: 'FAKECILLIN 500' })));
   assert.ok(card, 'the card is sent');
   for (const line of [hi('MED_CONTAINS', { salts: 'Test salt' }), hi('MED_TYPE', { type: hi('CLASS_anthelmintic') }),
-    hi('MED_MADE_BY', { maker: 'Test Animal Health' }), hi('MED_FORM', { form: 'bolus, 500 mg' })]) assert.ok(card.includes(line), line);
+    hi('MED_MADE_BY', { maker: 'Test Animal Health' }), hi('MED_FORM', { form: 'bolus, 500 mg' }), hi('MED_HOW_bolus')]) assert.ok(card.includes(line), line);
   assert.doesNotMatch(card, /safe|allowed|\bdays?\b/i, 'facts only: never safe, never waiting days');
   const texts = sentTexts();
   assert.ok(texts.indexOf(card) < texts.indexOf(hi('VERDICT_NOT_IN_LIST', { brand: 'Fakecillin' })), 'card, then "ask a vet"');
   assert.ok(texts.indexOf(hi('MED_NO_CHANGE_VET')) > texts.indexOf(hi('VERDICT_NOT_IN_LIST', { brand: 'Fakecillin' })), 'then: no change in 3 days -> a vet');
   assert.equal(await CheckIn.countDocuments({ kind: 'WAITING_END' }), 0, 'still no milk record');
+});
+
+test('medicine card: an injection says who should give it; a liquid says nothing about how', async () => {
+  const { Product } = await import('../../src/b/db/models.js');
+  await onboard();
+  await Product.create({ productId: 'PRD-00001', brand: 'FAKECILLIN 500', form: 'injection', saltIds: ['SALT-0001'] });
+  await useTestSalts([testSalt({ vetChecked: false })]);
+  await photoToVerdict();
+  assert.ok(sentTexts().some((x) => x.includes(hi('MED_HOW_injection'))));
+  await Product.updateOne({ productId: 'PRD-00001' }, { form: 'liquid' });
+  const before = sentTexts().length;
+  await photoToVerdict();
+  const later = sentTexts().slice(before);
+  assert.ok(later.some((x) => x.startsWith(hi('MED_TITLE', { brand: 'FAKECILLIN 500' }))));
+  assert.ok(!later.some((x) => x.includes(hi('MED_HOW_injection')) || x.includes(hi('MED_HOW_bolus'))));
 });
 
 test('an unreadable photo is refused, never guessed', async () => {

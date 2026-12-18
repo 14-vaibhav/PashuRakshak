@@ -216,6 +216,8 @@ export async function sayMedicineInfo(farmer, { brand, product, salts, info = nu
   if (types) lines.push(tb(farmer, 'MED_TYPE', { type: types }));
   if (product?.manufacturer) lines.push(tb(farmer, 'MED_MADE_BY', { maker: product.manufacturer }));
   if (form) lines.push(tb(farmer, 'MED_FORM', { form }));
+  // How it is given: only where the form makes it clear. Powders, liquids and others vary, so nothing is said.
+  if (['bolus', 'injection'].includes(product?.form)) lines.push(tb(farmer, `MED_HOW_${product.form}`));
   // The company's own words from its product page (data/product-info.json), quoted as they are:
   // what it is for, and the animals it names. Never doses (the script drops those lines).
   if (info?.species) lines.push(tb(farmer, 'MED_COMPANY_ANIMALS', { animals: info.species }));

@@ -41,9 +41,9 @@
   },
   "VERDICT_NOT_IN_LIST": {
     "reviewed": false,
-    "en": "⚠️ Ask a vet how much to give, and before selling milk from this animal.",
-    "hi": "⚠️ किसी vet से पूछ लीजिए कि कितना देना है, और इस animal का milk sell करने से पहले।",
-    "kn": "⚠️ ಒಂದು animal-ನಿಂದ milk sell ಮಾಡೋ ಮೊದಲು, ಅದಕ್ಕೆ ಎಷ್ಟು ಕೊಡಬೇಕು ಅಂತ vet-ನ ಕೇಳಿ."
+    "en": "⚠️ Ask a vet how much to give, and before selling milk from this animal. If the animal is pregnant, tell the vet first.",
+    "hi": "⚠️ किसी vet से पूछ लीजिए कि कितना देना है, और इस animal का milk sell करने से पहले। अगर animal pregnant है, तो vet को पहले बता दीजिए।",
+    "kn": "⚠️ ಒಂದು animal-ನಿಂದ milk sell ಮಾಡೋ ಮೊದಲು, ಅದಕ್ಕೆ ಎಷ್ಟು ಕೊಡಬೇಕು ಅಂತ vet-ನ ಕೇಳಿ. Animal pregnant ಆಗಿದ್ರೆ, vet-ಗೆ ಮೊದಲು ಹೇಳಿ."
   },
   "EXPIRY_UNKNOWN": {
     "reviewed": false,
@@ -938,6 +938,18 @@
     "en": "• Form: {form}",
     "hi": "• Form: {form}",
     "kn": "• Form: {form}"
+  },
+  "MED_HOW_bolus": {
+    "reviewed": false,
+    "en": "• How it is given: a large tablet, usually by mouth",
+    "hi": "• कैसे देते हैं: बड़ी tablet, आम तौर पर मुँह से",
+    "kn": "• ಹೇಗೆ ಕೊಡ್ತಾರೆ: ದೊಡ್ಡ tablet, ಸಾಮಾನ್ಯವಾಗಿ ಬಾಯಿಂದ"
+  },
+  "MED_HOW_injection": {
+    "reviewed": false,
+    "en": "• How it is given: an injection. Let a vet or para-vet give it",
+    "hi": "• कैसे देते हैं: Injection। इसे vet या para-vet से ही लगवाइए",
+    "kn": "• ಹೇಗೆ ಕೊಡ್ತಾರೆ: Injection. ಇದನ್ನ vet ಅಥವಾ para-vet ಹತ್ರಾನೇ ಹಾಕಿಸಿ"
   },
   "CLASS_anthelmintic": {
     "reviewed": false,

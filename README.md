@@ -82,8 +82,9 @@ Open **http://localhost:5173/chat** and try the messages in the table above.
 Open **http://localhost:5173** and sign in as `admin` with the password from `npm run seed`. Your
 chat shows up under **Cases**, with the village map, case history and the para-vet escalation.
 
-**About medicine verdicts:** no salt has been confirmed by a vet yet, so every medicine gets
-"not in our vet-checked list yet. Show it to a vet." That is the safe answer by design.
+**About medicine verdicts:** the bot explains what the medicine is (contents, type, maker, what the
+company says it is for) and stops banned or expired ones. No salt has been confirmed by a vet yet, so it
+never says a medicine is safe and never gives a dose: it says to ask a vet. That is by design.
 
 ## Tech stack
 
