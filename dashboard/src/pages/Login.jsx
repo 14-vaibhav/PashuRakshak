@@ -10,10 +10,14 @@ const POINTS = [
   [Milk, 'Protects the milk', 'A record the dairy can check before buying.'],
 ];
 
+// A shared view-only login for judges, set only on the hosted site (VITE_JUDGE_USERNAME / VITE_JUDGE_PASSWORD
+// in the host's settings, never in the code). When set, the sign-in form starts filled in with it.
+const JUDGE = { username: import.meta.env.VITE_JUDGE_USERNAME ?? '', password: import.meta.env.VITE_JUDGE_PASSWORD ?? '' };
+
 export default function Login({ onSignedIn }) {
   const t = useT();
-  const [username, setUsername] = useState('');
-  const [password, setPassword] = useState('');
+  const [username, setUsername] = useState(JUDGE.username);
+  const [password, setPassword] = useState(JUDGE.password);
   const [error, setError] = useState(null);
   const [busy, setBusy] = useState(false);
   const [view, setView] = useState('signin'); // signin, forgot, sent
@@ -100,6 +104,11 @@ export default function Login({ onSignedIn }) {
         </a>
         <h1 className="text-2xl font-bold text-slate-900">{t('Staff sign in')}</h1>
         <p className="mt-1 text-sm text-slate-500">For vets, para-vets, the department and the team. The dashboard needs an account.</p>
+        {JUDGE.username && (
+          <p className="mt-4 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
+            <strong>{t('Judges:')}</strong> {t('a view-only login is filled in. Just click Sign in.')}
+          </p>
+        )}
         <form onSubmit={submit} className="mt-6 space-y-4">
           <label className="block text-sm font-semibold text-slate-700">{t('Username')}
             <input value={username} onChange={(e) => setUsername(e.target.value)} autoComplete="username" autoFocus required className="input mt-1" />
