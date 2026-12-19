@@ -117,10 +117,10 @@ export const requireRole = (...roles) => (req, res, next) => {
   next();
 };
 
-// A judge (view-only) may read whatever an admin may read, except the accounts list. Never a change:
+// A judge (view-only) may read whatever an admin may read, except the accounts list (any case: Express also answers /api/Users). Never a change:
 // no demo reset, no user management (every one of those is a POST or DELETE).
 const judgeMayRead = (req, roles) =>
-  req.user.role === 'judge' && roles.includes('admin') && req.method === 'GET' && !req.originalUrl.startsWith('/api/users');
+  req.user.role === 'judge' && roles.includes('admin') && req.method === 'GET' && !/^\/api\/users/i.test(req.originalUrl);
 
 /** A vet only sees their own village. Returns the village to force, or null for everyone else. */
 export const villageScope = (req) => (req.user?.role === 'vet' ? req.user.village : null);

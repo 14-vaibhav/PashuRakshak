@@ -134,7 +134,7 @@ test('a judge sees everything an admin sees but changes nothing', async () => {
     assert.equal((await req(p, { cookie })).status, 200, p);
   }
   assert.ok((await req('/api/cases', { cookie })).body.every((c) => c.farmerPhone === '' || c.farmerPhone.startsWith('••••')), 'phones stay masked');
-  assert.equal((await req('/api/users', { cookie })).status, 403, 'no accounts list');
+  for (const p of ['/api/users', '/api/Users', '/API/users', '/api/users/']) assert.equal((await req(p, { cookie })).status, 403, `no accounts list: ${p}`);
   assert.equal((await req('/api/users', { method: 'POST', cookie, body: { username: 'x1', role: 'admin' } })).status, 403);
   assert.equal((await req('/demo/reset', { method: 'POST', cookie })).status, 403, 'no demo reset');
   const pw = await req('/api/auth/password', { method: 'POST', cookie, body: { currentPassword: 'judge-pass-1', newPassword: 'other-pass-99' } });
