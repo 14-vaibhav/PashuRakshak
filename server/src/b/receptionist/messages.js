@@ -127,6 +127,7 @@ async function sendAudio(to, filePath, spokenText) {
     }
     return null;
   }
+  if (isWeb(r)) return null; // a website chat has no phone: the browser reads the text aloud
   const id = await A.sendAudio(to, filePath);
   await logOut(to, 'audio', spokenText, [], id);
   return id;
@@ -221,10 +222,10 @@ export async function sayMedicineInfo(farmer, { brand, product, salts, info = nu
   // The ban and expiry check. "Not on our banned list" is a fact about our list, never an approval.
   if (notBanned) lines.push(tb(farmer, 'MED_NOT_BANNED'));
   if (expiry) lines.push(tb(farmer, 'MED_EXPIRY', { expiry }));
-  // The company's own words from its product page (data/product-info.json), quoted as they are:
-  // what it is for, and the animals it names. Never doses (the script drops those lines).
+  // The company's own words from its product page (data/product-info.json): only the animals it names.
+  // Its "uses" lines are NOT shown: they name diseases (e.g. "Treatment of Pyometra"), and the bot never
+  // names a disease (safety rule). Never doses either (the script drops those lines).
   if (info?.species) lines.push(tb(farmer, 'MED_COMPANY_ANIMALS', { animals: info.species }));
-  if (info?.uses?.length) lines.push('', tb(farmer, 'MED_COMPANY_USES'), ...info.uses.map((u) => `• ${u}`));
   if (lines.length === 1) return null; // nothing known beyond the name
   const text = lines.join('\n');
   await sendText(farmer.phone, text, { key: 'MED_TITLE' });
@@ -425,6 +426,7 @@ export async function sendCheckInQuestion(farmer, kind, vars = {}) {
 // The button message carries the text; this adds the spoken version.
 async function voiceOnly(farmer, key, vars) {
   try {
+    if (isWeb(await recipient(farmer.phone))) return; // the website reads the text aloud itself: no voice note
     const spoken = getSentence(key, farmer.language || 'hi', vars);
     const file = await speak(spoken, farmer.language || 'hi');
     await sendAudio(farmer.phone, file, spoken);

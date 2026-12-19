@@ -152,3 +152,28 @@ test('one address can start only 5 chats a minute', async () => {
   for (let i = 0; i < 6; i += 1) codes.push((await post('/api/web/start', { lang: 'en' }, undefined, '10.9.9.9')).status);
   assert.deepEqual(codes, [201, 201, 201, 201, 201, 429]);
 });
+
+test('website chats get no voice notes at check-ins either (the browser reads the text aloud)', async () => {
+  const token = await start('en');
+  const farmer = await Farmer.findOne({ channel: 'web' });
+  const { sendCheckInQuestion } = await import('../../src/b/receptionist/messages.js');
+  fakes.outbox.length = 0;
+  for (const kind of ['DAY1', 'DAY3', 'DAY7']) await sendCheckInQuestion(farmer, kind);
+  assert.equal(fakes.outbox.filter((o) => o.kind === 'audio').length, 0, 'no voice note to a website chat');
+  const bot = (await messages(token)).body.messages.filter((m) => m.from === 'bot');
+  assert.ok(bot.some((m) => m.options.some((o) => o.id === 'DAY7_YES')), 'the check-in question itself is shown');
+});
+
+test('the medicine card never quotes the company\'s "uses" lines (they name diseases)', async () => {
+  await start('en');
+  const farmer = await Farmer.findOne({ channel: 'web' });
+  const { sayMedicineInfo } = await import('../../src/b/receptionist/messages.js');
+  const text = await sayMedicineInfo(farmer, {
+    brand: 'Test brand',
+    product: { brand: 'Test brand', manufacturer: 'Test maker', form: 'bolus' },
+    salts: [],
+    info: { species: 'Cattle, Buffalo', uses: ['Treatment of Pyometra (Chronic Endometritis)'] },
+  });
+  assert.match(text, /Cattle, Buffalo/, 'the animals the company names are still shown');
+  assert.doesNotMatch(text, /Pyometra|Endometritis/, 'no disease name from the company text');
+});

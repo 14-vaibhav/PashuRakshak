@@ -19,11 +19,23 @@ const SIGN_KEYWORDS = {
   BLEEDING: ['bleeding', 'blood', 'khoon', 'खून', 'ರಕ್ತ'],
 };
 
+// Words in English letters (English and Hinglish) must START a word: "fits" is not found in "benefits"
+// (that would be a false emergency) and "leg" is not found in "college". Endings still match, so
+// "coughing", "lameness" and "gir gayi" are found. Hindi and Kannada script words match anywhere.
+const LATIN_WORD = /^[a-z0-9 '-]+$/;
+const escapeRe = (w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const SIGN_MATCHERS = Object.entries(SIGN_KEYWORDS).map(([sign, words]) => [sign, words.map((w) => {
+  const word = w.toLowerCase();
+  if (!LATIN_WORD.test(word)) return (s) => s.includes(word);
+  const re = new RegExp(`(?<![a-z0-9])${escapeRe(word).replace(/ /g, '\\s+')}`);
+  return (s) => re.test(s);
+})]);
+
 /** Free text -> one SIGN_CATEGORIES value. No match -> OTHER. */
 export function signFromText(text) {
   const s = String(text ?? '').toLowerCase();
-  for (const [sign, words] of Object.entries(SIGN_KEYWORDS)) {
-    if (words.some((w) => s.includes(w.toLowerCase()))) return sign;
+  for (const [sign, tests] of SIGN_MATCHERS) {
+    if (tests.some((t) => t(s))) return sign;
   }
   return 'OTHER';
 }

@@ -45,3 +45,16 @@ test('problem text maps to a sign category, else OTHER (never a disease name)', 
   assert.equal(signFromText('loose motion since morning'), 'LOOSE_DUNG');
   assert.equal(signFromText('something is wrong'), 'OTHER');
 });
+
+test('problem words in English letters must start a word: no false emergency from "benefits"', () => {
+  // Inside another word: not a problem (before, "benefits" read as FITS and sent the farmer to 1962).
+  assert.equal(signFromText('what are the benefits of this medicine'), 'OTHER');
+  assert.equal(signFromText('my son is in college'), 'OTHER');
+  // Real problems, with endings, still match.
+  assert.equal(signFromText('my cow has fits'), 'FITS');
+  assert.equal(signFromText('the calf is coughing'), 'BREATHING');
+  assert.equal(signFromText('lameness in the back leg'), 'LAMENESS');
+  assert.equal(signFromText('bhains gir gayi'), 'COLLAPSE');
+  assert.equal(signFromText("she can't stand"), 'COLLAPSE');
+  assert.equal(signFromText('पेट फूल गया'), 'BLOAT'); // Hindi script still matches anywhere
+});
