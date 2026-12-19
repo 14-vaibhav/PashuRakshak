@@ -205,7 +205,8 @@ messageSchema.index({ phone: 1, at: -1 });
 //   vet         a vet / para-vet: cases, passbooks, map and alerts for THEIR village only
 //   department  overview numbers, map and alerts; no farmer details, no chats
 //   dairy       the Verify page and clean-milk proofs only
-export const DASHBOARD_ROLES = Object.freeze(['admin', 'vet', 'department', 'dairy']);
+//   judge       view-only: everything an admin can read except accounts; no changes at all
+export const DASHBOARD_ROLES = Object.freeze(['admin', 'vet', 'department', 'dairy', 'judge']);
 const dashboardUserSchema = new Schema({
   username: { type: String, required: true, unique: true, lowercase: true, trim: true },
   name: String,

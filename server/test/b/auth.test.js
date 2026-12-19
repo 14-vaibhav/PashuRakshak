@@ -126,6 +126,22 @@ test('the department sees numbers and places, never who the farmer is', async ()
   assert.equal((await req('/uploads/x.jpg', { cookie })).status, 403);
 });
 
+test('a judge sees everything an admin sees but changes nothing', async () => {
+  await createUser({ username: 'judge', password: 'judge-pass-1', role: 'judge' });
+  const { cookie } = await login('judge', 'judge-pass-1');
+  const any = await M.Case.findOne();
+  for (const p of ['/api/cases', '/api/stats', '/api/villages', '/api/trends', '/api/alerts', '/api/chats', `/api/cases/${any._id}`]) {
+    assert.equal((await req(p, { cookie })).status, 200, p);
+  }
+  assert.ok((await req('/api/cases', { cookie })).body.every((c) => c.farmerPhone === '' || c.farmerPhone.startsWith('••••')), 'phones stay masked');
+  assert.equal((await req('/api/users', { cookie })).status, 403, 'no accounts list');
+  assert.equal((await req('/api/users', { method: 'POST', cookie, body: { username: 'x1', role: 'admin' } })).status, 403);
+  assert.equal((await req('/demo/reset', { method: 'POST', cookie })).status, 403, 'no demo reset');
+  const pw = await req('/api/auth/password', { method: 'POST', cookie, body: { currentPassword: 'judge-pass-1', newPassword: 'other-pass-99' } });
+  assert.equal(pw.status, 403, 'cannot change the shared password');
+  assert.equal((await login('judge', 'judge-pass-1')).status, 200, 'the shared password still works');
+});
+
 test('a dairy can only verify proofs', async () => {
   const { cookie } = await login('dairy', 'dairy-pass-1');
   for (const p of ['/api/cases', '/api/stats', '/api/villages', '/api/trends', '/api/users']) {

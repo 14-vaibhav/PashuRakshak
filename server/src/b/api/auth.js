@@ -113,9 +113,14 @@ export async function loadUser(req, res, next) {
 /** requireRole('admin', 'vet') -> 401 when not signed in, 403 when the role is not allowed. */
 export const requireRole = (...roles) => (req, res, next) => {
   if (!req.user) return res.status(401).json({ error: 'Please sign in' });
-  if (roles.length && !roles.includes(req.user.role)) return res.status(403).json({ error: 'Your account cannot see this' });
+  if (roles.length && !roles.includes(req.user.role) && !judgeMayRead(req, roles)) return res.status(403).json({ error: 'Your account cannot see this' });
   next();
 };
+
+// A judge (view-only) may read whatever an admin may read, except the accounts list. Never a change:
+// no demo reset, no user management (every one of those is a POST or DELETE).
+const judgeMayRead = (req, roles) =>
+  req.user.role === 'judge' && roles.includes('admin') && req.method === 'GET' && !req.originalUrl.startsWith('/api/users');
 
 /** A vet only sees their own village. Returns the village to force, or null for everyone else. */
 export const villageScope = (req) => (req.user?.role === 'vet' ? req.user.village : null);
@@ -203,6 +208,8 @@ authRouter.get('/auth/me', (req, res) => {
 // Any signed-in user changes their own password (needs the current one; wrong tries count as failed sign-ins).
 authRouter.post('/auth/password', loginLimit, async (req, res) => {
   if (!req.user) return res.status(401).json({ error: 'Please sign in' });
+  // The judges' login is shared: nobody may change its password and lock the others out.
+  if (req.user.role === 'judge') return res.status(403).json({ error: 'The judges\' login is view-only' });
   const { currentPassword, newPassword } = req.body ?? {};
   const user = await DashboardUser.findById(req.user._id);
   req.body = { ...req.body, username: user?.username }; // the failed-attempt counter is per username
