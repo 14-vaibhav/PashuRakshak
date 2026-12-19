@@ -3,6 +3,9 @@
 //   1. Brand: fuzzy match (fuse.js) on the cleaned brand name.
 //      matchScore = 1 - fuseScore; >= LIMITS.matchScoreMin is a match.
 //      Among near-equal brand matches, the one whose strength matches the label wins.
+//      The form printed on the pack decides first: a strip of tablets is never matched to the
+//      injection of the same name. If our list has no such form, the salts are kept (the ban check
+//      still runs) but productId is null, so no wrong form, strength or use is ever shown.
 //   2. Salt: if the brand did not match, split the printed salt text on
 //      "+", ",", "&" and "and", and look up every part EXACTLY (any case) in
 //      salt names and aliases. Every part must match. productId is then null.
@@ -38,6 +41,24 @@ const FORM_RE = new RegExp(`\\b(?:${FORM_WORDS.join('|')})\\b`, 'gi');
 const STRENGTH_RE = /(?<![a-z0-9])(\d+(?:\.\d+)?)\s*(mg|mcg|µg|gm|g|ml|iu|%)?(?:\s*\/\s*(?:ml|kg|g|l))?(?:\s*w\/[vw])?(?![a-z0-9])/gi;
 // Pharmacopoeia and grade marks that are not part of a salt's name.
 const SALT_NOISE_RE = /\b(?:i\.?p|b\.?p|u\.?s\.?p|vet|eq(?:uivalent)?\s*to|w\/[vw])\b\.?/gi;
+
+// The form in plain words on the label -> our product form. Only clear words count: "solution" and
+// "suspension" can be oral or injectable, and two different forms together ("powder for injection") say nothing.
+const FORM_GROUPS = {
+  bolus: /\b(?:bolus(?:es)?|boli|tablets?|tabs?)\b/i,
+  injection: /\b(?:injections?|inj|injectable)\b/i,
+  powder: /\b(?:powder|pwd|granules)\b/i,
+  liquid: /\b(?:syrup|liquid|drench|oral (?:solution|suspension))\b/i,
+  spray: /\bspray\b/i,
+};
+export function formOf(text) {
+  const found = Object.keys(FORM_GROUPS).filter((f) => FORM_GROUPS[f].test(String(text || '')));
+  return found.length === 1 ? found[0] : null;
+}
+// The form field first, then the words around the brand and salt ("Tolfenamic Acid Bolus").
+const labelForm = (label) => formOf(label.form) ?? formOf(label.brand) ?? formOf(label.salt);
+// "other" in our list is not a form we can compare, so it never disagrees.
+const formFits = (productForm, form) => !form || !(productForm in FORM_GROUPS) || productForm === form;
 
 const squash = (s) => s.toLowerCase().replace(/[^a-z0-9%]+/g, ' ').replace(/\s+/g, ' ').trim();
 // British and American spellings are the same salt: "sulfate" = "sulphate", "sulfadiazine" = "sulphadiazine".
@@ -198,9 +219,13 @@ function matchByBrand(fuse, label, salts) {
 
   const best = hits[0].score;
   const tied = hits.filter((h) => h.score >= best - TIE_WINDOW);
+  // The form on the pack picks among products of the same name (bolus / injection / powder).
+  const form = labelForm(label);
+  const formHits = tied.filter((h) => formFits(h.product.form, form));
+  const candidates = formHits.length ? formHits : tied;
   const wanted = strengthKey(label.strength || label.brand);
-  const strengthHits = wanted ? tied.filter((h) => sameStrength(h.product._strength, wanted)) : [];
-  const pool = strengthHits.length ? strengthHits : tied;
+  const strengthHits = wanted ? candidates.filter((h) => sameStrength(h.product._strength, wanted)) : [];
+  const pool = strengthHits.length ? strengthHits : candidates;
 
   // Near-equal brands with different salts and nothing to choose between them: refuse.
   const first = pool[0];
@@ -208,10 +233,14 @@ function matchByBrand(fuse, label, salts) {
     return { result: null, resembled: true };
   }
 
+  // Our list has only another form of this name, or several forms and the pack does not say which:
+  // the medicine is known, the exact product is not. Never state a form we cannot confirm.
+  const sureProduct = formHits.length > 0 && pool.every((h) => h.product.form === first.product.form);
+
   return {
     result: {
       ok: true,
-      productId: first.product.productId,
+      productId: sureProduct ? first.product.productId : null,
       saltIds: [...first.product.saltIds],
       matchScore: +first.score.toFixed(3),
       matchedBy: 'brand',

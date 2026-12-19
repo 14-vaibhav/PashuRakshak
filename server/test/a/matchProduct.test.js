@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { ID_PATTERNS, EXPIRY_PATTERN, MATCH_FAILURES } from '../../src/shared/constants.js';
 import {
-  matchProduct, _setData, _resetData, cleanBrand, strengthKey, splitSalts, cleanSalt, sameStrength,
+  matchProduct, _setData, _resetData, cleanBrand, strengthKey, splitSalts, cleanSalt, sameStrength, formOf,
 } from '../../src/a/matching/matchProduct.js';
 
 // Test fixture only. These IDs and rows are NOT real data and carry no safety meaning.
@@ -200,4 +200,47 @@ test('salt forms and spellings: "Colistin Sulphate" and "Colistin Sulfate" match
   } finally {
     _setData({ products, salts });
   }
+});
+
+// ---- the form on the pack: a tablet is never shown as the injection of the same name ----
+test('form: the pack decides between products of the same name; a form we do not list gives no product', async () => {
+  _setData({
+    salts,
+    products: [
+      p(21, 'Tolfine 8%', 'injection', '80 mg', ['SALT-0004']),
+      p(22, 'Tolfine Bolus', 'bolus', '500 mg', ['SALT-0004']),
+      p(23, 'Melonex', 'injection', '5 mg', ['SALT-0004']),
+      p(24, 'Oddvet', 'other', '5 mg', ['SALT-0004']),
+    ],
+  });
+  try {
+    const id = async (o) => {
+      const r = await matchProduct(L(o));
+      assertShape(r);
+      assert.equal(r.ok, true, JSON.stringify(r));
+      assert.deepEqual(r.saltIds, ['SALT-0004'], 'the salts stay known, so the ban check still runs');
+      return r.productId;
+    };
+    assert.equal(await id({ brand: 'Tolfine', form: 'BOLUS' }), 'PRD-00022');
+    assert.equal(await id({ brand: 'Tolfine', form: '2 Boli' }), 'PRD-00022');
+    assert.equal(await id({ brand: 'Tolfine', form: 'Injection' }), 'PRD-00021');
+    assert.equal(await id({ brand: 'Tolfine Bolus' }), 'PRD-00022', 'form word in the brand');
+    assert.equal(await id({ brand: 'Tolfine', salt: 'Meloxicam Bolus' }) !== 'PRD-00021', true, 'form word next to the salt');
+    assert.equal(await id({ brand: 'Tolfine', form: 'bolus', strength: '80 mg' }), 'PRD-00022', 'form comes before strength');
+    assert.equal(await id({ brand: 'Tolfine' }), null, 'two forms and the pack does not say which: no guess');
+    assert.equal(await id({ brand: 'Tolfine', strength: '500 mg' }), 'PRD-00022', 'no form, but the strength settles it');
+    assert.equal(await id({ brand: 'Melonex', form: 'Bolus', strength: '100 mg' }), null, 'only the injection is in our list');
+    assert.equal(await id({ brand: 'Melonex', form: 'injection' }), 'PRD-00023');
+    assert.equal(await id({ brand: 'Melonex' }), 'PRD-00023', 'no form read, one product: as before');
+    assert.equal(await id({ brand: 'Oddvet', form: 'bolus' }), 'PRD-00024', '"other" never disagrees');
+  } finally {
+    _setData({ products, salts });
+  }
+});
+
+test('formOf: only clear, single forms', () => {
+  assert.equal(formOf('Tablets'), 'bolus');
+  assert.equal(formOf('Inj.'), 'injection');
+  assert.equal(formOf('oral suspension'), 'liquid');
+  for (const x of [null, '', 'solution', 'suspension', 'powder for injection', 'Boliden']) assert.equal(formOf(x), null, String(x));
 });
