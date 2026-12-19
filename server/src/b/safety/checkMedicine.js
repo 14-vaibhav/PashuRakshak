@@ -27,6 +27,17 @@ export function isExpired(expiry, now = new Date()) {
   return EXPIRY_PATTERN.test(expiry ?? '') && expiry < currentMonth(now);
 }
 
+/**
+ * The verdict before the animal is known: only when it is the same for every animal (BANNED, EXPIRED or
+ * NOT_IN_LIST), by the same rules as checkMedicine. null = it depends on the animal, so ask that first.
+ */
+export async function checkBeforeAnimal(saltIds, expiry, opts = {}) {
+  const all = await Promise.all(ANIMALS.map((a) => checkMedicine(saltIds, a, expiry, opts)));
+  const { verdict } = all[0];
+  if (![VERDICTS.BANNED, VERDICTS.EXPIRED, VERDICTS.NOT_IN_LIST].includes(verdict)) return null;
+  return all.every((v) => v.verdict === verdict) ? all[0] : null;
+}
+
 function maxOrNull(values) {
   if (values.some((v) => v === null || v === undefined)) return null;
   return Math.max(0, ...values);

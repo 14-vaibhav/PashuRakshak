@@ -177,6 +177,69 @@ test('medicine card: an injection says who should give it; a liquid says nothing
   assert.ok(!later.some((x) => x.includes(hi('MED_HOW_injection')) || x.includes(hi('MED_HOW_bolus'))));
 });
 
+// ---- Medicine first: the answer comes right after the photo, before any question -------------------
+const bannedSalt = () => testSalt({ banned: true, bannedSource: 'test' });
+
+test('medicine first: banned is said right after the photo, then "is an animal sick now?"', async () => {
+  await onboard();
+  await useTestSalts([bannedSalt()]);
+  await photo();
+  const stop = hi('VERDICT_BANNED', { brand: 'Fakecillin' });
+  assert.ok(sentTexts().includes(stop), 'told before any question');
+  assert.ok(!sentTexts().some((x) => x.startsWith(hi('MED_TITLE', { brand: 'Fakecillin' }))), 'what a banned medicine is for is never explained');
+  assert.deepEqual(sent().at(-1).ids, ['SICK_YES', 'SICK_NO']);
+  assert.equal(await Case.countDocuments(), 0);
+
+  await tap('SICK_YES');
+  assert.equal(sent().at(-1).ids.length, 6, 'the animal list');
+  await tap('ANIMAL_cattle', 'list');
+  await tap('SIGN_FEVER', 'list');
+  await answerTriage();
+  assert.equal(sentTexts().filter((x) => x === stop).length, 1, 'said once, not again after the questions');
+  assert.ok(sentTexts().includes(aid('FEVER')));
+  assert.equal((await Treatment.findOne()).verdict, 'BANNED', 'saved with the case for the dashboard');
+});
+
+test('medicine first: an unchecked one is explained at once; "No" ends there with no case', async () => {
+  await onboard();
+  await useTestSalts([testSalt({ vetChecked: false })]);
+  await photo();
+  const card = sentTexts().find((x) => x.startsWith(hi('MED_TITLE', { brand: 'Fakecillin' })));
+  assert.ok(card.includes(hi('MED_NOT_BANNED')));
+  assert.ok(sentTexts().includes(hi('VERDICT_NOT_IN_LIST', { brand: 'Fakecillin' })));
+  await tap('SICK_NO');
+  assert.equal(sentTexts().at(-1), hi('MED_CHECK_DONE'));
+  assert.equal((await farmer()).convState, 'IDLE');
+  assert.equal(await Case.countDocuments(), 0);
+  assert.equal(await CheckIn.countDocuments(), 0);
+});
+
+test('medicine first: a typed "no" ends it, but "nahi kha rahi" is a problem, and danger words still win', async () => {
+  await onboard();
+  await useTestSalts([testSalt({ vetChecked: false })]);
+  await photo();
+  await text('nahi');
+  assert.equal((await farmer()).convState, 'IDLE');
+
+  await photo();
+  await text('gaay kuch kha nahi rahi hai');
+  assert.equal(sent().at(-1).ids.length, 6, 'their words start the case: which animal?');
+  await tap('ANIMAL_cattle', 'list');
+  assert.equal((await Case.findOne()).signCategory, 'NOT_EATING');
+
+  await text('naya');
+  await photo();
+  await text('saanp ne kaata');
+  assert.equal(sentTexts().at(-1), hi('EMERGENCY_ASK_ANIMAL'));
+});
+
+test('medicine first: an answer that depends on the animal still waits for the animal', async () => {
+  await onboard();
+  await photo(); // the default test salt is vet-checked and allowed
+  assert.equal(sent().at(-1).ids.length, 6, 'the animal list, not "is an animal sick?"');
+  assert.ok(!sentTexts().some((x) => x.includes('Fakecillin')), 'nothing said about it yet');
+});
+
 test('an unreadable photo is refused, never guessed', async () => {
   await onboard();
   await photo('blurry-1');

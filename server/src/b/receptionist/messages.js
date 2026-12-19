@@ -205,7 +205,7 @@ export const sendRaw = (phone, text, meta) => sendText(phone, text, meta);
  * what type of medicine, who makes it, its form. Facts only: never "safe", never a dose or waiting days.
  * product may be null (label read but no catalogue match): then only what the label and salts give.
  */
-export async function sayMedicineInfo(farmer, { brand, product, salts, info = null }) {
+export async function sayMedicineInfo(farmer, { brand, product, salts, info = null, notBanned = false, expiry = null }) {
   const lang = farmer.language || 'hi';
   const names = salts.map((s) => s.name).filter(Boolean).join(' + ');
   const types = [...new Set(salts.map((s) => s.class).filter((c) => c && c !== 'other'))]
@@ -218,6 +218,9 @@ export async function sayMedicineInfo(farmer, { brand, product, salts, info = nu
   if (form) lines.push(tb(farmer, 'MED_FORM', { form }));
   // How it is given: only where the form makes it clear. Powders, liquids and others vary, so nothing is said.
   if (['bolus', 'injection'].includes(product?.form)) lines.push(tb(farmer, `MED_HOW_${product.form}`));
+  // The ban and expiry check. "Not on our banned list" is a fact about our list, never an approval.
+  if (notBanned) lines.push(tb(farmer, 'MED_NOT_BANNED'));
+  if (expiry) lines.push(tb(farmer, 'MED_EXPIRY', { expiry }));
   // The company's own words from its product page (data/product-info.json), quoted as they are:
   // what it is for, and the animals it names. Never doses (the script drops those lines).
   if (info?.species) lines.push(tb(farmer, 'MED_COMPANY_ANIMALS', { animals: info.species }));
@@ -227,6 +230,10 @@ export async function sayMedicineInfo(farmer, { brand, product, salts, info = nu
   await sendText(farmer.phone, text, { key: 'MED_TITLE' });
   return text;
 }
+
+/** After the medicine answer: does it belong to a sick animal (a case), or was it only a check? */
+export const askAnimalSick = (farmer) =>
+  sendButtonQuestion(farmer, 'ASK_ANIMAL_SICK', [{ id: 'SICK_YES', key: 'BTN_YES' }, { id: 'SICK_NO', key: 'BTN_NO' }]);
 
 export async function sayPackInfo(farmer, label) {
   const animals = (label.targetAnimals ?? []).map((a) => t(farmer, `ANIMAL_${a}`)).join(', ');

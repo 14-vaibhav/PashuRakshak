@@ -10,7 +10,7 @@ import { escalate, latestOpenCase } from './escalate.js';
 import { setState, ctxOf, isStale, STALE_AFTER_MIN } from './state.js';
 import { signFromText, yesNoFromText, isRestart, deniesBlood, isLanguageChange } from './keywords.js';
 import { startOnboarding, onLanguage, onVillage, onConsent, needsSignUp, askSignUpAgain } from './flows/onboarding.js';
-import { onPhoto, onVoiceStart, onAnimal, onAnimalPick, onMedicineName, onNoMedicine, setProblem, onEmergencyNoAnimal } from './flows/treatment.js';
+import { onPhoto, onVoiceStart, onAnimal, onAnimalPick, onAnimalSick, onMedicineName, onNoMedicine, setProblem, onEmergencyNoAnimal } from './flows/treatment.js';
 import { onDoses, onDoseGap } from './flows/followup.js';
 import { afterProblem, onTriageReply, dangerStop, emergencyFirstAid } from './flows/triage.js';
 import { raiseVillageAlert } from './flows/villageAlert.js';
@@ -257,6 +257,7 @@ async function route(farmer, msg, { isNew, logged }) {
       return onTriageReply(farmer, { id, said });
 
     case 'AWAITING_ANIMAL':
+      if (ctxOf(farmer).askSick && !id.startsWith('ANIMAL')) return onAnimalSick(farmer, { id, said });
       if (id.startsWith('ANIMAL_')) return onAnimal(farmer, id);
       if (id.startsWith('ANIMALPICK_')) return onAnimalPick(farmer, id);
       if (ctxOf(farmer).emergency) return onEmergencyNoAnimal(farmer); // never hold up emergency help
@@ -286,6 +287,9 @@ async function route(farmer, msg, { isNew, logged }) {
 
     case 'IDLE':
     default:
+      // "Is an animal sick now?" tapped late (the question was dropped): still understood.
+      if (id === 'SICK_YES') return onVoiceStart(farmer, 'hi');
+      if (id === 'SICK_NO') return say(farmer, 'MED_CHECK_DONE');
       if (said) return onVoiceStart(farmer, said);
       if (msg.type === 'audio') return say(farmer, 'ASK_PHOTO'); // nothing was heard
       return say(farmer, 'ASK_PHOTO');

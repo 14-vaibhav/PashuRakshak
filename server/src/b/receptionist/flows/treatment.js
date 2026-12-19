@@ -1,5 +1,6 @@
-// Owned by B. The treatment check: photo -> label -> match -> animal -> what is wrong -> symptom
-// questions -> verdict -> first aid (PRD section 18; the questions and verdict are in triage.js).
+// Owned by B. The treatment check: photo -> label -> match -> the medicine answer (banned / expired: stop at
+// once; else what it is) -> "is an animal sick now?" -> yes: animal -> what is wrong -> symptom questions ->
+// first aid (triage.js). Only a verdict that depends on the animal (allowed or not) waits for the questions.
 // Also the voice-first start: problem first, then animal, then symptom questions, then photo.
 import mongoose from 'mongoose';
 import { Case, Treatment, Farmer, Animal } from '../../db/models.js';
@@ -7,15 +8,15 @@ import { ANIMALS, LIMITS } from '../../../shared/constants.js';
 import { downloadMedia, readLabel, matchProduct } from '../../../integration/personA.js';
 import { createCase } from '../../db/helpers.js';
 import { scheduleCaseFollowUps } from '../../scheduler/jobs.js';
-import { say, askAnimal, askProblem, sendListQuestion, sendButtonQuestion, askOthersSick, withVoiceLast } from '../messages.js';
+import { say, askAnimal, askAnimalSick, askProblem, sendListQuestion, sendButtonQuestion, askOthersSick, withVoiceLast } from '../messages.js';
 import { getSentence } from '../../safety/sentences.js';
 import { setState, ctxOf } from '../state.js';
-import { signFromText, mentionsMedicine, isGreeting } from '../keywords.js';
+import { signFromText, mentionsMedicine, isGreeting, yesNoFromText } from '../keywords.js';
 import { afterProblem, emergencyFirstAid, holdMedicineDuringQuestions } from './triage.js';
 import { raiseVillageAlert } from './villageAlert.js';
 import { escalate } from '../escalate.js';
 import { askDoses } from './followup.js';
-import { giveVerdict } from './verdict.js';
+import { giveVerdict, tellMedicineFirst } from './verdict.js';
 
 export { giveVerdict };
 
@@ -76,10 +77,16 @@ export async function onMedicineName(farmer, said) {
 }
 
 /** After a medicine is identified: a waiting voice-first case gets the verdict now; otherwise ask the animal. */
-async function continueWithMedicine(farmer, ctx, pending) {
+async function continueWithMedicine(farmer, ctx, found) {
+  // A case that already knows its animal and answers gets the full verdict now (below); otherwise the
+  // farmer hears about the medicine first, before any question.
+  const voiceCase = farmer.convState === 'AWAITING_TRIAGE' || ctx.medicineFirst ? null : await pendingVoiceCase(ctx);
+  const pending = voiceCase && farmer.convState !== 'AWAITING_PROBLEM'
+    ? found
+    : { ...found, told: (await tellMedicineFirst(farmer, found)) ?? undefined };
   // The farmer told the problem first and said a medicine was given: we asked for it before the
   // questions. Now: what is wrong (if not known) -> questions -> verdict -> first aid.
-  // A photo in the middle of the questions: held for the verdict at the end; the same question again.
+  // A photo in the middle of the questions: told at once (if it can be), then held for the verdict at the end; the same question again.
   if (farmer.convState === 'AWAITING_TRIAGE' && ctx.caseId && ctx.triage?.queue?.length) {
     return holdMedicineDuringQuestions(farmer, pending);
   }
@@ -88,7 +95,6 @@ async function continueWithMedicine(farmer, ctx, pending) {
     const c = await Case.findOne({ _id: ctx.caseId, status: 'OPEN' });
     if (c) return problemThenQuestions(farmer, c, { pending });
   }
-  const voiceCase = await pendingVoiceCase(ctx);
   if (voiceCase) {
     // Voice-first case already knows the animal and the problem.
     await voiceCase.populate('animal');
@@ -98,8 +104,30 @@ async function continueWithMedicine(farmer, ctx, pending) {
     else await askOthersSick(farmer);
     return setState(farmer, 'IDLE', { caseId: String(voiceCase._id) });
   }
+  const next = { ...(ctx.caseId ? { caseId: ctx.caseId } : {}), pending };
+  // Answered already, and nothing says an animal is sick: ask, so that a simple check can end here.
+  if (pending.told && signFromText(pending.caption ?? '') === 'OTHER') {
+    await askAnimalSick(farmer);
+    return setState(farmer, 'AWAITING_ANIMAL', { ...next, askSick: true });
+  }
   await askAnimal(farmer);
-  return setState(farmer, 'AWAITING_ANIMAL', { ...(ctx.caseId ? { caseId: ctx.caseId } : {}), pending });
+  return setState(farmer, 'AWAITING_ANIMAL', next);
+}
+
+/** "Is an animal sick now?" answered (button or words). Yes, or a problem in words: the case starts. */
+export async function onAnimalSick(farmer, { id, said }) {
+  const { askSick, ...ctx } = ctxOf(farmer);
+  const words = String(said ?? '').trim();
+  // "No" only when it is really just "no": "nahi kha rahi" (not eating) is a problem, not a no.
+  const justNo = words && words.split(/\s+/).length <= 2 && signFromText(words) === 'OTHER' && yesNoFromText(words) === 'NO';
+  if (id === 'SICK_NO' || justNo) {
+    await say(farmer, 'MED_CHECK_DONE');
+    return setState(farmer, 'IDLE', ctx.caseId ? { caseId: ctx.caseId } : {});
+  }
+  if (id !== 'SICK_YES' && !words) return askAnimalSick(farmer);
+  if (words && yesNoFromText(words) !== 'YES') ctx.pending = { ...ctx.pending, caption: words }; // their words answer "what is wrong?"
+  await askAnimal(farmer);
+  return setState(farmer, 'AWAITING_ANIMAL', ctx);
 }
 
 /** IDLE + text or audio: open a voice-first case. Ask the animal now. */

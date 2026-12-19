@@ -939,6 +939,30 @@
     "hi": "• Form: {form}",
     "kn": "• Form: {form}"
   },
+  "MED_NOT_BANNED": {
+    "reviewed": false,
+    "en": "• Ban check: not on our banned list. Still ask a vet before giving it",
+    "hi": "• Ban check: हमारी banned list में नहीं है। फिर भी देने से पहले vet से पूछिए",
+    "kn": "• Ban check: ನಮ್ಮ banned list-ನಲ್ಲಿ ಇಲ್ಲ. ಆದ್ರೂ ಕೊಡೋ ಮೊದಲು vet-ನ ಕೇಳಿ"
+  },
+  "MED_EXPIRY": {
+    "reviewed": false,
+    "en": "• Expiry on the pack: {expiry}",
+    "hi": "• Pack पर expiry: {expiry}",
+    "kn": "• Pack ಮೇಲೆ expiry: {expiry}"
+  },
+  "ASK_ANIMAL_SICK": {
+    "reviewed": false,
+    "en": "Is an animal sick now?",
+    "hi": "क्या अभी कोई animal बीमार है?",
+    "kn": "ಈಗ ಯಾವುದಾದ್ರೂ animal-ಗೆ ಹುಷಾರಿಲ್ವಾ?"
+  },
+  "MED_CHECK_DONE": {
+    "reviewed": false,
+    "en": "👍 Okay. If an animal falls sick, message me any time.",
+    "hi": "👍 ठीक है। कोई animal बीमार हो, तो कभी भी message कर दीजिए।",
+    "kn": "👍 ಸರಿ. ಯಾವುದಾದ್ರೂ animal-ಗೆ ಹುಷಾರಿಲ್ಲ ಅಂದ್ರೆ, ಯಾವಾಗ ಬೇಕಾದ್ರೂ message ಮಾಡಿ."
+  },
   "MED_HOW_bolus": {
     "reviewed": false,
     "en": "• How it is given: a large tablet, usually by mouth",
@@ -1013,9 +1037,9 @@
   },
   "MED_COMPANY_USES": {
     "reviewed": false,
-    "en": "🏭 What the company says it is for (their words):",
-    "hi": "🏭 Company के अनुसार यह किस काम आती है (उनके words):",
-    "kn": "🏭 Company ಏನು ಹೇಳುತ್ತೆ (ಅವರ words):"
+    "en": "🏭 When it is given (the company's words):",
+    "hi": "🏭 यह कब दी जाती है (company के words):",
+    "kn": "🏭 ಇದನ್ನ ಯಾವಾಗ ಕೊಡ್ತಾರೆ (company-ಯ words):"
   },
   "MED_COMPANY_ANIMALS": {
     "reviewed": false,
